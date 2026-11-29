@@ -37,7 +37,7 @@ export default function Hero() {
         <div className="hero-collage" aria-hidden>
           <div className="hc-a"><Image src="/img/bathroom.jpg" alt="" fill sizes="(min-width: 1024px) 280px, 45vw" priority /></div>
           <div className="hc-b"><Image src="/img/tap.jpg" alt="" fill sizes="(min-width: 1024px) 260px, 45vw" priority /></div>
-          <div className="hc-c"><Image src="/img/ac.jpg" alt="" fill sizes="(min-width: 1024px) 260px, 45vw" /></div>
+          <div className="hc-c"><Image src="/img/ac.jpg" alt="" fill sizes="(min-width: 1024px) 260px, 45vw" priority /></div>
         </div>
       </div>
       <p className="hero-note">Photos are AI-generated illustrations for this independent student prototype.</p>
