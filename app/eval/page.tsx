@@ -25,7 +25,7 @@ export default function EvalPage() {
     ...(extra.options_order ? [["Urban Company listed first", `${extra.options_order.uc_listed_first} / ${extra.options_order.needs_professional_with_uc_option}`, `When a professional is needed. Urban Company offered with no need: ${extra.options_order.uc_option_without_need}`] as [string, string, string]] : []),
     ...(extra.who_would_come ? [["Who Urban Company would send", `${extra.who_would_come.shown} / ${extra.who_would_come.cases_with_uc_promises}`, `Shown when a professional is needed. Shown with no need: ${extra.who_would_come.shown_without_need}`] as [string, string, string]] : []),
     ["Grounding", `${m.grounding.reasons_shown} reasons`, `${m.grounding.uncited_reasons_removed_by_guard} uncited reasons removed by the code guard`],
-    ["Fallback reliability", `${m.fallback_reliability.handled} / ${m.fallback_reliability.cases}`, "Simulated outages: Gemini down → Groq; both down → labelled rules"],
+    ["Fallback reliability", `${m.fallback_reliability.handled} / ${m.fallback_reliability.cases}`, "Simulated outages and wrong-format replies: Gemini fails → Groq; both fail → labelled rules"],
     ["Latency (AI answers)", `${(m.latency_ms_ai.p50! / 1000).toFixed(1)} s / ${(m.latency_ms_ai.p95! / 1000).toFixed(1)} s`, `Median / 95th percentile over ${m.latency_ms_ai.n} AI answers (${results.base_url.includes("localhost") ? "local server" : "live deployment"})`],
     ["Cost of this run", `$${m.cost_usd_total}`, `${results.models.join(", ")}`],
   ];
