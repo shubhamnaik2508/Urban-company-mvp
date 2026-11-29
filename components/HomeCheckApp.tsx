@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { CheckResult, TraceStep } from "@/lib/agent/run";
 import type { Household } from "@/lib/demo";
-import { Check, Clock, Tool, Warn, Help, Close, External, Copy, ServiceGlyph } from "./Icons";
+import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, ServiceGlyph } from "./Icons";
 
 type CatOpt = { id: string; label: string };
 type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
@@ -20,6 +20,17 @@ const VERDICT: Record<string, { label: string; Icon: (p: { size?: number }) => R
   urgent_safety: { label: "Safety first", Icon: Warn }, need_more_info: { label: "Need a bit more detail", Icon: Help }, out_of_scope: { label: "Not something Home Check covers", Icon: Help },
 };
 
+// Shrinks a photo on the device before upload: max 1024px, JPEG, under ~650 KB. Nothing is stored anywhere.
+async function compressPhoto(file: File): Promise<{ mime: "image/jpeg"; data: string; preview: string }> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  let q = 0.82, url = c.toDataURL("image/jpeg", q);
+  while (url.length > 880000 && q > 0.4) { q -= 0.12; url = c.toDataURL("image/jpeg", q); }
+  if (url.length > 880000) throw new Error("too large");
+  return { mime: "image/jpeg", data: url.split(",")[1], preview: url };
+}
 const track = (name: string) => { try { fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }), keepalive: true }); } catch { /* analytics is optional */ } };
 const fmt = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
@@ -40,6 +51,15 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [provider, setProvider] = useState<"gemini" | "groq">("gemini");
   const [status, setStatus] = useState<Status>(null);
   const [copied, setCopied] = useState(false);
+  const [photo, setPhoto] = useState<{ mime: "image/jpeg"; data: string; preview: string } | null>(null);
+  const [photoErr, setPhotoErr] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; e.target.value = ""; setPhotoErr(null);
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setPhotoErr("Please choose a photo."); return; }
+    try { setPhoto(await compressPhoto(file)); } catch { setPhotoErr("Couldn't read this photo. Try a JPEG or PNG."); }
+  }
   const textRef = useRef<HTMLTextAreaElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
   const h = households.find((x) => x.id === hid) ?? null;
@@ -57,13 +77,13 @@ export default function HomeCheckApp({ households, categories }: { households: H
 
   function start() { setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
   function close() { setOpen(false); setTimeout(() => openerRef.current?.focus(), 50); }
-  function reset() { setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
+  function reset() { setPhoto(null); setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
 
   async function submit(message: string) {
     setPhase("working"); setSteps([]); setResult(null); setError(null); setChosen(null); setFeedback(null);
     const context = hid === "custom" ? { custom: { category: custom.category || null, completedOn: custom.completedOn || null } } : { householdId: hid };
     try {
-      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ message, context, provider }) });
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ message, context, provider, image: photo ? { mime: photo.mime, data: photo.data } : undefined }) });
       if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "Something went wrong. Please try again."); }
       const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
       for (;;) {
@@ -151,6 +171,16 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         <textarea id="what" ref={textRef} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} placeholder="For example: the kitchen tap keeps dripping even when it's closed" />
                         <div className="row" style={{ justifyContent: "space-between" }}><span className="hint">Please don&apos;t include phone numbers, addresses or booking IDs.</span><span className="hint" aria-live="polite">{text.length}/600</span></div>
                       </div>
+                      <div className="photo-row">
+                        <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="sr-only" id="photo" aria-describedby="photo-note" />
+                        {photo ? (
+                          <div className="photo-thumb"><img src={photo.preview} alt="Your photo of the problem" /><button className="btn ghost" onClick={() => setPhoto(null)}>Remove photo</button></div>
+                        ) : (
+                          <button className="btn secondary" onClick={() => fileRef.current?.click()}><Camera />Add a photo</button>
+                        )}
+                        <p id="photo-note" className="hint">Optional. The photo goes only to the AI for this answer and isn&apos;t stored. Avoid faces, documents and addresses.</p>
+                        {photoErr ? <p className="hint" role="alert" style={{ color: "#b42318" }}>{photoErr}</p> : null}
+                      </div>
                       {h ? (
                         <div className="stack" style={{ gap: 8 }}>
                           <span className="legend">Or try one of these</span>
@@ -166,7 +196,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         </label>
                       </div>
                     </div>
-                    <div className="sheet-foot"><button className="btn primary block" disabled={text.trim().length < 3} onClick={() => submit(text.trim())}>Check what it needs</button></div>
+                    <div className="sheet-foot"><button className="btn primary block" disabled={text.trim().length < 3 && !photo} onClick={() => submit(text.trim() || "Please check this photo of the problem.")}>Check what it needs</button></div>
                   </>
                 ) : null}
 
@@ -190,6 +220,10 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         {result.category ? <span className="meta">{result.category.label}{result.lastJob && !result.lastJob.sameCategory ? " · a different kind of job from your last booking" : ""}</span> : null}
                       </motion.div>
 
+                      {result.photo?.observations.length ? (
+                        <section className="promise" aria-label="What the AI saw in your photo"><strong>From your photo</strong><ul className="reasons">{result.photo.observations.map((o) => <li key={o}>{o}</li>)}</ul><span className="hint">What the AI could see. Not stored.</span></section>
+                      ) : null}
+                      {result.photo?.personalInfo ? <p className="notice">Your photo seemed to include personal details. It was not stored, but please avoid them next time.</p> : null}
                       {result.mode === "fallback" ? <p className="notice warn"><strong>Basic guidance, AI unavailable.</strong> {usage?.message ?? "This was put together from fixed rules and was not reviewed by AI."}</p> : null}
                       {result.declines.map((d) => <p key={d.kind} className="notice">{d.reply}</p>)}
 

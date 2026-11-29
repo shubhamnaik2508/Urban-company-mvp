@@ -8,13 +8,15 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const Body = z.object({
-  message: z.string().trim().min(3).max(MAX_INPUT),
+  message: z.string().trim().max(MAX_INPUT).default(""),
+  // Optional photo: compressed on the phone; ~900k base64 chars ≈ 650 KB max. Never stored.
+  image: z.object({ mime: z.enum(["image/jpeg", "image/png", "image/webp"]), data: z.string().min(100).max(900_000).regex(/^[A-Za-z0-9+/=]+$/) }).optional(),
   context: z.object({
     householdId: z.string().max(40).nullish(),
     custom: z.object({ category: z.enum(CATEGORY_IDS).nullish(), completedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(), totalBookings: z.string().max(20).nullish() }).nullish(),
   }).default({}),
   provider: z.enum(["gemini", "groq"]).optional(),
-});
+}).refine((b) => b.message.length >= 3 || !!b.image, { message: "Describe the problem or add a photo." });
 
 function sameSite(req: Request) {
   const origin = req.headers.get("origin");
@@ -27,16 +29,16 @@ export async function POST(req: Request) {
   const isEval = !!evalToken && req.headers.get("x-eval-token") === evalToken;
   if (!isEval && !sameSite(req)) return Response.json({ error: "cross-site requests are not allowed" }, { status: 403 });
   let body: z.infer<typeof Body>;
-  try { body = Body.parse(await req.json()); } catch { return Response.json({ error: `Describe the problem in 3–${MAX_INPUT} characters.` }, { status: 400 }); }
+  try { body = Body.parse(await req.json()); } catch { return Response.json({ error: `Describe the problem in 3–${MAX_INPUT} characters, or add a photo (JPEG, PNG or WebP, under about 650 KB).` }, { status: 400 }); }
   const simulateDown = isEval ? (req.headers.get("x-eval-simulate") || "").split(",").filter((p): p is "gemini" | "groq" => p === "gemini" || p === "groq") : [];
 
-  const guard = await guardStart(visitorId(req), hashText(body.message + JSON.stringify(body.context)), { evalBypass: isEval });
+  const guard = await guardStart(visitorId(req), hashText(body.message + JSON.stringify(body.context) + (body.image ? body.image.data.slice(-64) : "")), { evalBypass: isEval });
   const finish = async (result: Awaited<ReturnType<typeof runCheck>>) => {
     if (result.mode === "ai") await recordSpend(result.usd);
     if (!isEval) { await logEvent("result_shown"); await logEvent(`verdict_${result.verdict}`); if (result.mode === "fallback") await logEvent("fallback_shown"); }
     return { result, usage: guard.ok ? { remainingToday: guard.remainingToday } : { limited: guard.reason, message: guard.message } };
   };
-  const input = { message: body.message, context: body.context, prefer: body.provider, simulateDown };
+  const input = { message: body.message || "Please check this photo of the problem.", context: body.context, prefer: body.provider, simulateDown, image: body.image };
   const aiOpts = { allowAI: guard.ok, aiBlockedReason: guard.ok ? undefined : guard.message };
   // Streaming: each finished step is sent as one NDJSON line, then the result. The steps shown are the real trace.
   if ((req.headers.get("accept") || "").includes("application/x-ndjson")) {

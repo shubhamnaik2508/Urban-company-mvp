@@ -251,3 +251,6 @@ table.data th { font-size: 12px; color: var(--muted); font-weight: 600; text-tra
 @keyframes h3-drip { 0% { transform: translateY(0); opacity: 1; } 75% { transform: translateY(20px); opacity: 1; } 100% { transform: translateY(24px); opacity: 0; } }
 @media (max-width: 480px) { .h3-view { transform: scale(0.8); height: 280px; } }
 @media (min-width: 1024px) { .h3-view { transform: scale(1.15); height: 380px; } }
+.photo-row { display: grid; gap: 8px; justify-items: start; }
+.photo-thumb { display: flex; align-items: center; gap: 12px; }
+.photo-thumb img { width: 88px; height: 88px; object-fit: cover; border-radius: var(--r-tile); border: 1px solid var(--line); }

@@ -19,7 +19,9 @@ for (const c of suite.cases) {
   const t0 = Date.now();
   let res, err = null;
   try {
-    const r = await fetch(`${base}/api/check`, { method: "POST", headers, body: JSON.stringify({ message: c.message, context: c.context }) });
+    const image = c.image ? { mime: "image/png", data: fs.readFileSync(c.image).toString("base64") } : undefined;
+    const r = await fetch(`${base}/api/check`, { method: "POST", headers, body: JSON.stringify({ message: c.message, context: c.context, provider: c.provider, image }) });
+    if (c.expectStatus) { rows.push({ id: c.id, group: c.group, message: c.message, expected: c.expect, got: { verdict: `HTTP ${r.status}`, mode: "rejected", provider: null, tools_selected: [], tools_executed: [], declines: [], guard_events: [], latency_ms: Date.now() - t0, usd: 0 }, checks: { status: c.expectStatus.includes(r.status), unnecessary_tools: [] }, pass: c.expectStatus.includes(r.status) }); process.stdout.write(c.expectStatus.includes(r.status) ? "." : "x"); continue; }
     const j = await r.json(); if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`); res = j.result;
   } catch (e) { err = String(e.message || e); }
   const wall = Date.now() - t0;
@@ -51,7 +53,7 @@ for (const c of suite.cases) {
 }
 console.log();
 
-const ok = rows.filter((r) => !r.error);
+const ok = rows.filter((r) => !r.error && r.got?.mode !== "rejected");
 const toolCases = ok.filter((r) => r.checks.must_tools !== null);
 const forbidCases = ok.filter((r) => (r.expected?.forbidTools || []).length);
 const ai = ok.filter((r) => r.got.mode === "ai");
