@@ -11,13 +11,13 @@ Home Check helps a new Urban Company customer at the moment a **new home need** 
 The customer then chooses. Nothing is booked and no one is contacted.
 
 - **Problem it targets (provisional, pending interviews):** the *Default Gap*. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
-- **How the AI was tested:** `/eval` shows the 53-case automated suite (including 5 photo cases and 5 Hinglish/Devanagari cases), the run history and the tool registry.
+- **How the AI was tested:** `/eval` shows the 55-case automated suite (including 5 photo cases, 5 Hinglish/Devanagari cases and 4 provider-failure cases), the run history and the tool registry.
 - **Discovery engine that produced the evidence:** https://urbancompany-discovery-engine.vercel.app/
 
 ## Photos
 - Customers can add one photo of the problem. It is shrunk on the phone (max 1024px JPEG) and sent only to Gemini for that one answer. **It is never stored.**
 - The AI lists what is plainly visible ("From your photo"). A "needs a professional" verdict must quote either the customer's words or one of those observations.
-- Groq's model cannot read images, so with a photo both AI steps use Gemini. If Gemini is down, the customer gets labelled basic guidance and is asked to describe the problem in words.
+- Groq's model cannot read images, so with a photo both AI steps use Gemini. If Gemini is down or replies in the wrong format, the customer gets labelled basic guidance and is asked to describe the problem in words. Groq never answers a photo check.
 - Limitation: so far it has been tested with generated test images, not real customer photos. Real photos are covered in user testing.
 
 ## Landing page

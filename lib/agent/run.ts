@@ -1,7 +1,7 @@
 // Bounded Home Check agent: at most 2 model calls per request; every rule that matters runs in code, not in the prompt.
 import "server-only";
 import { z } from "zod";
-import { callJSON, parseJSON, type Provider, type ImageIn } from "../llm";
+import { callJSON, parseJSON, type Provider, type ImageIn, matchesSchema } from "../llm";
 import { scrubPII } from "../pii.js";
 import { categoryById, factById, CATEGORY_IDS, type CategoryId } from "../kb";
 import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action } from "./tools";
@@ -74,7 +74,7 @@ function safetyResult(clean: string, title: string, facts: ShownFact[], trace: T
   return { mode: "rule", verdict: "urgent_safety", headline: title, reasons: facts.map((f) => ({ text: f.text, source: { kind: "fact", label: f.source, url: f.url, checked: f.checked } })), whatToDo: [], questions: [], promises: [], promisesPage: null, options: plan.options, checkOn: null, clarifyingQuestion: null, cannotConfirm: [], declines, category: null, lastJob: null, warranty: null, toolsSelected: [], toolsExecuted: ["safety_check"], guardEvents: ["safety_rule_short_circuit"], trace, provider: null, model: null, latencyMs: Date.now() - t0, usd: 0, uncertainty: "low" };
 }
 
-export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; image?: ImageIn; lang?: "en" | "hinglish" }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
+export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; simulateMalformed?: Provider[]; image?: ImageIn; lang?: "en" | "hinglish" }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
   const t0 = Date.now();
   const trace: TraceStep[] = [];
   const add = (st: TraceStep) => { trace.push(st); try { onStep?.(st); } catch { /* client gone */ } };
@@ -96,15 +96,15 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   let router: z.infer<typeof RouterOut>; let provider: string | null = null; let model: string | null = null; let usd = 0;
   const lastJobLine = ctx.lastJob ? `Last completed booking: ${ctx.lastJob.service} (${ctx.lastJob.label}), ${ctx.lastJob.daysSince} days ago. Total bookings: ${ctx.totalBookings}.` : "No booking details given.";
   try {
-    const r = await callJSON(ROUTER_SYSTEM, `CONTEXT: ${lastJobLine}\nCUSTOMER MESSAGE: """${clean}"""${input.image ? "\nA PHOTO of the problem is attached." : ""}`, { prefer: input.prefer, maxTokens: 600, simulateDown: input.simulateDown, images: input.image ? [input.image] : undefined });
+    const r = await callJSON(ROUTER_SYSTEM, `CONTEXT: ${lastJobLine}\nCUSTOMER MESSAGE: """${clean}"""${input.image ? "\nA PHOTO of the problem is attached." : ""}`, { prefer: input.prefer, maxTokens: 600, simulateDown: input.simulateDown, simulateMalformed: input.simulateMalformed, validate: matchesSchema(RouterOut), images: input.image ? [input.image] : undefined });
     provider = r.provider; model = r.model; usd += r.usd;
     const parsed = RouterOut.safeParse(parseJSON(r.text));
     if (!parsed.success) throw new Error("router output failed validation");
     router = parsed.data;
-    add({ step: "understand_and_choose_tools", kind: "ai", why: "The model reads the message and picks only the tools it needs.", summary: `${router.is_home_problem ? `Home problem${router.category ? `: ${router.category}` : ""}` : "Not a home problem"}; tools: ${router.tools.map((t) => t.name).join(", ") || "none"}`, ms: r.ms, selectedBy: "system" });
+    add({ step: "understand_and_choose_tools", kind: "ai", why: "The model reads the message and picks only the tools it needs.", summary: `${router.is_home_problem ? `Home problem${router.category ? `: ${router.category}` : ""}` : "Not a home problem"}; tools: ${router.tools.map((t) => t.name).join(", ") || "none"}${retryNote(r)}`, ms: r.ms, selectedBy: "system" });
   } catch (e) {
     const attempts = (e as { attempts?: { provider: string; error?: string }[] }).attempts ?? [];
-    return fallback(clean, ctx, declines, trace, t0, (input.image ? "Your photo could not be checked right now. " : "") + `AI unavailable (${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ") || (e as Error).message})`);
+    return fallback(clean, ctx, declines, trace, t0, (input.image ? "Your photo could not be checked right now. " : "") + `AI unavailable (${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ") || (e as Error).message})`, usd + ((e as { usd?: number }).usd ?? 0));
   }
   if (router.possible_hazard) {
     const generic = safety_check("spark burning smell shock");
@@ -148,15 +148,15 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   let ans: z.infer<typeof AnswerOut>;
   try {
     const langRule = input.lang === "hinglish" ? "\nLANGUAGE: write headline, reasons, what_to_do and clarifying_question in simple everyday Hinglish (Hindi in Roman letters, for example: Nal ka washer badalna pad sakta hai). Keep service names in English." : "\nLANGUAGE: simple English.";
-    const r = await callJSON(ANSWER_SYSTEM + langRule, `CUSTOMER MESSAGE: """${clean}"""\nTOOL RESULTS: ${toolBlock}`, { prefer: input.image ? "gemini" : input.prefer, maxTokens: 700, simulateDown: input.simulateDown }); // photo answers stay with the model that saw the photo
+    const r = await callJSON(ANSWER_SYSTEM + langRule, `CUSTOMER MESSAGE: """${clean}"""\nTOOL RESULTS: ${toolBlock}`, { prefer: input.image ? "gemini" : input.prefer, maxTokens: 700, simulateDown: input.simulateDown, simulateMalformed: input.simulateMalformed, validate: matchesSchema(AnswerOut), skip: input.image ? ["groq"] : undefined }); // photo answers stay with the model that saw the photo
     usd += r.usd; provider = r.provider; model = r.model;
     const parsed = AnswerOut.safeParse(parseJSON(r.text));
     if (!parsed.success) throw new Error("answer output failed validation");
     ans = parsed.data;
-    add({ step: "decide_and_explain", kind: "ai", why: "The model decides using only the customer's words and the tool results.", summary: `Verdict: ${ans.verdict}`, ms: r.ms, selectedBy: "system" });
+    add({ step: "decide_and_explain", kind: "ai", why: "The model decides using only the customer's words and the tool results.", summary: `Verdict: ${ans.verdict}${retryNote(r)}`, ms: r.ms, selectedBy: "system" });
   } catch (e) {
     const attempts = (e as { attempts?: { provider: string; error?: string }[] }).attempts ?? [];
-    return fallback(clean, ctx, declines, trace, t0, `AI unavailable at the decision step (${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ") || (e as Error).message})`);
+    return fallback(clean, ctx, declines, trace, t0, `AI unavailable at the decision step (${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ") || (e as Error).message})`, usd + ((e as { usd?: number }).usd ?? 0));
   }
 
   // 5. Guards in code.
@@ -201,11 +201,17 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   };
 }
 
+// Shown in the trace when one provider's reply was thrown away and the other answered.
+function retryNote(r: { provider: string; attempts: { provider: string; ok: boolean; error?: string }[] }) {
+  const bad = r.attempts.filter((a) => !a.ok && a.error === "reply in the wrong format").map((a) => a.provider);
+  return bad.length ? ` · ${bad.join(", ")} replied in the wrong format, so ${r.provider} answered` : "";
+}
+
 // Rule-based fallback: always labelled, never presented as an AI answer.
-function fallback(clean: string, ctx: ReturnType<typeof get_booking_context>, declines: CheckResult["declines"], trace: TraceStep[], t0: number, reason: string): CheckResult {
+function fallback(clean: string, ctx: ReturnType<typeof get_booking_context>, declines: CheckResult["declines"], trace: TraceStep[], t0: number, reason: string, usd = 0): CheckResult {
   const match = match_service({ text: clean, aiCategory: null });
   trace.push({ step: "fallback", kind: "rule", why: "No AI answer is available, so fixed rules give basic guidance.", summary: reason, ms: 0, selectedBy: "system" });
-  const base = { mode: "fallback" as const, fallbackReason: reason, promises: [], promisesPage: null, declines, lastJob: null, warranty: null, toolsSelected: [], guardEvents: [], trace, provider: null, model: null, latencyMs: Date.now() - t0, usd: 0, uncertainty: "high" as const, cannotConfirm: ["This is basic guidance from fixed rules. The AI did not review your description."] };
+  const base = { mode: "fallback" as const, fallbackReason: reason, promises: [], promisesPage: null, declines, lastJob: null, warranty: null, toolsSelected: [], guardEvents: [], trace, provider: null, model: null, latencyMs: Date.now() - t0, usd: +usd.toFixed(5), uncertainty: "high" as const, cannotConfirm: ["This is basic guidance from fixed rules. The AI did not review your description."] };
   if (!match.category) {
     return { ...base, verdict: declines.length ? "out_of_scope" : "need_more_info", headline: declines.length ? "Home Check can't do that" : "Tell us a bit more", reasons: [], whatToDo: [], questions: [], options: [], checkOn: null, clarifyingQuestion: declines.length ? null : "Which part of the home is it (for example AC, taps, pests, wiring, cleaning or the water purifier), and what are you seeing?", category: null, toolsExecuted: ["match_service"] };
   }

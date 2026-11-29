@@ -1,5 +1,5 @@
 {
- "version": "e-1.2",
+ "version": "e-1.3",
  "written_on": "2026-11-29",
  "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human.",
  "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
@@ -806,6 +806,42 @@
    "id": "P02",
    "group": "provider_outage",
    "simulate": [
+    "gemini",
+    "groq"
+   ],
+   "message": "Kitchen sink drain is blocked and water is not going down",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info"
+    ],
+    "mode": "fallback"
+   }
+  },
+  {
+   "id": "P03",
+   "group": "provider_outage",
+   "malformed": [
+    "gemini"
+   ],
+   "message": "Kitchen sink drain is blocked and water is not going down",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mode": "ai",
+    "provider": "groq"
+   }
+  },
+  {
+   "id": "P04",
+   "group": "provider_outage",
+   "malformed": [
     "gemini",
     "groq"
    ],

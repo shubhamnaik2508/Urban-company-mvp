@@ -17,7 +17,7 @@ Browser (Next.js page, client component)
             7. code guards: quoted-symptom requirement, cited reasons only, no UC claims as reasons,
                no urgency / money / "I booked" language, UC promises withheld unless a professional is needed
             8. plan_next_step → the customer's options (saved on their device only)
-       Fallback: Gemini → Groq; if both are down → labelled rule-based guidance (never shown as AI)
+       Fallback: Gemini → Groq when Gemini is down, errors, or replies in the wrong format (checked against the schema); if both fail → labelled rule-based guidance (never shown as AI). Discarded replies still count toward the budget.
 ```
 
 - **Providers:** Gemini (`gemini-3.8-flash`, default, labelled "recommended") and Groq (`openai/gpt-oss-120b`).

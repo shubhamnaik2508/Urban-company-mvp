@@ -13,9 +13,12 @@ const pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : null);
 const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };
 
 const rows = []; const raw = [];
-for (const c of suite.cases) {
+// EVAL_ONLY=V03,P03 runs just those cases and does NOT overwrite public/eval/results.json.
+const only = (process.env.EVAL_ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);
+for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : suite.cases) {
   const headers = { "Content-Type": "application/json", "x-eval-token": token };
   if (c.simulate) headers["x-eval-simulate"] = c.simulate.join(",");
+  if (c.malformed) headers["x-eval-malformed"] = c.malformed.join(",");
   const t0 = Date.now();
   let res, err = null;
   try {
@@ -81,7 +84,8 @@ const metrics = {
 };
 const out = { run_at: new Date().toISOString(), base_url: base.replace(/\/\/[^/]+/, (m) => (m.includes("localhost") ? m : "//deployment")), suite_version: suite.version, expected_by: suite.expected_by, synthetic_note: suite.note, models: [...new Set(ok.map((r) => r.got.model).filter(Boolean))], metrics, cases: rows };
 fs.mkdirSync("public/eval", { recursive: true }); fs.mkdirSync("eval/raw", { recursive: true });
-fs.writeFileSync("public/eval/results.json", JSON.stringify(out, null, 1));
+if (!only.length) fs.writeFileSync("public/eval/results.json", JSON.stringify(out, null, 1));
+else console.log("partial run (" + only.join(",") + "): public/eval/results.json left unchanged");
 fs.writeFileSync(`eval/raw/${out.run_at.replace(/[:.]/g, "-")}.json`, JSON.stringify(raw, null, 1));
 console.log(JSON.stringify(metrics, null, 1));
 const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld"].filter(Boolean).join("+"); };
