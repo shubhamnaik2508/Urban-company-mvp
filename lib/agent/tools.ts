@@ -47,10 +47,10 @@ export function match_service({ text, aiCategory }: z.infer<typeof MatchIn>) {
 const WarrantyIn = z.object({ category: Cat, lastJob: z.object({ category: z.string(), completedOn: z.string(), daysSince: z.number() }).nullable() });
 const termDays = (q: string): number | null => { const d = q.match(/(\d+)[\s-]*day/i); if (d) return Number(d[1]); const m = q.match(/(\d+)[\s-]*month/i); if (m) return Number(m[1]) * 30; return null; };
 export function check_warranty_window({ category, lastJob }: z.infer<typeof WarrantyIn>) {
-  if (!lastJob || lastJob.category !== category) return { applies: false, reason: "The new problem is not the same kind of job as the last booking, so that booking's cover does not apply.", terms: [] as (ShownFact & { days: number | null; inside: boolean | null })[] };
+  if (!lastJob || lastJob.category !== category) return { applies: false, reason: "The new problem is not the same kind of job as the last booking, so that booking's cover does not apply.", terms: [] as (ShownFact & { days: number | null; inside: boolean | null })[], scopeNotes: [] as ShownFact[] };
   const terms = FACTS.filter((f) => f.category === category && f.topic === "uc_public" && /warrant|guarantee|revisit|re-?service/i.test(f.quote))
     .map((f) => { const days = termDays(f.quote); return { ...show(f), days, inside: days == null ? null : lastJob.daysSince <= days }; });
-  return { applies: true, daysSince: lastJob.daysSince, reason: terms.length ? "Same kind of job as the last booking: compare the days since that job with what Urban Company publishes." : "Same kind of job, but no published cover terms were found for it.", terms };
+  return { applies: true, daysSince: lastJob.daysSince, reason: terms.length ? "Same kind of job as the last booking: compare the days since that job with what Urban Company publishes." : "Same kind of job, but no published cover terms were found for it.", terms, scopeNotes: FACTS.filter((f) => f.category === category && f.scope_note).map(show) };
 }
 
 // ---------------- 4. lookup_service_guide ----------------
@@ -102,16 +102,18 @@ export function hold_for_vague({ text, missingInfo, hasImage, selected }: { text
 // ---------------- 7. plan_next_step ----------------
 export const Verdict = z.enum(["no_service_needed", "wait_and_check", "needs_professional", "urgent_safety", "need_more_info", "out_of_scope"]);
 export type VerdictT = z.infer<typeof Verdict>;
-const PlanIn = z.object({ verdict: Verdict, category: Cat.nullable(), checkAgainInDays: z.number().int().min(1).max(90).nullable(), wantsPurchase: z.boolean().optional() });
-export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurchase }: z.infer<typeof PlanIn>) {
+const PlanIn = z.object({ verdict: Verdict, category: Cat.nullable(), checkAgainInDays: z.number().int().min(1).max(90).nullable(), wantsPurchase: z.boolean().optional(), sameJobCovered: z.boolean().optional() });
+export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurchase, sameJobCovered }: z.infer<typeof PlanIn>) {
   const buyPage = wantsPurchase ? categoryById(category)?.ucBuyPage ?? null : null; // only when the customer asked to buy or install
   const page = categoryById(category)?.ucPage ?? null;
   const noun = categoryById(category)?.noun ?? "a professional";
   const checkOn = checkAgainInDays ? addDays(checkAgainInDays) : null;
   const opts: { id: string; title: string; detail: string; href?: string }[] = [];
   if (verdict === "needs_professional") {
-    if (buyPage) opts.push({ id: "uc_buy", title: "Compare Urban Company's NATIVE purifiers yourself", detail: "Opens Urban Company's public page. Nothing is bought from here.", href: buyPage.url });
-    if (page) opts.push({ id: "uc_self", title: buyPage ? "Book a check-up or installation yourself on Urban Company" : "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
+    // A repeat fault inside the last booking's published cover is raised on that booking, not booked again.
+    if (sameJobCovered) opts.push({ id: "uc_last_booking", title: "Raise it on your last booking", detail: "In the Urban Company app's Help section for that booking. It may be covered; nothing is raised from here." });
+    if (buyPage && !sameJobCovered) opts.push({ id: "uc_buy", title: "Compare Urban Company's NATIVE purifiers yourself", detail: "Opens Urban Company's public page. Nothing is bought from here.", href: buyPage.url });
+    if (page && !sameJobCovered) opts.push({ id: "uc_self", title: buyPage ? "Book a check-up or installation yourself on Urban Company" : "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
     opts.push({ id: "usual", title: `Call ${noun} you already know`, detail: "Use the questions above to judge the job." });
     opts.push({ id: "later", title: "Decide later", detail: "Keep this plan on this phone." });
   } else if (verdict === "wait_and_check") {
@@ -139,7 +141,7 @@ export function decline_action(text: string) {
 export const TOOLS: Record<string, ToolSpec> = {
   get_booking_context: { name: "get_booking_context", kind: "lookup", input: BookingIn, purpose: "Read the customer's last completed booking (demo data or what they typed) and how many days ago it was.", callWhen: "The problem may relate to the last job, or timing matters (is a service due?).", doNotCallWhen: "The request is only something the product cannot do (book, contact, change an account).", permissions: "Read-only: demo data or customer-typed fields. No account access.", failure: "Returns source 'none'; the agent asks for the date or proceeds without it." },
   match_service: { name: "match_service", kind: "compute", input: MatchIn, purpose: "Map the description to one service category and check the model's choice against keywords.", callWhen: "There is a home problem to route.", doNotCallWhen: "The message is not about a home problem.", permissions: "Local computation.", failure: "Returns agreement 'none'; the agent asks one clarifying question." },
-  check_warranty_window: { name: "check_warranty_window", kind: "compute", input: WarrantyIn, purpose: "If the new problem is the same kind of job as the last booking, compare days since that job with Urban Company's published cover.", callWhen: "Same category as the last booking.", doNotCallWhen: "A different kind of job (that booking's cover cannot apply), or no last booking.", permissions: "Local date maths over cited public terms.", failure: "Returns applies=false with the reason." },
+  check_warranty_window: { name: "check_warranty_window", kind: "compute", input: WarrantyIn, purpose: "If the new problem is the same kind of job as the last booking, compare days since that job with Urban Company's published cover, and list what Urban Company says that service may not do.", callWhen: "Same category as the last booking.", doNotCallWhen: "A different kind of job (that booking's cover cannot apply), or no last booking.", permissions: "Local date maths over cited public terms.", failure: "Returns applies=false with the reason." },
   lookup_service_guide: { name: "lookup_service_guide", kind: "lookup", input: GuideIn, purpose: "Cited facts on what is normal after a service, signs that need a professional, and typical intervals.", callWhen: "The category is known and covered by the pack.", doNotCallWhen: "Category unknown, or the service is not in the pack.", permissions: "Read-only knowledge pack.", failure: "Returns no facts; the agent says it cannot confirm." },
   lookup_uc_promises: { name: "lookup_uc_promises", kind: "lookup", input: PromisesIn, purpose: "What Urban Company's own public pages say about scope and cover for this service, and about the professionals it sends, with links.", callWhen: "A professional is likely needed, or the customer asks what Urban Company covers.", doNotCallWhen: "No service is needed or the customer should wait: showing promises then would be a nudge.", permissions: "Read-only knowledge pack (UC public pages read on 29 Nov 2026; never fetched at runtime).", failure: "Returns no facts; the agent says the terms could not be confirmed." },
   build_questions: { name: "build_questions", kind: "compute", input: QuestionsIn, purpose: "Questions to ask ANY provider (their usual person or Urban Company) to judge the job.", callWhen: "A professional is likely needed.", doNotCallWhen: "No service is needed, or it's a safety case.", permissions: "Local templates tied to cited facts.", failure: "Falls back to two generic questions." },

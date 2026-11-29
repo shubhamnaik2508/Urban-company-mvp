@@ -57,6 +57,7 @@ RULES:
 - Never invent facts, prices, policies, warranty terms, intervals, availability or people. Only cite fact ids present in TOOL RESULTS. If a fact is missing, say so in cannot_confirm.
 - Never suggest a different kind of service than the one the problem needs. Never use urgency or fear words. Never say you booked, will book or will contact anyone. No prices, discounts or offers.
 - Only mention the last booking's cover if check_warranty_window says it applies.
+- LEFTOVERS FROM THE LAST JOB: when warranty.applies is true (same kind of job as the last booking) and the customer describes something that job left behind or did not achieve (for example old stains still on the tiles after a deep clean), read warranty.scopeNotes: Urban Company's own words on what that service may not do. If they cover it, it is not a new fault: answer no_service_needed or need_more_info (ask whether it was there before the job), never needs_professional. Use wait_and_check when the facts say it is normal for a while (for example pests still seen during a treatment). A fault that comes back after a repair (a repaired tap dripping again, an AC leaking again) is still a fault: needs_professional.
 - Facts whose id contains "-uc-" are Urban Company's own claims: never use them as reasons; the app shows them separately.`;
 
 const AnswerOut = z.object({
@@ -139,7 +140,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   const category = match.category;
   const sameCategory = !!(category && ctx.lastJob && ctx.lastJob.category === category);
   let warranty: ReturnType<typeof check_warranty_window> | null = null;
-  if (category && selected.includes("check_warranty_window")) warranty = run("check_warranty_window", () => check_warranty_window({ category, lastJob: ctx.lastJob }), "model", (r) => { const w = r as ReturnType<typeof check_warranty_window>; return w.applies ? `Same job type, ${w.daysSince} days ago; ${w.terms.length} published terms` : "Does not apply: different kind of job"; }) as ReturnType<typeof check_warranty_window>;
+  if (category && (selected.includes("check_warranty_window") || sameCategory)) warranty = run("check_warranty_window", () => check_warranty_window({ category, lastJob: ctx.lastJob }), selected.includes("check_warranty_window") ? "model" : "system", (r) => { const w = r as ReturnType<typeof check_warranty_window>; return w.applies ? `Same job type, ${w.daysSince} days ago; ${w.terms.length} published terms` : "Does not apply: different kind of job"; }) as ReturnType<typeof check_warranty_window>;
   let guide: { facts: ShownFact[] } = { facts: [] };
   if (category) guide = run("lookup_service_guide", () => lookup_service_guide({ category, topics: ["normal_after_service", "needs_professional", "maintenance_interval"] }), selected.includes("lookup_service_guide") ? "model" : "system", (r) => `${(r as { facts: unknown[] }).facts.length} cited facts`) as { facts: ShownFact[] };
   let promises: ReturnType<typeof lookup_uc_promises> | null = null;
@@ -199,7 +200,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   if (promises && verdict !== "needs_professional") events.push("uc_promises_withheld: no service needed");
   const showQuestions = verdict === "needs_professional" ? questions : [];
   const checkDays = verdict === "wait_and_check" ? (ans.check_again_in_days && ans.check_again_in_days > 0 && ans.check_again_in_days <= 90 ? ans.check_again_in_days : 3) : null;
-  const plan = plan_next_step({ verdict, category, checkAgainInDays: checkDays, wantsPurchase: category === "water_purifier_ro" && WANTS_PURCHASE.test(clean) });
+  const plan = plan_next_step({ verdict, category, checkAgainInDays: checkDays, wantsPurchase: category === "water_purifier_ro" && WANTS_PURCHASE.test(clean), sameJobCovered: !!(warranty?.applies && warranty.terms.some((t) => t.inside === true)) });
   executed.push("plan_next_step");
   add({ step: "plan_next_step", kind: "tool", why: selected.includes("plan_next_step") ? why.plan_next_step || TOOLS.plan_next_step.purpose : "Every answer ends with the customer's own options.", summary: plan.options.map((o) => o.id).join(", "), ms: 0, selectedBy: selected.includes("plan_next_step") ? "model" : "system" });
   if (events.length) add({ step: "guards", kind: "guard", why: "Rules applied in code after the model.", summary: events.join("; "), ms: 0, selectedBy: "system" });

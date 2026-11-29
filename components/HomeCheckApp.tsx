@@ -356,6 +356,13 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         </motion.section>
                       ) : null}
 
+                      {result.warranty && result.warranty.applies && result.warranty.scopeNotes?.length ? (
+                        <motion.section {...anim(3)} className="promise" aria-labelledby="scope-h"><strong id="scope-h">What Urban Company says that service may not do</strong>
+                          <ul className="reasons">{result.warranty.scopeNotes.map((t) => <li key={t.id}>{t.text} <a href={t.url} target="_blank" rel="noreferrer noopener">Source<External /></a></li>)}</ul>
+                          <span className="hint">From Urban Company&apos;s public page for the service you had. If something was missed that should have been done, raise it on that booking in the app&apos;s Help section.</span>
+                        </motion.section>
+                      ) : null}
+
                       {result.questions.length ? (
                         <motion.section {...anim(3)} className="stack"><div className="row" style={{ justifyContent: "space-between" }}><h3>Questions to ask whoever you call</h3><button className="btn ghost" onClick={copyQuestions}><Copy />{copied ? "Copied" : "Copy"}</button></div>
                           <ol className="reasons" style={{ listStyle: "decimal", paddingLeft: 20 }}>{result.questions.map((q) => <li key={q}>{q}</li>)}</ol></motion.section>

@@ -16,6 +16,7 @@
   - The electrician and pest-control pages show only a "Verified Professionals" badge, with no detail.
   - **Not published anywhere we read:** how the training works, how skilled an individual professional is, or a way to check the professional before booking. The app says so next to these facts.
   - These facts are shown to the customer as Urban Company's own words and are **never given to the AI model**, so they cannot become a reason for a verdict.
+- **Scope notes:** three of Urban Company's own facts are marked `scope_note` because they say what a service may not do: bathroom deep cleaning may not remove stubborn stains (`clean-uc-1`) or rust on fittings (`clean-uc-2`), and cockroach treatment is two visits two weeks apart (`pest-uc-2`). When a new problem is the same kind of job as the last booking, the AI sees these so it doesn't treat a leftover as a new fault, and the customer sees them too.
 - **Not yet re-checked:** all other facts. Each shows its source link.
 - **Gaps:**
   - nothing on what's normal after electrical work;
