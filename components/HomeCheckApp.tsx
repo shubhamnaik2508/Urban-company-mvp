@@ -5,7 +5,7 @@ import type { CheckResult, TraceStep } from "@/lib/agent/run";
 import type { Household } from "@/lib/demo";
 import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, ServiceGlyph } from "./Icons";
 import { Home as HomeIcon } from "./Icons";
-import { ServiceGrid, Spotlight, CommonProblems, type Topic } from "./ServiceHome";
+import { Spotlight, CommonProblems, TOPICS, type Topic } from "./ServiceHome";
 
 type CatOpt = { id: string; label: string };
 type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
@@ -98,6 +98,13 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [notif, setNotif] = useState(false);
   const [fromCheckin, setFromCheckin] = useState(false);
   const [topic, setTopic] = useState<Topic | null>(null);
+  // The landing hero opens Home Check through a window event (it lives outside this component).
+  useEffect(() => {
+    const onOpen = (e: Event) => { const id = (e as CustomEvent<{ topicId?: string }>).detail?.topicId; startWith({ topic: TOPICS.find((t) => t.id === id) ?? null }); };
+    window.addEventListener("homecheck:open", onOpen);
+    return () => window.removeEventListener("homecheck:open", onOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const ckKey = `homecheck.checkin.${hid}`;
   useEffect(() => { try { const v = localStorage.getItem(ckKey); setCheckin(v === "yes" || v === "no" ? v : "unset"); } catch { setCheckin("unset"); } setNotif(false); }, [ckKey]);
   const saveCheckin = (v: "unset" | "yes" | "no", ev?: string) => { setCheckin(v); try { if (v === "unset") localStorage.removeItem(ckKey); else localStorage.setItem(ckKey, v); } catch { /* storage blocked: the choice still applies for this visit */ } if (ev) track(ev); };
@@ -151,7 +158,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
 
   return (
     <>
-      <div className="topbar"><h1>Home</h1><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Demo data</span></div>
+      <div className="topbar"><h2 style={{ fontSize: 18 }}>Your home</h2><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Demo data</span></div>
 
       <section className="section stack" aria-labelledby="hh">
         <label id="hh" className="legend" htmlFor="household">Try it as</label>
@@ -168,8 +175,6 @@ export default function HomeCheckApp({ households, categories }: { households: H
           </div>
         ) : null}
       </section>
-
-      <ServiceGrid onTopic={(t) => startWith({ topic: t })} />
 
       {h ? (
         <section className="section" aria-label="Your last booking" id="bookings">

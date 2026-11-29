@@ -2,13 +2,14 @@ import Link from "next/link";
 import HomeCheckApp from "@/components/HomeCheckApp";
 import Footer from "@/components/Footer";
 import ScrollStory from "@/components/ScrollStory";
+import Hero from "@/components/Hero";
 import { HOUSEHOLDS } from "@/lib/demo";
 import { CATEGORIES } from "@/lib/kb";
 
 export default function Page() {
   return (
     <div className="shell">
-      <ScrollStory />
+      <Hero />
       <div className="wrap" id="app">
         <main className="app"><HomeCheckApp households={HOUSEHOLDS} categories={CATEGORIES.map((c) => ({ id: c.id, label: c.label }))} /></main>
         <aside className="side" aria-label="About Home Check">
@@ -22,6 +23,7 @@ export default function Page() {
           </div>
         </aside>
       </div>
+      <ScrollStory />
       <Footer />
     </div>
   );

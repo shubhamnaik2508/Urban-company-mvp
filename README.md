@@ -11,7 +11,7 @@ Home Check helps a new Urban Company customer at the moment a **new home need** 
 The customer then chooses. Nothing is booked and no one is contacted.
 
 - **Problem it targets (provisional, pending interviews):** the *Default Gap*. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
-- **How the AI was tested:** `/eval` shows the 48-case automated suite (including 5 photo cases), the run history and the tool registry.
+- **How the AI was tested:** `/eval` shows the 53-case automated suite (including 5 photo cases and 5 Hinglish/Devanagari cases), the run history and the tool registry.
 - **Discovery engine that produced the evidence:** https://urbancompany-discovery-engine.vercel.app/
 
 ## Photos
@@ -19,6 +19,10 @@ The customer then chooses. Nothing is booked and no one is contacted.
 - The AI lists what is plainly visible ("From your photo"). A "needs a professional" verdict must quote either the customer's words or one of those observations.
 - Groq's model cannot read images, so with a photo both AI steps use Gemini. If Gemini is down, the customer gets labelled basic guidance and is asked to describe the problem in words.
 - Limitation: so far it has been tested with generated test images, not real customer photos. Real photos are covered in user testing.
+
+## Landing page images
+- The photos in `public/img/` (bathroom, kitchen tap, AC bedroom, phone at the sink) are **AI-generated illustrations** made for this prototype. They are not Urban Company photos and do not show real customers, homes or professionals.
+- The "UC Urban Company" lockup is plain text, not Urban Company's logo file. The page is labelled "Concept · not an official app".
 
 ## What it never does
 - Book, reschedule or cancel; message Urban Company or any professional; act on an account.
