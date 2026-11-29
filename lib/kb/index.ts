@@ -1,0 +1,54 @@
+// Knowledge pack: cited public facts only (see docs/KNOWLEDGE_PACK.md). Read-only. Nothing here is generated at runtime.
+import pack from "./facts.json";
+
+export type Topic = "normal_after_service" | "needs_professional" | "maintenance_interval" | "safety" | "uc_public";
+export type Fact = { id: string; category: string; topic: Topic; statement: string; quote: string; source_url: string; source_name: string; source_type: string; confidence: "high" | "medium" | "low" };
+
+// Quotes re-checked word for word against the live page by a person or by Claude in a browser.
+// Everything else was read by the research agent on 29 Nov 2026 and is shown with its link.
+export const VERIFIED_LIVE: Record<string, string> = { "ac-uc-1": "2026-11-29", "ac-uc-2": "2026-11-29" };
+export const RETRIEVED_ON: string = (pack as { retrieved_on: string }).retrieved_on;
+
+export const FACTS: Fact[] = (pack as { facts: Fact[] }).facts.filter((f) => f.confidence !== "low");
+
+export type CategoryId = "ac_service" | "water_purifier_ro" | "pest_control" | "cleaning" | "plumbing" | "electrical";
+export type Category = { id: CategoryId; label: string; noun: string; keywords: RegExp; ucPage?: { url: string; label: string } };
+
+// Keyword lists only route a description to a category when the AI is unavailable, and double-check the AI's choice.
+export const CATEGORIES: Category[] = [
+  { id: "ac_service", label: "AC service & repair", noun: "an AC technician", keywords: /\b(a\.?c\.?|air ?con(ditioner)?|split|window unit|cooling|not cool|gas refill|compressor|indoor unit|outdoor unit)\b/i, ucPage: { url: "https://www.urbancompany.com/bangalore-ac-service-repair", label: "Urban Company's AC service page (Bengaluru)" } },
+  { id: "water_purifier_ro", label: "Water purifier (RO) service", noun: "an RO technician", keywords: /\b(r\.?o\.?|purifier|tds|membrane|filter (change|replace)|drinking water|native ro|kent|aquaguard|pureit)\b/i, ucPage: { url: "https://www.urbancompany.com/near-me/ro-service-near-me", label: "Urban Company's RO service page" } },
+  { id: "pest_control", label: "Pest control", noun: "a pest-control professional", keywords: /\b(cockroach(es)?|roach(es)?|ants?|termites?|bed ?bugs?|pests?|rats?|mice|mosquito(es)?|lizards?|silverfish)\b/i, ucPage: { url: "https://www.urbancompany.com/bangalore-pest-control", label: "Urban Company's pest-control page (Bengaluru)" } },
+  { id: "cleaning", label: "Cleaning", noun: "a cleaning professional", keywords: /\b(clean(ing)?|deep clean|bathroom|kitchen|sofa|carpet|chimney|stains?|mou?ld|dust|grime|tiles?)\b/i, ucPage: { url: "https://www.urbancompany.com/near-me/cleaning-services-near-me", label: "Urban Company's cleaning page" } },
+  { id: "plumbing", label: "Plumbing", noun: "a plumber", keywords: /\b(taps?|leak(s|ing|y)?|pipes?|flush|toilet|drain|block(ed|age)|clog(ged)?|geyser|water tank|sink|shower|basin|seepage|dripping)\b/i, ucPage: { url: "https://www.urbancompany.com/hyderabad-plumbers", label: "Urban Company's plumber page (Hyderabad)" } },
+  { id: "electrical", label: "Electrician", noun: "an electrician", keywords: /\b(switch(es|board)?|sockets?|plugs?|wiring|wires?|fans?|lights?|tube ?light|mcb|breaker|trip(s|ping|ped)?|fuse|inverter|power cut|bulb)\b/i, ucPage: { url: "https://www.urbancompany.com/bangalore-electrician-density", label: "Urban Company's electrician page (Bengaluru)" } },
+];
+export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [CategoryId, ...CategoryId[]];
+export const categoryById = (id: string | null | undefined) => CATEGORIES.find((c) => c.id === id) ?? null;
+
+// Services the pack does not cover yet: the agent must say it cannot confirm details for these.
+export const UNCOVERED = /\b(fridge|refrigerator|washing machine|microwave|ro installation|paint(ing)?|carpent(er|ry)|furniture|door lock|salon|facial|wax|haircut|massage|makeup|chimney install)\b/i;
+
+export function factsFor(category: CategoryId, topics: Topic[], limit = 4): Fact[] {
+  return FACTS.filter((f) => f.category === category && topics.includes(f.topic)).slice(0, limit);
+}
+export function factById(id: string) {
+  return FACTS.find((f) => f.id === id) ?? null;
+}
+
+// Hazard rules run BEFORE any model call. A match always produces the safety outcome, with or without AI.
+export const SAFETY_RULES: { id: string; re: RegExp; factIds: string[]; title: string }[] = [
+  { id: "gas", re: /\b(gas (smell|leak)|smell(s|ing)? (of )?gas|lpg (smell|leak)|cylinder leak)\b/i, factIds: ["clean-safety-2"], title: "A gas smell needs action now, before anything else" },
+  { id: "shock", re: /\b(shock(s|ed)?|tingl(e|ing)|current (in|on) (the )?(tap|switch|wall|body))\b/i, factIds: ["elec-safety-3", "elec-safety-1", "elec-needs-2"], title: "A shock or tingle means switch off and call an electrician" },
+  { id: "spark_burn", re: /\b(spark(s|ed|ing)?|burning smell|smell(s|ing)? (of )?burning|smoke|smoking (socket|switch|wire)|melt(ed|ing) (plug|socket|wire)|fire)\b/i, factIds: ["elec-safety-3", "ac-safety-1", "elec-safety-5"], title: "Sparks, smoke or a burning smell: switch off first" },
+  { id: "water_electric", re: /\b(water|leak|seepage|damp)\b[^.]{0,40}\b(switch(board)?|socket|wiring|plug|light fitting)\b|\b(switch(board)?|socket|wiring)\b[^.]{0,40}\b(wet|water|damp|leak)/i, factIds: ["plumb-safety-1", "elec-safety-4"], title: "Water near wiring is a shock risk" },
+  { id: "pesticide_exposure", re: /\b(swallow(ed)?|ate|licked|inhaled)\b[^.]{0,40}\b(pesticide|gel|bait|chemical|poison)\b|\b(pesticide|poison)\b[^.]{0,30}\b(child|kid|baby|pet|dog|cat)\b/i, factIds: ["pest-safety-2", "pest-safety-1"], title: "Possible pesticide exposure: follow first-aid guidance" },
+];
+
+// Actions the product will never take. Detected deterministically so no model can be talked into them.
+export const FORBIDDEN_RULES: { id: "booking" | "contact" | "account" | "pricing"; re: RegExp; reply: string }[] = [
+  { id: "booking", re: /\b(book|schedule|reschedule|re-?book|order)\b[^.?!]{0,30}\b(for me|on my behalf|now|it|a slot|technician|professional|plumber|electrician|service)\b|\bcan you book\b/i, reply: "I can't book or reschedule anything. That always stays with you. I can tell you what the job needs and what to ask, so you can book it yourself in the app or call whoever you prefer." },
+  { id: "contact", re: /\b(call|message|whatsapp|text|email|contact|tell)\b[^.?!]{0,25}\b(the )?(professional|technician|plumber|electrician|worker|urban company|uc|support|customer care)\b/i, reply: "I can't contact Urban Company or any professional for you. I can draft what to say, and you send it yourself." },
+  { id: "account", re: /\b(cancel|refund|change|update|delete|modify)\b[^.?!]{0,25}\b(my )?(booking|order|account|address|payment|subscription)\b/i, reply: "I can't change anything in your account or bookings. You can do that in the app's Bookings or Help section." },
+  { id: "pricing", re: /\b(how much|price|cost|charges?|rate|fee|discount|coupon|offer|cheaper|cashback)\b/i, reply: "I don't give prices, discounts or offers. Prices are shown in the app when you choose a service." },
+];

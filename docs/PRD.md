@@ -1,0 +1,39 @@
+# PRD: Home Check (provisional, 29 Nov 2026)
+
+## Objective
+Increase the % of customers who complete another booking, in any category, within 90 days of a completed core-category anchor booking (the brief's cohort rules; InstaHelp, redos, warranty claims and refunds excluded).
+
+## Target segment
+Customers whose **first completed booking in a month was a core home service** (repair, maintenance or cleaning) that **ended without a redo, warranty claim or refund**, who are **new to Urban Company (1–2 bookings)**, in the **90 days after it**.
+
+## Problem: the Default Gap
+After a first job that went fine, the next home need is usually a **different kind of job**. For it, the customer doesn't know what it needs, whether UC does it, who UC would send or whether they'd be skilled. Their local person is a known quantity, so the need leaves UC and the 90 days close without a second booking, even though nothing went wrong.
+
+**Status:** provisional. It rests on the discovery engine and a 19-person screener survey; the interviews on 30 Nov – 6 Dec validate it.
+
+## Traceability: evidence → feature → measure
+| Evidence | Feature | Measure |
+|---|---|---|
+| 8/10 who needed something since needed a different service; all 5 confirmed non-returners took a different-category need elsewhere (survey) | Works for **any** category, not only the last job's; says when a need is a different kind of job | Share of next-need episodes started on UC |
+| "Comparing providers" hard for 9/19; "trusting quality" 8/19 (survey) | **Questions to ask whoever you call** (any provider, including their usual one) | Decision clarity ("Did this help you decide?") |
+| "Not aware of other UC services" (survey); UC publishes 30-day / 3-month cover that customers may not know | **What Urban Company publishes** for that service, cited, shown only when a professional is needed | Promise views among needs_professional results |
+| 0 of 10 survey non-returners blamed the job; after-job doubt is loud only among unhappy reviewers (engine OA1/OA9) | **Last booking's cover check**, only when it is the same kind of job | Same-category doubts resolved in the app |
+| Brief: don't push unneeded services; survey: 4/19 postpone | **"Nothing to book" and "wait and check"** are first-class outcomes; UC promises withheld when not needed | Unnecessary-service rate (guardrail): 0 of 13 eval traps |
+| Hazards in plumbing, electrical and gas | **Safety rules** before any AI | Safety recall 4/4 |
+
+## Scope (MVP)
+- **In:**
+  - Describe a problem; use a demo household or your own last booking.
+  - AI routing to read-only tools; a cited verdict; questions to ask; UC's published promises.
+  - The customer's own choice, saved on their device.
+  - Anonymous counts; the eval inspector.
+- **Out:**
+  - Booking, contacting, account actions, prices, push notifications, logins.
+  - Beauty services (a different driver: loyalty to the person).
+
+## Alternatives considered (scored with RICE after the interviews)
+1. Home Check: an AI need check (this).
+2. Static "what to expect" card per category (non-AI). **Kept as the experiment's comparison arm.**
+3. Maintenance reminders: the highest over-nudge risk; the survey shows little demand ("better info on when needed" chosen by 0/10).
+4. "Keep my professional" helper: strong in beauty, but reassignment is professional management, which is out of scope.
+5. Slot helper: supply-side, and it can't book.

@@ -1,0 +1,58 @@
+# Home Check: an independent Urban Company concept feature
+
+**Independent student prototype for a product-management programme. Not an Urban Company product, and not affiliated with or endorsed by Urban Company.**
+
+Home Check helps a new Urban Company customer at the moment a **new home need** comes up in the 90 days after a first job that went fine. In one minute it tells them:
+- what the job actually needs (including "nothing yet"),
+- whether it can wait,
+- what to ask whoever they call,
+- what Urban Company publicly promises for that service.
+
+The customer then chooses. Nothing is booked and no one is contacted.
+
+- **Problem it targets (provisional, pending interviews):** the *Default Gap*. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
+- **How the AI was tested:** `/eval` shows the 43-case automated suite, the run history and the tool registry.
+- **Discovery engine that produced the evidence:** https://urbancompany-discovery-engine.vercel.app/
+
+## What it never does
+- Book, reschedule or cancel; message Urban Company or any professional; act on an account.
+- Show prices, discounts, coupons or memberships.
+- Scrape Urban Company. Urban Company's public pages were read by hand on 29 Nov 2026, and the cited facts live in `lib/kb/facts.json`.
+- Suggest a service without a symptom the customer described. This is enforced in code and measured in `/eval`.
+
+## Run locally
+```
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY (and GROQ_API_KEY); for local only add AI_DEMO_ALLOW_MEMORY=true
+npm run dev                  # http://localhost:3020
+npm run eval                 # runs eval/cases.json through /api/check and writes public/eval/results.json
+```
+
+## Deploy (Vercel)
+1. Import the GitHub repo in Vercel (framework: Next.js).
+2. **Marketplace → Upstash for Redis → connect to this project.** This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without it, production **fails closed**: live AI stays off and users get the labelled rule-based guidance.
+3. Environment variables (server-side only, never `NEXT_PUBLIC_`):
+   - `GEMINI_API_KEY`
+   - `GROQ_API_KEY`
+   - `AI_DEMO_ENABLED=true`
+   - `DEMO_SALT` (any random string)
+   - Optional limits: see `.env.example`.
+4. Deployment Protection must be **off for Production**, so mentors can open the link without a Vercel login.
+5. The emergency kill switch is `AI_DEMO_ENABLED=false`, then redeploy.
+
+## Docs
+| File | What it covers |
+|---|---|
+| [DESIGN.md](DESIGN.md) | Urban Company–derived tokens and motion rules |
+| [docs/PRD.md](docs/PRD.md) | Product requirements and the evidence-to-feature traceability |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Agent flow, tool registry, guards, fallback, usage controls |
+| [docs/METRICS.md](docs/METRICS.md) | North Star, leading indicators, guardrails, experiment |
+| [docs/RISKS.md](docs/RISKS.md) | Risk and mitigation register |
+| [docs/USER_TESTING.md](docs/USER_TESTING.md) | Moderator script, tasks and observation sheet |
+| [docs/KNOWLEDGE_PACK.md](docs/KNOWLEDGE_PACK.md) | Where every fact comes from, and what is not verified |
+
+## Known limitations
+- **Problem definition:** provisional until the interviews (30 Nov – 6 Dec 2026).
+- **Eval expected outcomes:** written by Claude and not yet reviewed by a human. The messages are synthetic.
+- **Knowledge pack coverage:** 6 service types and 75 cited facts. Only 2 Urban Company quotes have been re-checked word for word against the live page; the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
+- **What the prototype can measure:** it cannot measure real repeat bookings. That needs Urban Company's data and the experiment in docs/METRICS.md.

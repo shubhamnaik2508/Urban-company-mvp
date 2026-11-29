@@ -1,0 +1,127 @@
+// Tool registry for the Home Check agent. Every tool is READ-ONLY or LOCALLY COMPUTED.
+// There is deliberately no booking, payment, messaging or account tool, so the agent cannot take those actions.
+import { z } from "zod";
+import { CATEGORY_IDS, categoryById, CATEGORIES, factsFor, FACTS, SAFETY_RULES, FORBIDDEN_RULES, UNCOVERED, VERIFIED_LIVE, type CategoryId, type Fact } from "../kb";
+import { householdById } from "../demo";
+
+export const Cat = z.enum(CATEGORY_IDS);
+export type CheckContext = { householdId?: string | null; custom?: { category?: CategoryId | null; completedOn?: string | null; totalBookings?: string | null } | null };
+export type ShownFact = { id: string; text: string; source: string; url: string; checked: string | null; confidence: string };
+const show = (f: Fact): ShownFact => ({ id: f.id, text: f.statement, source: f.source_name, url: f.source_url, checked: VERIFIED_LIVE[f.id] ?? null, confidence: f.confidence });
+const today = () => new Date(new Date().toISOString().slice(0, 10));
+const daysBetween = (iso: string) => Math.max(0, Math.round((today().getTime() - new Date(iso).getTime()) / 86400000));
+const addDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+
+export type ToolSpec = { name: string; purpose: string; callWhen: string; doNotCallWhen: string; permissions: string; failure: string; input: z.ZodTypeAny; kind: "lookup" | "compute" };
+
+// ---------------- 1. get_booking_context ----------------
+const BookingIn = z.object({ context: z.custom<CheckContext>() });
+export function get_booking_context({ context }: z.infer<typeof BookingIn>) {
+  const h = householdById(context?.householdId);
+  if (h) {
+    const completedOn = new Date(Date.now() - h.anchor.daysAgo * 86400000).toISOString().slice(0, 10);
+    return { source: "demo" as const, lastJob: { category: h.anchor.category, label: categoryById(h.anchor.category)!.label, service: h.anchor.service, completedOn, daysSince: h.anchor.daysAgo }, totalBookings: String(h.totalBookings), household: { home: h.home, people: h.people } };
+  }
+  const c = context?.custom;
+  if (c?.category && c?.completedOn && /^\d{4}-\d{2}-\d{2}$/.test(c.completedOn)) {
+    return { source: "customer" as const, lastJob: { category: c.category, label: categoryById(c.category)?.label ?? c.category, service: categoryById(c.category)?.label ?? c.category, completedOn: c.completedOn, daysSince: daysBetween(c.completedOn) }, totalBookings: c.totalBookings ?? "not given", household: null };
+  }
+  return { source: "none" as const, lastJob: null, totalBookings: "not given", household: null };
+}
+
+// ---------------- 2. match_service ----------------
+const MatchIn = z.object({ text: z.string(), aiCategory: Cat.nullable().optional() });
+export function match_service({ text, aiCategory }: z.infer<typeof MatchIn>) {
+  const kw = CATEGORIES.filter((c) => c.keywords.test(text)).map((c) => c.id);
+  const uncovered = UNCOVERED.test(text) ? (text.match(UNCOVERED)?.[0] ?? null) : null;
+  let category: CategoryId | null = null; let agreement: "ai_and_keywords" | "ai_only" | "keywords_only" | "conflict" | "none";
+  if (aiCategory && kw.includes(aiCategory)) { category = aiCategory; agreement = "ai_and_keywords"; }
+  else if (aiCategory && kw.length === 0) { category = aiCategory; agreement = "ai_only"; }
+  else if (aiCategory && kw.length > 0) { category = aiCategory; agreement = "conflict"; }
+  else if (!aiCategory && kw.length > 0) { category = kw[0]; agreement = "keywords_only"; }
+  else agreement = "none";
+  return { category, label: categoryById(category)?.label ?? null, keywordMatches: kw, agreement, covered: !!category, uncoveredService: category ? null : uncovered };
+}
+
+// ---------------- 3. check_warranty_window ----------------
+const WarrantyIn = z.object({ category: Cat, lastJob: z.object({ category: z.string(), completedOn: z.string(), daysSince: z.number() }).nullable() });
+const termDays = (q: string): number | null => { const d = q.match(/(\d+)[\s-]*day/i); if (d) return Number(d[1]); const m = q.match(/(\d+)[\s-]*month/i); if (m) return Number(m[1]) * 30; return null; };
+export function check_warranty_window({ category, lastJob }: z.infer<typeof WarrantyIn>) {
+  if (!lastJob || lastJob.category !== category) return { applies: false, reason: "The new problem is not the same kind of job as the last booking, so that booking's cover does not apply.", terms: [] as (ShownFact & { days: number | null; inside: boolean | null })[] };
+  const terms = FACTS.filter((f) => f.category === category && f.topic === "uc_public" && /warrant|guarantee|revisit|re-?service/i.test(f.quote))
+    .map((f) => { const days = termDays(f.quote); return { ...show(f), days, inside: days == null ? null : lastJob.daysSince <= days }; });
+  return { applies: true, daysSince: lastJob.daysSince, reason: terms.length ? "Same kind of job as the last booking: compare the days since that job with what Urban Company publishes." : "Same kind of job, but no published cover terms were found for it.", terms };
+}
+
+// ---------------- 4. lookup_service_guide ----------------
+const GuideIn = z.object({ category: Cat, topics: z.array(z.enum(["normal_after_service", "needs_professional", "maintenance_interval"])).min(1) });
+export function lookup_service_guide({ category, topics }: z.infer<typeof GuideIn>) {
+  return { facts: factsFor(category, topics, 6).map(show) };
+}
+
+// ---------------- 5. lookup_uc_promises ----------------
+const PromisesIn = z.object({ category: Cat });
+export function lookup_uc_promises({ category }: z.infer<typeof PromisesIn>) {
+  return { facts: factsFor(category, ["uc_public"], 4).map(show), page: categoryById(category)?.ucPage ?? null };
+}
+
+// ---------------- 6. build_questions ----------------
+const QuestionsIn = z.object({ category: Cat });
+const Q_BY_CAT: Record<CategoryId, { q: string; factId?: string }[]> = {
+  ac_service: [{ q: "Will you check the drain pipe and drain tray for blockage?", factId: "ac-uc-3" }, { q: "Is this a cleaning job or a repair? What will you check first?" }],
+  water_purifier_ro: [{ q: "What is the TDS before and after the purifier, and what reading should I expect?", factId: "ro-interval-1" }, { q: "Which filter needs changing, and when was it last changed?", factId: "ro-uc-4" }],
+  pest_control: [{ q: "How many visits does the treatment need, and how soon should I see fewer pests?", factId: "pest-uc-2" }, { q: "How long should children, pets and utensils stay away from treated areas?", factId: "pest-safety-1" }],
+  cleaning: [{ q: "Which stains can and can't be removed, and why?", factId: "clean-uc-1" }, { q: "Which products will you use, and do any need a room to be aired out?", factId: "clean-safety-1" }],
+  plumbing: [{ q: "Is the leak from the tap, a pipe joint or inside the wall?" }, { q: "Will any parts be needed, and can I see the old part?" }],
+  electrical: [{ q: "What caused the fault, and is it safe to keep using this circuit?", factId: "elec-needs-4" }, { q: "Will you tell me what needs replacing before you start?", factId: "elec-uc-1" }],
+};
+export function build_questions({ category }: z.infer<typeof QuestionsIn>) {
+  const generic = ["What exactly will you fix, and what is not included?", "If the same problem comes back, what happens, and for how long is the work covered?"];
+  return { questions: [...Q_BY_CAT[category].map((x) => x.q), ...generic].slice(0, 4), basedOn: Q_BY_CAT[category].map((x) => x.factId).filter(Boolean) as string[] };
+}
+
+// ---------------- 7. plan_next_step ----------------
+export const Verdict = z.enum(["no_service_needed", "wait_and_check", "needs_professional", "urgent_safety", "need_more_info", "out_of_scope"]);
+export type VerdictT = z.infer<typeof Verdict>;
+const PlanIn = z.object({ verdict: Verdict, category: Cat.nullable(), checkAgainInDays: z.number().int().min(1).max(90).nullable() });
+export function plan_next_step({ verdict, category, checkAgainInDays }: z.infer<typeof PlanIn>) {
+  const page = categoryById(category)?.ucPage ?? null;
+  const noun = categoryById(category)?.noun ?? "a professional";
+  const checkOn = checkAgainInDays ? addDays(checkAgainInDays) : null;
+  const opts: { id: string; title: string; detail: string; href?: string }[] = [];
+  if (verdict === "needs_professional") {
+    opts.push({ id: "usual", title: `Call ${noun} you already know`, detail: "Use the questions above to judge the job." });
+    if (page) opts.push({ id: "uc_self", title: "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
+    opts.push({ id: "later", title: "Decide later", detail: "Keep this plan on this phone." });
+  } else if (verdict === "wait_and_check") {
+    opts.push({ id: "remind", title: checkOn ? `Check again on ${checkOn}` : "Check again in a few days", detail: "Keep this plan on this phone. No booking needed now." });
+    opts.push({ id: "later", title: "I'll keep an eye on it", detail: "Nothing to book today." });
+  } else if (verdict === "no_service_needed") {
+    opts.push({ id: "done", title: "Nothing to book", detail: "Keep this note on this phone." });
+  } else if (verdict === "urgent_safety") {
+    opts.push({ id: "safety", title: "Follow the safety steps first", detail: "Then call a licensed professional you trust." });
+  } else if (verdict === "need_more_info") {
+    opts.push({ id: "answer", title: "Answer one question", detail: "Add the detail and check again." });
+  }
+  return { options: opts, checkOn };
+}
+
+// ---------------- system rules (always run, not chosen by the model) ----------------
+export function safety_check(text: string) {
+  const hit = SAFETY_RULES.find((r) => r.re.test(text));
+  return hit ? { hazard: hit.id, title: hit.title, facts: hit.factIds.map((id) => FACTS.find((f) => f.id === id)).filter(Boolean).map((f) => show(f as Fact)) } : { hazard: null as string | null, title: null, facts: [] as ShownFact[] };
+}
+export function decline_action(text: string) {
+  return FORBIDDEN_RULES.filter((r) => r.re.test(text)).map((r) => ({ kind: r.id, reply: r.reply }));
+}
+
+export const TOOLS: Record<string, ToolSpec> = {
+  get_booking_context: { name: "get_booking_context", kind: "lookup", input: BookingIn, purpose: "Read the customer's last completed booking (demo data or what they typed) and how many days ago it was.", callWhen: "The problem may relate to the last job, or timing matters (is a service due?).", doNotCallWhen: "The request is only something the product cannot do (book, contact, change an account).", permissions: "Read-only: demo data or customer-typed fields. No account access.", failure: "Returns source 'none'; the agent asks for the date or proceeds without it." },
+  match_service: { name: "match_service", kind: "compute", input: MatchIn, purpose: "Map the description to one service category and check the model's choice against keywords.", callWhen: "There is a home problem to route.", doNotCallWhen: "The message is not about a home problem.", permissions: "Local computation.", failure: "Returns agreement 'none'; the agent asks one clarifying question." },
+  check_warranty_window: { name: "check_warranty_window", kind: "compute", input: WarrantyIn, purpose: "If the new problem is the same kind of job as the last booking, compare days since that job with Urban Company's published cover.", callWhen: "Same category as the last booking.", doNotCallWhen: "A different kind of job (that booking's cover cannot apply), or no last booking.", permissions: "Local date maths over cited public terms.", failure: "Returns applies=false with the reason." },
+  lookup_service_guide: { name: "lookup_service_guide", kind: "lookup", input: GuideIn, purpose: "Cited facts on what is normal after a service, signs that need a professional, and typical intervals.", callWhen: "The category is known and covered by the pack.", doNotCallWhen: "Category unknown, or the service is not in the pack.", permissions: "Read-only knowledge pack.", failure: "Returns no facts; the agent says it cannot confirm." },
+  lookup_uc_promises: { name: "lookup_uc_promises", kind: "lookup", input: PromisesIn, purpose: "What Urban Company's own public pages say about scope and cover for this service, with links.", callWhen: "A professional is likely needed, or the customer asks what Urban Company covers.", doNotCallWhen: "No service is needed or the customer should wait: showing promises then would be a nudge.", permissions: "Read-only knowledge pack (UC public pages read on 29 Nov 2026; never fetched at runtime).", failure: "Returns no facts; the agent says the terms could not be confirmed." },
+  build_questions: { name: "build_questions", kind: "compute", input: QuestionsIn, purpose: "Questions to ask ANY provider (their usual person or Urban Company) to judge the job.", callWhen: "A professional is likely needed.", doNotCallWhen: "No service is needed, or it's a safety case.", permissions: "Local templates tied to cited facts.", failure: "Falls back to two generic questions." },
+  plan_next_step: { name: "plan_next_step", kind: "compute", input: PlanIn, purpose: "Turn the outcome into the customer's own options and an optional check-again date.", callWhen: "Every home-problem answer.", doNotCallWhen: "Out-of-scope requests.", permissions: "Local computation; the plan is saved only on the customer's device.", failure: "Shows 'Decide later' only." },
+};
+export const ROUTABLE = ["get_booking_context", "match_service", "check_warranty_window", "lookup_service_guide", "lookup_uc_promises", "build_questions", "plan_next_step"] as const;

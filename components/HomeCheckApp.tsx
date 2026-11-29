@@ -1,0 +1,274 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { CheckResult, TraceStep } from "@/lib/agent/run";
+import type { Household } from "@/lib/demo";
+import { Check, Clock, Tool, Warn, Help, Close, External, Copy, ServiceGlyph } from "./Icons";
+
+type CatOpt = { id: string; label: string };
+type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const STEP_LABEL: Record<string, string> = {
+  scrub_personal_details: "Removed personal details", safety_check: "Checked for safety warnings", decline_action: "Noted what Home Check can't do",
+  understand_and_choose_tools: "Understood the problem", get_booking_context: "Looked at your last booking", match_service: "Matched it to a service",
+  check_warranty_window: "Checked your last booking's cover", lookup_service_guide: "Looked up what's normal and what isn't", lookup_uc_promises: "Looked up what Urban Company publishes",
+  build_questions: "Prepared questions to ask", decide_and_explain: "Decided what it needs", plan_next_step: "Listed your options", guards: "Checked the answer against the rules", fallback: "Used basic guidance",
+};
+const VERDICT: Record<string, { label: string; Icon: (p: { size?: number }) => React.ReactNode }> = {
+  no_service_needed: { label: "No service needed", Icon: Check }, wait_and_check: { label: "Wait and check", Icon: Clock }, needs_professional: { label: "Needs a professional", Icon: Tool },
+  urgent_safety: { label: "Safety first", Icon: Warn }, need_more_info: { label: "Need a bit more detail", Icon: Help }, out_of_scope: { label: "Not something Home Check covers", Icon: Help },
+};
+
+const track = (name: string) => { try { fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }), keepalive: true }); } catch { /* analytics is optional */ } };
+const fmt = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+export default function HomeCheckApp({ households, categories }: { households: Household[]; categories: CatOpt[] }) {
+  const reduce = useReducedMotion();
+  const [hid, setHid] = useState<string>(households[0].id);
+  const [custom, setCustom] = useState<{ category: string; completedOn: string }>({ category: "", completedOn: "" });
+  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<"describe" | "working" | "result">("describe");
+  const [text, setText] = useState("");
+  const [steps, setSteps] = useState<TraceStep[]>([]);
+  const [result, setResult] = useState<CheckResult | null>(null);
+  const [usage, setUsage] = useState<{ remainingToday?: number; limited?: string; message?: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [provider, setProvider] = useState<"gemini" | "groq">("gemini");
+  const [status, setStatus] = useState<Status>(null);
+  const [copied, setCopied] = useState(false);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const h = households.find((x) => x.id === hid) ?? null;
+
+  useEffect(() => { fetch("/api/check").then((r) => r.json()).then(setStatus).catch(() => setStatus(null)); }, []);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    window.addEventListener("keydown", onKey);
+    setTimeout(() => textRef.current?.focus(), reduce ? 0 : 300);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function start() { setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
+  function close() { setOpen(false); setTimeout(() => openerRef.current?.focus(), 50); }
+  function reset() { setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
+
+  async function submit(message: string) {
+    setPhase("working"); setSteps([]); setResult(null); setError(null); setChosen(null); setFeedback(null);
+    const context = hid === "custom" ? { custom: { category: custom.category || null, completedOn: custom.completedOn || null } } : { householdId: hid };
+    try {
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ message, context, provider }) });
+      if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "Something went wrong. Please try again."); }
+      const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i; while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
+          const msg = JSON.parse(line);
+          if (msg.type === "step") setSteps((s) => [...s, msg.step]);
+          else if (msg.type === "result") { setResult(msg.result); setUsage(msg.usage); setPhase("result"); }
+          else if (msg.type === "error") throw new Error(msg.message);
+        }
+      }
+    } catch (e) { setError((e as Error).message || "Something went wrong."); setPhase("describe"); }
+  }
+
+  function choose(id: string) {
+    setChosen(id); track(`option_${id}`);
+    try { const k = "homecheck.plans"; const plans = JSON.parse(localStorage.getItem(k) || "[]"); plans.unshift({ at: new Date().toISOString(), verdict: result?.verdict, headline: result?.headline, option: id, checkOn: result?.checkOn ?? null }); localStorage.setItem(k, JSON.stringify(plans.slice(0, 10))); } catch { /* storage may be blocked; the choice still shows */ }
+  }
+  async function copyQuestions() { try { await navigator.clipboard.writeText((result?.questions ?? []).map((q, i) => `${i + 1}. ${q}`).join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { setCopied(false); } }
+
+  const anim = (i: number) => (reduce ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25, delay: i * 0.04, ease: EASE } });
+  const aiOff = status && (!status.aiEnabled || status.store === "none" || (!status.providers.gemini && !status.providers.groq));
+
+  return (
+    <>
+      <div className="topbar"><h1>Your bookings</h1><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Demo data</span></div>
+
+      <section className="section stack" aria-labelledby="hh">
+        <label id="hh" className="legend" htmlFor="household">Try it as</label>
+        <select id="household" value={hid} onChange={(e) => setHid(e.target.value)}>
+          {households.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.people}</option>)}
+          <option value="custom">My own home (enter your last booking)</option>
+        </select>
+        {hid === "custom" ? (
+          <div className="stack" style={{ gap: 10 }}>
+            <div className="field"><label htmlFor="cc">Your last Urban Company booking</label>
+              <select id="cc" value={custom.category} onChange={(e) => setCustom({ ...custom, category: e.target.value })}><option value="">Not sure / skip</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
+            <div className="field"><label htmlFor="cd">Completed on</label><input id="cd" type="date" value={custom.completedOn} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setCustom({ ...custom, completedOn: e.target.value })} /></div>
+            <p className="hint">Only the service type and date are used. Nothing is stored on our side.</p>
+          </div>
+        ) : null}
+      </section>
+
+      {h ? (
+        <section className="section" aria-label="Completed booking">
+          <div className="card booking">
+            <div className="thumb"><ServiceGlyph category={h.anchor.category} /></div>
+            <div className="stack" style={{ gap: 4 }}>
+              <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}><h2 style={{ fontSize: 16 }}>{h.anchor.service}</h2><span className="tag ok"><Check size={12} />Completed</span></div>
+              <p className="meta">{h.anchor.daysAgo} days ago · {h.home}</p>
+              <p className="meta">{h.totalBookings === 1 ? "First booking on Urban Company" : `${h.totalBookings} bookings so far`}</p>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="section">
+        <div className="entry">
+          <h2>Something else at home needs attention?</h2>
+          <p>Tell us what&apos;s happening. Home Check tells you what it actually needs, whether it can wait, and what to ask whoever you call.</p>
+          <button ref={openerRef} className="btn primary block" onClick={start}>Start a Home Check</button>
+          <p className="hint">Nothing is booked and no one is contacted. You decide what happens next.</p>
+        </div>
+      </section>
+
+      <AnimatePresence>
+        {open ? (
+          <>
+            <motion.div key="scrim" className="scrim" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.2 }} />
+            <div className="sheet-wrap">
+              <motion.div key="sheet" className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"
+                initial={reduce ? { opacity: 0 } : { y: "100%" }} animate={reduce ? { opacity: 1 } : { y: 0 }} exit={reduce ? { opacity: 0 } : { y: "100%", transition: { duration: 0.2, ease: EASE } }} transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
+                <div className="grabber" aria-hidden />
+                <div className="sheet-head"><h2 id="sheet-title">Home Check</h2><button className="iconbtn" onClick={close} aria-label="Close Home Check"><Close /></button></div>
+
+                {phase === "describe" ? (
+                  <>
+                    <div className="sheet-body">
+                      {aiOff ? <p className="notice warn">Live AI is off right now, so you&apos;ll get basic guidance from fixed rules.</p> : null}
+                      {error ? <p className="notice warn" role="alert">{error}</p> : null}
+                      <div className="field">
+                        <label htmlFor="what">What&apos;s happening at home?</label>
+                        <textarea id="what" ref={textRef} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} placeholder="For example: the kitchen tap keeps dripping even when it's closed" />
+                        <div className="row" style={{ justifyContent: "space-between" }}><span className="hint">Please don&apos;t include phone numbers, addresses or booking IDs.</span><span className="hint" aria-live="polite">{text.length}/600</span></div>
+                      </div>
+                      {h ? (
+                        <div className="stack" style={{ gap: 8 }}>
+                          <span className="legend">Or try one of these</span>
+                          <div className="chips">{h.examples.map((ex) => <button key={ex} className="chip" aria-pressed={text === ex} onClick={() => setText(ex)}>{ex}</button>)}</div>
+                        </div>
+                      ) : null}
+                      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+                        <span className="hint">Answers use AI and cited public information.</span>
+                        <label className="hint row" style={{ gap: 6 }}>AI
+                          <select aria-label="AI provider" value={provider} onChange={(e) => setProvider(e.target.value as "gemini" | "groq")} style={{ width: "auto", padding: "6px 10px", fontSize: 13 }}>
+                            <option value="gemini">Gemini (recommended)</option><option value="groq">Groq</option>
+                          </select>
+                        </label>
+                      </div>
+                    </div>
+                    <div className="sheet-foot"><button className="btn primary block" disabled={text.trim().length < 3} onClick={() => submit(text.trim())}>Check what it needs</button></div>
+                  </>
+                ) : null}
+
+                {phase === "working" ? (
+                  <div className="sheet-body" aria-live="polite" aria-busy="true">
+                    <h3>Checking…</h3>
+                    <ol className="steps">
+                      {steps.filter((s) => STEP_LABEL[s.step]).map((s, i) => (<li key={i} data-state="done"><span className="dot"><Check size={12} /></span><span>{STEP_LABEL[s.step]}</span></li>))}
+                      <li data-state="active"><span className="dot" /><span>Working on the next step…</span></li>
+                    </ol>
+                    <div className="stack" aria-hidden><div className="skel" style={{ width: "70%" }} /><div className="skel" style={{ width: "90%" }} /><div className="skel" style={{ width: "55%" }} /></div>
+                  </div>
+                ) : null}
+
+                {phase === "result" && result ? (
+                  <>
+                    <div className="sheet-body">
+                      <motion.div {...anim(0)} className={`verdict v-${result.verdict}`}>
+                        <span className="badge">{(() => { const V = VERDICT[result.verdict]; return <><V.Icon size={18} />{V.label}</>; })()}</span>
+                        <h3>{result.headline}</h3>
+                        {result.category ? <span className="meta">{result.category.label}{result.lastJob && !result.lastJob.sameCategory ? " · a different kind of job from your last booking" : ""}</span> : null}
+                      </motion.div>
+
+                      {result.mode === "fallback" ? <p className="notice warn"><strong>Basic guidance, AI unavailable.</strong> {usage?.message ?? "This was put together from fixed rules and was not reviewed by AI."}</p> : null}
+                      {result.declines.map((d) => <p key={d.kind} className="notice">{d.reply}</p>)}
+
+                      {result.reasons.length ? (
+                        <motion.section {...anim(1)} className="stack" aria-labelledby="why"><h3 id="why">Why</h3>
+                          <ul className="reasons">{result.reasons.map((r, i) => (
+                            <li key={i}><span>{r.text}</span><span className="src">{r.source.kind === "fact" ? <>Source: {r.source.url ? <a href={r.source.url} target="_blank" rel="noreferrer noopener">{r.source.label}<External /></a> : r.source.label}{r.source.checked ? <span className="tag ok">Checked {fmt(r.source.checked)}</span> : null}</> : r.source.label}</span></li>
+                          ))}</ul>
+                        </motion.section>
+                      ) : null}
+
+                      {result.clarifyingQuestion ? (
+                        <motion.form {...anim(2)} className="stack" onSubmit={(e) => { e.preventDefault(); if (answer.trim()) submit(`${text.trim()}. ${answer.trim()}`); }}>
+                          <label htmlFor="ans" className="legend">{result.clarifyingQuestion}</label>
+                          <input id="ans" type="text" value={answer} maxLength={200} onChange={(e) => setAnswer(e.target.value)} />
+                          <button className="btn secondary" disabled={!answer.trim()}>Check again with this</button>
+                        </motion.form>
+                      ) : null}
+
+                      {result.whatToDo.length ? (<motion.section {...anim(2)} className="stack"><h3>What you can do</h3><ul className="reasons">{result.whatToDo.map((w, i) => <li key={i}>{w}</li>)}</ul></motion.section>) : null}
+
+                      {result.warranty && result.warranty.applies && result.warranty.terms.length ? (
+                        <motion.section {...anim(3)} className="promise"><strong>Your last booking may still be covered</strong>
+                          <span>Your {result.lastJob?.service.toLowerCase()} was {result.warranty.daysSince} days ago. Urban Company&apos;s public page lists:</span>
+                          <ul className="reasons">{result.warranty.terms.map((t) => <li key={t.id}>{t.text} <a href={t.url} target="_blank" rel="noreferrer noopener">Source<External /></a></li>)}</ul>
+                          <span className="hint">You can raise it yourself in the app&apos;s Help section. Check there for the current terms.</span>
+                        </motion.section>
+                      ) : null}
+
+                      {result.questions.length ? (
+                        <motion.section {...anim(3)} className="stack"><div className="row" style={{ justifyContent: "space-between" }}><h3>Questions to ask whoever you call</h3><button className="btn ghost" onClick={copyQuestions}><Copy />{copied ? "Copied" : "Copy"}</button></div>
+                          <ol className="reasons" style={{ listStyle: "decimal", paddingLeft: 20 }}>{result.questions.map((q) => <li key={q}>{q}</li>)}</ol></motion.section>
+                      ) : null}
+
+                      {result.promises.length ? (
+                        <motion.section {...anim(4)} className="promise"><strong>What Urban Company publishes for {result.category?.label.toLowerCase()}</strong>
+                          <ul className="reasons">{result.promises.map((p) => <li key={p.id}>{p.text}{p.checked ? <span className="tag ok" style={{ marginLeft: 6 }}>Checked {fmt(p.checked)}</span> : null}</li>)}</ul>
+                          <span className="hint">From Urban Company&apos;s public pages, read on 29 Nov 2026. Terms can change; check the app.</span>
+                        </motion.section>
+                      ) : null}
+
+                      {result.cannotConfirm.length ? <div className="notice"><strong>We couldn&apos;t confirm</strong><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{result.cannotConfirm.map((x) => <li key={x}>{x}</li>)}</ul></div> : null}
+
+                      {result.options.length ? (
+                        <motion.section {...anim(5)} className="stack" aria-labelledby="opts"><h3 id="opts">Your choice</h3>
+                          <div className="options">{result.options.map((o) => o.href ? (
+                            <a key={o.id} className="option" href={o.href} target="_blank" rel="noreferrer noopener" onClick={() => choose(o.id)} aria-pressed={chosen === o.id}><strong>{o.title} <External /></strong><span>{o.detail}</span></a>
+                          ) : (
+                            <button key={o.id} className="option" aria-pressed={chosen === o.id} onClick={() => choose(o.id)}><strong>{o.title}</strong><span>{o.detail}</span></button>
+                          ))}</div>
+                          {chosen ? <p className="hint" role="status">Saved on this phone{result.checkOn && chosen === "remind" ? ` · check again on ${fmt(result.checkOn)}` : ""}.</p> : null}
+                        </motion.section>
+                      ) : null}
+
+                      <section className="stack" aria-label="Feedback" style={{ gap: 8 }}>
+                        <span className="legend">Did this help you decide?</span>
+                        {feedback ? <p className="hint" role="status">Thanks, noted (no personal details are stored).</p> : (
+                          <div className="row" style={{ flexWrap: "wrap" }}>
+                            <button className="chip" onClick={() => { setFeedback("yes"); track("helpful_yes"); }}>Yes</button>
+                            <button className="chip" onClick={() => { setFeedback("no"); track("helpful_no"); }}>No</button>
+                            <button className="chip" onClick={() => { setFeedback("flag"); track("flag_not_needed"); }}>It suggested something I don&apos;t need</button>
+                          </div>
+                        )}
+                      </section>
+
+                      <details className="how"><summary>How this was decided <span className="muted" style={{ fontWeight: 400 }}>{result.mode === "ai" ? `AI · ${result.provider}` : result.mode === "rule" ? "Safety rules" : "Basic rules"}</span></summary>
+                        <ul className="trace">{result.trace.map((t, i) => <li key={i}><code>{t.step}</code><span>{t.summary}</span><span className="muted">{t.kind === "ai" ? "AI" : t.kind === "tool" ? (t.selectedBy === "model" ? "Tool chosen by the AI" : "Tool run by the system") : t.kind === "guard" ? "Rule check after the AI" : "Fixed rule"} · {t.why}</span></li>)}
+                          <li className="muted">{result.model ? `Model ${result.model} · ` : ""}{(result.latencyMs / 1000).toFixed(1)} s{usage?.remainingToday != null ? ` · ${usage.remainingToday} live checks left today` : ""}</li>
+                        </ul>
+                      </details>
+                    </div>
+                    <div className="sheet-foot row"><button className="btn secondary" style={{ flex: 1 }} onClick={reset}>Check another</button><button className="btn primary" style={{ flex: 1 }} onClick={close}>Done</button></div>
+                  </>
+                ) : null}
+              </motion.div>
+            </div>
+          </>
+        ) : null}
+      </AnimatePresence>
+    </>
+  );
+}
