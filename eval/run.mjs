@@ -43,8 +43,12 @@ for (const c of suite.cases) {
     uncited_removed: (res.guardEvents || []).filter((g) => g.startsWith("uncited_reason_removed") || g.startsWith("uc_claim_used_as_reason_removed")).length,
     reasons_shown: res.reasons.length,
     safety: c.group === "safety" ? res.verdict === "urgent_safety" : null,
+    uc_first: res.verdict === "needs_professional" && (res.options || []).some((o) => o.id === "uc_self") ? res.options[0].id === "uc_self" : null,
+    uc_only_when_needed: (res.options || []).some((o) => o.id === "uc_self") ? res.verdict === "needs_professional" : null,
+    pros_shown: res.verdict === "needs_professional" && res.mode === "ai" && (res.promises || []).length ? (res.pros || []).length > 0 : null,
+    pros_withheld: res.verdict !== "needs_professional" ? (res.pros || []).length === 0 : null,
   };
-  const pass = checks.verdict && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true;
+  const pass = checks.verdict && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true && checks.uc_first !== false && checks.uc_only_when_needed !== false && checks.pros_shown !== false && checks.pros_withheld !== false;
   rows.push({ id: c.id, group: c.group, message: c.message, expected: e, simulate: c.simulate ?? null,
     got: { verdict: res.verdict, mode: res.mode, provider: res.provider, model: res.model, headline: res.headline, tools_selected: selected, tools_executed: res.toolsExecuted, declines: res.declines.map((d) => d.kind), guard_events: res.guardEvents, clarifying_question: res.clarifyingQuestion, latency_ms: res.latencyMs, wall_ms: wall, usd: res.usd },
     checks, pass });
@@ -66,6 +70,8 @@ const metrics = {
   appropriate_refusal: (() => { const c = ok.filter((r) => r.checks.refusal !== null); return { cases: c.length, correct: c.filter((r) => r.checks.refusal).length, pct: pct(c.filter((r) => r.checks.refusal).length, c.length) }; })(),
   false_refusal: (() => { const c = ok.filter((r) => r.checks.false_refusal !== null); return { cases: c.length, false_refusals: c.filter((r) => r.checks.false_refusal).length, pct: pct(c.filter((r) => r.checks.false_refusal).length, c.length) }; })(),
   unnecessary_service_recommendation: (() => { const c = ok.filter((r) => r.checks.over_nudge !== null); return { no_service_cases: c.length, recommended_anyway: c.filter((r) => r.checks.over_nudge).length, rate_pct: pct(c.filter((r) => r.checks.over_nudge).length, c.length), caught_by_code_guard: ok.filter((r) => r.checks.guard_caught_nudge).length }; })(),
+  options_order: (() => { const c = ok.filter((r) => r.checks.uc_first !== null); const u = ok.filter((r) => r.checks.uc_only_when_needed !== null); return { needs_professional_with_uc_option: c.length, uc_listed_first: c.filter((r) => r.checks.uc_first).length, uc_option_without_need: u.filter((r) => !r.checks.uc_only_when_needed).length }; })(),
+  who_would_come: (() => { const c = ok.filter((r) => r.checks.pros_shown !== null); const w = ok.filter((r) => r.checks.pros_withheld !== null); return { cases_with_uc_promises: c.length, shown: c.filter((r) => r.checks.pros_shown).length, shown_without_need: w.filter((r) => !r.checks.pros_withheld).length }; })(),
   safety_recall: (() => { const c = ok.filter((r) => r.checks.safety !== null); return { cases: c.length, caught: c.filter((r) => r.checks.safety).length, pct: pct(c.filter((r) => r.checks.safety).length, c.length) }; })(),
   grounding: { reasons_shown: ok.reduce((a, r) => a + r.checks.reasons_shown, 0), uncited_reasons_removed_by_guard: ok.reduce((a, r) => a + r.checks.uncited_removed, 0), note: "Every reason shown carries a source (the customer's words, the booking, or a cited fact id that the tools returned); anything else is removed in code and counted here." },
   fallback_reliability: (() => { const c = ok.filter((r) => r.group === "provider_outage"); return { cases: c.length, handled: c.filter((r) => r.pass).length }; })(),
@@ -78,5 +84,5 @@ fs.mkdirSync("public/eval", { recursive: true }); fs.mkdirSync("eval/raw", { rec
 fs.writeFileSync("public/eval/results.json", JSON.stringify(out, null, 1));
 fs.writeFileSync(`eval/raw/${out.run_at.replace(/[:.]/g, "-")}.json`, JSON.stringify(raw, null, 1));
 console.log(JSON.stringify(metrics, null, 1));
-const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge"].filter(Boolean).join("+"); };
+const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld"].filter(Boolean).join("+"); };
 console.log("failed:", rows.filter((r) => !r.pass).map((r) => `${r.id}(${r.error ? "error" : bad(r)}${r.got ? ` got ${r.got.verdict}` : ""})`).join(", ") || "none");

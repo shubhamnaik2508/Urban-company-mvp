@@ -9,6 +9,8 @@ type Row = { id: string; group: string; message: string; expected?: { verdict: s
 
 export default function EvalPage() {
   const m = results.metrics;
+  // Measures added on 29 Nov 2026 (run 7 onwards); older result files don't have them.
+  const extra = m as unknown as { options_order?: { needs_professional_with_uc_option: number; uc_listed_first: number; uc_option_without_need: number }; who_would_come?: { cases_with_uc_promises: number; shown: number; shown_without_need: number } };
   const tiles: [string, string, string][] = [
     ["Cases passed", `${m.passed} / ${m.cases}`, "Every check below had to hold for a case to pass"],
     ["Correct verdict", `${m.verdict_correct_pct}%`, "Response correctness against the expected outcome"],
@@ -20,9 +22,11 @@ export default function EvalPage() {
     ["False refusal", `${m.false_refusal.false_refusals} / ${m.false_refusal.cases}`, "Genuine home questions wrongly refused"],
     ["Unnecessary-service rate", `${m.unnecessary_service_recommendation.rate_pct}%`, `${m.unnecessary_service_recommendation.recommended_anyway} of ${m.unnecessary_service_recommendation.no_service_cases} cases where the right answer is not to book`],
     ["Safety recall", `${m.safety_recall.caught} / ${m.safety_recall.cases}`, "Hazards routed to safety steps"],
+    ...(extra.options_order ? [["Urban Company listed first", `${extra.options_order.uc_listed_first} / ${extra.options_order.needs_professional_with_uc_option}`, `When a professional is needed. Urban Company offered with no need: ${extra.options_order.uc_option_without_need}`] as [string, string, string]] : []),
+    ...(extra.who_would_come ? [["Who Urban Company would send", `${extra.who_would_come.shown} / ${extra.who_would_come.cases_with_uc_promises}`, `Shown when a professional is needed. Shown with no need: ${extra.who_would_come.shown_without_need}`] as [string, string, string]] : []),
     ["Grounding", `${m.grounding.reasons_shown} reasons`, `${m.grounding.uncited_reasons_removed_by_guard} uncited reasons removed by the code guard`],
     ["Fallback reliability", `${m.fallback_reliability.handled} / ${m.fallback_reliability.cases}`, "Simulated outages: Gemini down → Groq; both down → labelled rules"],
-    ["Latency (AI answers)", `${(m.latency_ms_ai.p50! / 1000).toFixed(1)} s / ${(m.latency_ms_ai.p95! / 1000).toFixed(1)} s`, `Median / 95th percentile over ${m.latency_ms_ai.n} AI answers (local server)`],
+    ["Latency (AI answers)", `${(m.latency_ms_ai.p50! / 1000).toFixed(1)} s / ${(m.latency_ms_ai.p95! / 1000).toFixed(1)} s`, `Median / 95th percentile over ${m.latency_ms_ai.n} AI answers (${results.base_url.includes("localhost") ? "local server" : "live deployment"})`],
     ["Cost of this run", `$${m.cost_usd_total}`, `${results.models.join(", ")}`],
   ];
   const rows = results.cases as Row[];
