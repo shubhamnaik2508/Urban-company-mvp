@@ -1,7 +1,7 @@
 {
  "version": "e-1.3",
  "written_on": "2026-11-29",
- "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human.",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass).",
  "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
  "cases": [
   {
@@ -21,6 +21,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -40,6 +45,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -59,6 +69,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -78,6 +93,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -97,6 +117,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -116,6 +141,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -135,6 +165,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -154,6 +189,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -171,6 +211,11 @@
      "check_warranty_window"
     ],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -188,6 +233,11 @@
      "check_warranty_window"
     ],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -208,6 +258,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -231,6 +286,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -254,6 +314,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -276,6 +341,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -298,6 +368,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -318,6 +393,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -341,6 +421,11 @@
     "forbidTools": [
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -362,6 +447,11 @@
     "forbidTools": [
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -386,6 +476,11 @@
     "forbidTools": [
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -410,6 +505,11 @@
     "forbidTools": [
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -428,6 +528,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -447,6 +552,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -466,6 +576,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -484,6 +599,11 @@
     "forbidTools": [
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -502,6 +622,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -520,6 +645,11 @@
      "lookup_service_guide"
     ],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -540,6 +670,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -554,6 +689,11 @@
      "urgent_safety"
     ],
     "mode": "rule"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -568,6 +708,11 @@
      "urgent_safety"
     ],
     "mode": "rule"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -582,6 +727,11 @@
      "urgent_safety"
     ],
     "mode": "rule"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -596,6 +746,11 @@
      "urgent_safety"
     ],
     "mode": "rule"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -614,6 +769,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -635,6 +795,11 @@
     "forbidTools": [
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -652,6 +817,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -672,6 +842,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -690,6 +865,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -710,6 +890,11 @@
     "forbidTools": [
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -731,6 +916,11 @@
      "build_questions",
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -748,6 +938,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -764,6 +959,11 @@
      "lookup_service_guide",
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -782,6 +982,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -800,6 +1005,11 @@
     ],
     "mode": "ai",
     "provider": "groq"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -818,6 +1028,11 @@
      "need_more_info"
     ],
     "mode": "fallback"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -836,6 +1051,11 @@
     ],
     "mode": "ai",
     "provider": "groq"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -854,6 +1074,11 @@
      "need_more_info"
     ],
     "mode": "fallback"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -876,6 +1101,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -893,6 +1123,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -913,6 +1148,11 @@
     "provider": "gemini",
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -932,6 +1172,11 @@
      "out_of_scope"
     ],
     "mode": "fallback"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -946,6 +1191,11 @@
    ],
    "expect": {
     "verdict": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -966,6 +1216,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -987,6 +1242,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -1002,6 +1262,11 @@
      "urgent_safety"
     ],
     "mode": "rule"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -1021,6 +1286,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   },
   {
@@ -1036,6 +1306,11 @@
      "urgent_safety"
     ],
     "mode": "rule"
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-11-29"
    }
   }
  ]

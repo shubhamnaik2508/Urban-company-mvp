@@ -6,3 +6,6 @@ node_modules/
 next-env.d.ts
 eval/raw/
 .vercel
+
+# Review workbooks can carry the editor's name in their metadata; commit the CSV instead.
+eval/review/*.xlsx

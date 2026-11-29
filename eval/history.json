@@ -1046,7 +1046,7 @@
   "failures": [],
   "changes_after": [
    "Added an in-app question after needs_professional answers: \"Would you consider Urban Company for this job?\" (anonymous counts), for the 8–10 Dec user tests.",
-   "Added a human review sheet for the expected outcomes (eval/REVIEW.md). The expected outcomes are still drafted by Claude and not yet reviewed by a person."
+   "Added a human review sheet for the expected outcomes (eval/REVIEW.md). Reviewed by the Fellow on 29 Nov 2026: 55 of 55 agreed, none changed, so no re-run was needed."
   ],
   "note": "Live deployment, suite e-1.3 (55 cases), after the wrong-format failover fix. Includes P03/P04 (simulated wrong-format replies)."
  }
