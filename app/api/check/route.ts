@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { runCheck, MAX_INPUT } from "@/lib/agent/run";
-import { guardStart, recordSpend, visitorId, hashText, logEvent, STORE, aiEnabled } from "@/lib/guard";
+import { guardStart, recordSpend, visitorId, hashText, logEvent, STORE, STORE_VARS_SEEN, aiEnabled } from "@/lib/guard";
 import { CATEGORY_IDS } from "@/lib/kb";
 import { providersConfigured } from "@/lib/llm";
 
@@ -56,5 +56,5 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  return Response.json({ aiEnabled: aiEnabled(), store: STORE, providers: providersConfigured() });
+  return Response.json({ aiEnabled: aiEnabled(), store: STORE, storeVarsSeen: STORE_VARS_SEEN, providers: providersConfigured() });
 }

@@ -5,8 +5,12 @@
 import "server-only";
 import crypto from "crypto";
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+// Vercel's Upstash integration may add a custom prefix (e.g. STORAGE_KV_REST_API_URL), so accept any prefix.
+const findEnv = (names: string[]) => { for (const n of names) if (process.env[n]) return process.env[n] as string; const k = Object.keys(process.env).find((key) => names.some((n) => key.endsWith("_" + n)) && process.env[key]); return k ? (process.env[k] as string) : ""; };
+const URL_ = findEnv(["KV_REST_API_URL", "UPSTASH_REDIS_REST_URL"]);
+const TOKEN = findEnv(["KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"]);
+/** Count of store-looking variable NAMES present (never values), for the status check. */
+export const STORE_VARS_SEEN = Object.keys(process.env).filter((k) => /(KV_REST_API_(URL|TOKEN)|UPSTASH_REDIS_REST_(URL|TOKEN))$/.test(k)).length;
 const IS_PROD = process.env.VERCEL_ENV === "production";
 const MEMORY_OK = !IS_PROD && process.env.AI_DEMO_ALLOW_MEMORY === "true";
 export const STORE: "redis" | "memory" | "none" = URL_ && TOKEN ? "redis" : MEMORY_OK ? "memory" : "none";
