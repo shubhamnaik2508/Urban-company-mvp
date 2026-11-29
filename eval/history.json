@@ -1205,7 +1205,8 @@
    "M03 (\"Water near the wall\", vague): verdict right (need_more_info) but the router also chose lookup_uc_promises, which vague messages must not use. No customer impact: the code withheld the promises. Passed in runs 5–8; the vague-message tool rule is enforced only by the prompt."
   ],
   "changes_after": [
-   "Added salon for women, spa for women, salon for men, and buying or installing a water purifier (suite e-1.4, 66 cases). All 11 new cases pass: wanted services answered with Urban Company first, massage with no recipient asks who it is for, an allergic reaction stops at the safety rule, a beautician booking is refused, and the NATIVE purchase option appears only when buying or installing is asked."
+   "Added salon for women, spa for women, salon for men, and buying or installing a water purifier (suite e-1.4, 66 cases). All 11 new cases pass: wanted services answered with Urban Company first, massage with no recipient asks who it is for, an allergic reaction stops at the safety rule, a beautician booking is refused, and the NATIVE purchase option appears only when buying or installing is asked.",
+   "Fixed the same day: the vague-message tool rule is now enforced in code (hold_for_vague): promises and question tools are held back when the words name no service and the model says details are missing, and run after the decision only if a professional is needed. Free checks: 8/8. Partial re-run on the live deployment (M01–M04, B04, PH1, V01, B01): 8/8 pass, $0.025. The model chose correctly in that run, so the guard did not need to fire; the full 66-case suite has not been re-run since."
   ],
   "note": "Live deployment, suite e-1.4 (66 cases). The 11 new cases are drafted by Claude and not yet reviewed by a person."
  }
