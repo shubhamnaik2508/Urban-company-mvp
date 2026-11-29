@@ -4,7 +4,7 @@ import { z } from "zod";
 import { callJSON, parseJSON, type Provider, type ImageIn, matchesSchema } from "../llm";
 import { scrubPII } from "../pii.js";
 import { categoryById, factById, CATEGORY_IDS, type CategoryId } from "../kb";
-import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action, hold_for_vague } from "./tools";
+import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action, hold_for_vague, relevant_scope_notes } from "./tools";
 
 export const MAX_INPUT = 600;
 export type TraceStep = { step: string; kind: "rule" | "ai" | "tool" | "guard"; why: string; summary: string; ms: number; selectedBy?: "model" | "system" };
@@ -209,7 +209,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
     mode: "ai", verdict, headline, reasons, whatToDo, questions: showQuestions, promises: showPromises, pros: showPromises.length ? (promises?.pros ?? []) : [], promisesPage: showPromises.length ? (promises?.page ?? null) : null, options: plan.options, checkOn: plan.checkOn,
     clarifyingQuestion: verdict === "need_more_info" ? ans.clarifying_question ?? "Can you describe what you're seeing?" : null, cannotConfirm: [...ans.cannot_confirm, ...(match.uncoveredService ? [`Home Check doesn't have checked information on ${match.uncoveredService} yet.`] : [])].slice(0, 3),
     declines, category: category ? { id: category, label: categoryById(category)!.label } : null,
-    lastJob: ctx.lastJob ? { service: ctx.lastJob.service, completedOn: ctx.lastJob.completedOn, daysSince: ctx.lastJob.daysSince, sameCategory } : null, warranty: warranty?.applies ? warranty : null,
+    lastJob: ctx.lastJob ? { service: ctx.lastJob.service, completedOn: ctx.lastJob.completedOn, daysSince: ctx.lastJob.daysSince, sameCategory } : null, warranty: warranty?.applies ? { ...warranty, scopeNotes: relevant_scope_notes(warranty.scopeNotes, clean) } : null,
     photo: input.image ? { sent: true, observations, personalInfo: router.photo_personal_info } : null,
     toolsSelected: selected, toolsExecuted: executed, guardEvents: events, trace, provider, model, latencyMs: Date.now() - t0, usd: +usd.toFixed(5), uncertainty: ans.uncertainty,
   };

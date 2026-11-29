@@ -86,6 +86,11 @@ export function build_questions({ category }: z.infer<typeof QuestionsIn>) {
   return { questions: [...Q_BY_CAT[category].map((x) => x.q), ...generic].slice(0, 4), basedOn: Q_BY_CAT[category].map((x) => x.factId).filter(Boolean) as string[] };
 }
 
+// The AI sees every scope note for the same kind of job; the customer is shown only the ones about what they described.
+export function relevant_scope_notes(notes: ShownFact[], text: string) {
+  return notes.filter((n) => { const kw = FACTS.find((f) => f.id === n.id)?.scope_keywords; return !!kw && new RegExp(`\\b(${kw})`, "i").test(text); });
+}
+
 // ---------------- Code guard for vague messages ----------------
 // The prompt tells the model not to look up Urban Company's promises or build questions for a vague message. This makes
 // it hold in code: when the customer's words name no service, appliance or symptom AND the model itself says details are

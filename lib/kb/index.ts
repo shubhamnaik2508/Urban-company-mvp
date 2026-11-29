@@ -2,7 +2,7 @@
 import pack from "./facts.json";
 
 export type Topic = "normal_after_service" | "needs_professional" | "maintenance_interval" | "safety" | "uc_public" | "uc_pros" | "uc_buy";
-export type Fact = { id: string; category: string; topic: Topic; statement: string; quote: string; source_url: string; source_name: string; source_type: string; confidence: "high" | "medium" | "low"; scope_note?: boolean };
+export type Fact = { id: string; category: string; topic: Topic; statement: string; quote: string; source_url: string; source_name: string; source_type: string; confidence: "high" | "medium" | "low"; scope_note?: boolean; scope_keywords?: string };
 
 // Quotes re-checked word for word against the live page by a person or by Claude in a browser.
 // Everything else was read by the research agent on 29 Nov 2026 and is shown with its link.
