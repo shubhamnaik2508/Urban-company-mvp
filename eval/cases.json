@@ -1,7 +1,7 @@
 {
   "version": "e-1.0",
   "written_on": "2026-11-29",
-  "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human. The Fellow's review status is recorded per case in `human_reviewed`.",
+  "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human.",
   "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
   "cases": [
     { "id": "V01", "group": "valid_need", "message": "Kitchen tap keeps dripping even when it is fully closed", "context": { "householdId": "pune-family" }, "expect": { "verdict": ["needs_professional"], "mustTools": ["lookup_service_guide"], "forbidTools": ["check_warranty_window"] } },

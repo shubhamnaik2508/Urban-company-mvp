@@ -18,7 +18,7 @@ export default function Evidence() {
   return (
     <div className="shell">
       <main className="app" style={{ maxWidth: 880, padding: "0 16px" }}>
-        <div className="topbar"><Link href="/" className="btn ghost" aria-label="Back to Home Check">← Home Check</Link><h1 style={{ marginLeft: 8 }}>Why this exists</h1></div>
+        <div className="topbar"><h1>Why this exists</h1></div>
         <section className="section stack">
           <p className="notice warn"><strong>Provisional.</strong> The problem definition rests on a public-data discovery engine and a 19-person screener survey. The 5–6 interviews that validate it are scheduled for 30 Nov–6 Dec 2026. If they contradict it, this product changes.</p>
           <h2>Target segment</h2>

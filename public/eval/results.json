@@ -2,7 +2,7 @@
  "run_at": "2026-11-29T12:26:20.003Z",
  "base_url": "https://deployment",
  "suite_version": "e-1.0",
- "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human. The Fellow's review status is recorded per case in `human_reviewed`.",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human.",
  "synthetic_note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
  "models": [
   "gemini-3.8-flash",
