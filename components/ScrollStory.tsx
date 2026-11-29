@@ -7,6 +7,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { Check } from "./Icons";
+import House3D from "./House3D";
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const interp = (v: number, i: number[], o: number[]) => {
@@ -33,7 +34,11 @@ export default function ScrollStory() {
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
   // camera: overview → into the kitchen → back out and dim → aside for the phone
-  const camScale = useMap(p, [0, 0.22, 0.32, 0.46, 0.54, 0.74, 0.84], [0.94, 1, 1.55, 1.55, 1, 1, 0.92]);
+  const camScale = useMap(p, [0, 0.22, 0.32, 0.46, 0.54, 0.74, 0.84], [0.94, 1, 1.4, 1.4, 1, 1, 0.9]);
+  // 3D camera: orbit from the bathroom side to the kitchen side, then settle
+  const camera = useTransform(p, (v) => `rotateX(-24deg) rotateY(${interp(v, [0, 0.2, 0.32, 0.46, 0.56, 1], [-34, -26, -6, -6, -22, -22])}deg)`);
+  const roofY = useMap(p, [0, 0.12], [0, -150]);
+  const roofOpacity = useMap(p, [0.04, 0.13], [1, 0]);
   const camXv = useMap(p, [0.22, 0.32, 0.46, 0.54], [0, -4, -4, 0]);
   const camX = useTransform(camXv, (v) => `${v}%`);
   const camOpacity = useMap(p, [0.5, 0.58, 0.74, 0.82], [1, 0.3, 0.3, 0.12]);
@@ -84,31 +89,15 @@ export default function ScrollStory() {
         </div>
         <p className="sr-only">The first job went fine. Then the tap started dripping, a different kind of job. So who do you call? Check it first, in a minute.</p>
         <div className="st-head" aria-hidden>
-          <Line p={p} text="The first job went fine." from={0} to={0.1} out={0.24} />
+          <Line p={p} text="The first job went fine." from={-0.12} to={0} out={0.24} />
           <Line p={p} text="Then the tap started dripping." from={0.26} to={0.36} out={0.5} />
           <Line p={p} text="So who do you call?" from={0.52} to={0.6} out={0.76} accent />
           <Line p={p} text="Check it first. In a minute." from={0.78} to={0.86} accent />
         </div>
 
         <div className="st-scene" aria-hidden>
-          <motion.div className="st-cam" style={{ scale: camScale, x: camX, opacity: camOpacity, transformOrigin: "84% 68%" }}>
-            <svg viewBox="0 0 420 260" className="st-house">
-              <path d="M20 112 L210 22 L400 112" fill="none" stroke="#0f0f0f" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
-              <rect x="40" y="105" width="340" height="140" rx="12" fill="#fff" stroke="#0f0f0f" strokeWidth="4" />
-              <line x1="150" y1="107" x2="150" y2="243" stroke="#0f0f0f" strokeWidth="3" />
-              <line x1="270" y1="107" x2="270" y2="243" stroke="#0f0f0f" strokeWidth="3" />
-              <motion.rect x="44" y="109" width="104" height="132" rx="8" fill="#e9f5ef" style={{ opacity: bathGlow }} />
-              <path d="M62 200 h66 a6 6 0 0 1 6 6 v10 a12 12 0 0 1 -12 12 h-54 a12 12 0 0 1 -12 -12 v-10 a6 6 0 0 1 6 -6z" fill="#f5f5f5" stroke="#0f0f0f" strokeWidth="3" />
-              <path d="M70 200 v-56 a10 10 0 0 1 20 0" fill="none" stroke="#0f0f0f" strokeWidth="3" strokeLinecap="round" />
-              <rect x="176" y="196" width="70" height="26" rx="8" fill="#f5f5f5" stroke="#0f0f0f" strokeWidth="3" />
-              <rect x="170" y="186" width="14" height="36" rx="6" fill="#f5f5f5" stroke="#0f0f0f" strokeWidth="3" />
-              <rect x="238" y="186" width="14" height="36" rx="6" fill="#f5f5f5" stroke="#0f0f0f" strokeWidth="3" />
-              <circle cx="210" cy="140" r="14" fill="none" stroke="#757575" strokeWidth="3" />
-              <motion.rect x="272" y="109" width="104" height="132" rx="8" fill="#f4f0fe" style={{ opacity: kitchenGlow }} />
-              <rect x="282" y="190" width="86" height="40" rx="4" fill="#f5f5f5" stroke="#0f0f0f" strokeWidth="3" />
-              <path d="M318 190 v-26 h22 v8" fill="none" stroke="#0f0f0f" strokeWidth="4" strokeLinecap="round" />
-              <motion.g style={{ opacity: dropOpacity }}><path className="st-drop" d="M340 180 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z" fill="#0699a3" /></motion.g>
-            </svg>
+          <motion.div className="st-cam" style={{ scale: camScale, x: camX, opacity: camOpacity, transformOrigin: "74% 58%" }}>
+            <House3D camera={camera} roofY={roofY} roofOpacity={roofOpacity} bathGlow={bathGlow} kitchenGlow={kitchenGlow} dropOpacity={dropOpacity} />
             <motion.span className="st-tick" style={{ opacity: tickOpacity, scale: tickScale }}><Check size={14} /> Done</motion.span>
           </motion.div>
 
