@@ -49,6 +49,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [consider, setConsider] = useState<string | null>(null); // "Would you consider Urban Company for this job?" (only when a professional is needed)
   const [answer, setAnswer] = useState("");
   const [provider, setProvider] = useState<"gemini" | "groq">("gemini");
   const [status, setStatus] = useState<Status>(null);
@@ -126,12 +127,12 @@ export default function HomeCheckApp({ households, categories }: { households: H
   }, [open]);
 
   function startWith(o: { topic?: Topic | null; text?: string }) { start(false); setTopic(o.topic ?? null); setText(o.text ?? ""); }
-  function start(viaCheckin = false) { setTopic(null); setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
+  function start(viaCheckin = false) { setTopic(null); setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); setConsider(null); track("check_started"); }
   function close() { setOpen(false); setTimeout(() => openerRef.current?.focus(), 50); }
-  function reset() { setPhoto(null); setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
+  function reset() { setPhoto(null); setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setConsider(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
 
   async function submit(message: string) {
-    setPhase("working"); setSteps([]); setResult(null); setError(null); setChosen(null); setFeedback(null);
+    setPhase("working"); setSteps([]); setResult(null); setError(null); setChosen(null); setFeedback(null); setConsider(null);
     const context = hid === "custom" ? { custom: { category: custom.category || null, completedOn: custom.completedOn || null } } : { householdId: hid };
     try {
       const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ message, context, provider, lang, image: photo ? { mime: photo.mime, data: photo.data } : undefined }) });
@@ -385,6 +386,19 @@ export default function HomeCheckApp({ households, categories }: { households: H
                           ))}</div>
                           {chosen ? <p className="hint" role="status">Saved on this phone{result.checkOn && chosen === "remind" ? ` · check again on ${fmt(result.checkOn)}` : ""}.</p> : null}
                         </motion.section>
+                      ) : null}
+
+                      {result.verdict === "needs_professional" ? (
+                        <section className="stack" aria-label="Would you consider Urban Company" style={{ gap: 8 }}>
+                          <span className="legend">Would you consider Urban Company for this job?</span>
+                          {consider ? <p className="hint" role="status">Thanks, noted anonymously. Your answer doesn&apos;t change anything here.</p> : (
+                            <div className="row" style={{ flexWrap: "wrap" }}>
+                              <button className="chip" onClick={() => { setConsider("yes"); track("consider_uc_yes"); }}>Yes</button>
+                              <button className="chip" onClick={() => { setConsider("maybe"); track("consider_uc_maybe"); }}>Maybe</button>
+                              <button className="chip" onClick={() => { setConsider("no"); track("consider_uc_no"); }}>No</button>
+                            </div>
+                          )}
+                        </section>
                       ) : null}
 
                       <section className="stack" aria-label="Feedback" style={{ gap: 8 }}>

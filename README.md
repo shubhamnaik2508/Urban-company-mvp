@@ -67,6 +67,7 @@ npm run eval                 # runs eval/cases.json through /api/check and write
 
 ## Known limitations
 - **Problem definition:** provisional until the interviews (30 Nov – 6 Dec 2026).
-- **Eval expected outcomes:** written by Claude and not yet reviewed by a human. The messages are synthetic.
+- **Eval expected outcomes:** written by Claude and not yet reviewed by a human. The messages are synthetic. A review sheet and steps are ready in [eval/REVIEW.md](eval/REVIEW.md).
+- **User tests:** not run yet (planned 8–10 Dec 2026, at least 5 people). The kit, success thresholds and results sheet are in [docs/USER_TESTING.md](docs/USER_TESTING.md).
 - **Knowledge pack coverage:** 6 service types and 85 cited facts. 12 Urban Company quotes have been re-checked word for word against the live page (2 warranty quotes and the 10 "who would come" quotes); the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
 - **What the prototype can measure:** it cannot measure real repeat bookings. That needs Urban Company's data and the experiment in docs/METRICS.md.

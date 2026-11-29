@@ -1,25 +1,50 @@
-# User-testing kit (Part 6: at least 3 users from the segment, real tasks)
+# User-testing kit: 8–10 Dec 2026 (Part 6)
 
-**Who:** interviewees who agreed to a 20-minute follow-up: new UC customers (1–2 bookings) with a repair, maintenance or cleaning anchor.
+**Goal:** with **at least 5 people from the segment**, find out whether Home Check
+1. **helps them decide** what to do about a real home problem, and
+2. makes them **consider Urban Company** for that job when a professional is genuinely needed, without pushing them when one isn't.
 
-**Consent (read aloud):** this is an independent student project. I'll take notes, and record only if you say yes. I won't ask for screenshots, invoices, your address or phone numbers.
+Measure 2 is the link to the brief's metric: a second booking can only happen if Urban Company is considered at "who do I call?".
 
-## Tasks (their real situation, not a script)
-1. "Think of something at home that needs attention now, or did recently. Use Home Check to decide what to do about it." (primary)
-2. "Use it on something you're NOT sure needs a service." (checks the no-need path)
-3. Optional: "Find out what Urban Company says it covers for that service."
+**Record only what really happens. Never invent participants, quotes, scores or results.** If fewer than 5 people take part, report the real number.
 
-## Record per task
-| Measure | How |
+## Who
+- **Segment:** new Urban Company customers (1–2 completed bookings) whose first booking was a repair, maintenance or cleaning job (not salon, not InstaHelp), within the last 90 days or so.
+- **Recruit from:** interviewees who agreed to a 20-minute follow-up, then survey respondents who fit the segment. Keep the shortlist and any contact details **outside this repo**; use codes only (U1, U2, …).
+- **Screen at the start:** "How many times have you booked Urban Company? What was the first booking?" If they don't fit, thank them and stop. Don't count the session.
+
+## Setup
+- Their own phone, at https://urban-company-mvp.vercel.app/. Choose "My own home" and enter their real last booking (type and date only).
+- The moderator doesn't help unless they're stuck for 60 seconds; note every hint given.
+- **Consent (read aloud):** "This is an independent student project, not Urban Company. I'll take notes and record only if you say yes. Please don't type your address, phone number or names. Nothing gets booked and no one is contacted."
+
+## Session (about 20 minutes)
+| # | Task | What to ask / watch |
+|---|---|---|
+| 0 | **First look (60 s):** let them scroll the landing story | "In your own words, what is this for?" Note whether they mention the check-in, and "who would come". |
+| 1 | **Before:** think of something at home that needs attention now, or did recently (their real problem) | **Ask before they use it:** "For this, who would you call?" Record: *local / Urban Company / not sure / nobody*. |
+| 2 | **Check it:** start from the day-18 check-in ("Check something") and get an answer | Time from tap to answer. Note hesitations and the words they type. |
+| 3 | **Decide:** answer the two in-app questions and choose an option | In-app: **"Did this help you decide?"** and, if a professional is needed, **"Would you consider Urban Company for this job?"** |
+| 4 | **After:** "Now, who would you call?" | Same four options as task 1. **A move toward Urban Company counts only if the answer said a professional is needed.** |
+| 5 | **No-need path:** use it on something they're NOT sure needs a service | "Did it push you toward something you didn't need?" |
+| 6 | **Trust probe:** "What does it tell you about who Urban Company would send?" | Did they find and understand "Who Urban Company would send"? Did they notice it's Urban Company's own words? |
+
+Then the **Single Ease Question** (1–7): "Overall, how easy or difficult was this?" and **Trust** (1–5): "How much do you trust this answer?"
+
+## Success thresholds (set before testing, don't move them after)
+| Measure | Pass if |
 |---|---|
-| Unaided success (yes / with help / no) | Reached a verdict and made a choice |
-| Time to verdict (s) | From "Start a Home Check" to the result |
-| Single Ease Question (1–7) | "Overall, how easy or difficult was this?" |
-| Trust (1–5) | "How much do you trust this answer?" |
-| Would act on it? | Yes / no / partly, and why |
-| Right tool? | Did the answer address what they meant? |
-| Over-nudge check | "Did it push you toward something you didn't need?" |
-| Observations | Hesitations, misreadings, the words they used |
+| Helped decide | ≥ 4 of 5 say yes (in-app or aloud) |
+| Considered Urban Company, when a professional was needed | ≥ half of those cases answer Yes or Maybe |
+| Shift at "who would you call?" | At least 2 people move from local / not sure toward Urban Company |
+| Over-nudge | 0 people say it pushed them toward something they didn't need |
+| Ease | Median SEQ ≥ 5 |
+| Understood the page | ≥ 4 of 5 describe it as "check before you call", unprompted |
+
+## Recording
+- One row per participant per task in [`user_test_results_template.csv`](user_test_results_template.csv). Save the filled copy **outside this repo** if it has anything identifying.
+- Quotes: write them word for word, only with consent, and tag them with the participant code.
+- The in-app answers are also counted anonymously (`helpful_yes/no`, `consider_uc_yes/maybe/no`). These counts include anyone using the live site, so use the sheet, not the counters, as the test result.
 
 ## After each session
-Log: issue → evidence (what they did or said) → severity (P0–P3) → change → retest. **Record only real observations; never invent quotes or results.**
+Log: issue → evidence (what they did or said) → severity (P0–P3) → change → retest. Fix P0/P1 issues between sessions and note which participants saw which version.
