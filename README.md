@@ -20,6 +20,10 @@ The customer then chooses. Nothing is booked and no one is contacted.
 - Groq's model cannot read images, so with a photo both AI steps use Gemini. If Gemini is down, the customer gets labelled basic guidance and is asked to describe the problem in words.
 - Limitation: so far it has been tested with generated test images, not real customer photos. Real photos are covered in user testing.
 
+## Landing page
+- The landing page is a story in five scroll scenes: the first job went fine → the tap starts dripping → who do you call? → Urban Company checks in on day 18 → a clear answer. It ends at "Your turn", where the simulated day-18 check-in is the main way in, plus a service grid.
+- When a professional is needed, the answer lists **Urban Company first** and the customer's usual person second, and shows **who Urban Company would send** in its own published words.
+
 ## Landing page images
 - The photos in `public/img/` (bathroom, kitchen tap, AC bedroom, phone at the sink) are **AI-generated illustrations** made for this prototype. They are not Urban Company photos and do not show real customers, homes or professionals.
 - The "UC Urban Company" lockup is plain text, not Urban Company's logo file. The page is labelled "Concept · not an official app".
@@ -64,5 +68,5 @@ npm run eval                 # runs eval/cases.json through /api/check and write
 ## Known limitations
 - **Problem definition:** provisional until the interviews (30 Nov – 6 Dec 2026).
 - **Eval expected outcomes:** written by Claude and not yet reviewed by a human. The messages are synthetic.
-- **Knowledge pack coverage:** 6 service types and 75 cited facts. Only 2 Urban Company quotes have been re-checked word for word against the live page; the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
+- **Knowledge pack coverage:** 6 service types and 85 cited facts. 12 Urban Company quotes have been re-checked word for word against the live page (2 warranty quotes and the 10 "who would come" quotes); the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
 - **What the prototype can measure:** it cannot measure real repeat bookings. That needs Urban Company's data and the experiment in docs/METRICS.md.

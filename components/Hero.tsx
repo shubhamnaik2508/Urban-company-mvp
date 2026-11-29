@@ -1,25 +1,26 @@
 "use client";
-// Landing hero in the layout of Urban Company's homepage: headline + a "what do you need" service card on the left,
-// a photo collage on the right. Photos are AI-generated for this prototype (see README); no Urban Company assets.
-import Image from "next/image";
+// The story's last chapter, "Your turn": the day-18 check-in is the main way in (it reaches the customer before the
+// local number does), with the service grid as the second way in. The check-in here is SIMULATED (no messages are sent).
+import { useState } from "react";
 import { TOPICS } from "./ServiceHome";
 import { ServiceGlyph } from "./Icons";
 
-export const openHomeCheck = (topicId?: string) => window.dispatchEvent(new CustomEvent("homecheck:open", { detail: { topicId } }));
+export const openHomeCheck = (topicId?: string, via?: "checkin") => window.dispatchEvent(new CustomEvent("homecheck:open", { detail: { topicId, via } }));
 
 export default function Hero() {
+  const [allGood, setAllGood] = useState(false);
   return (
-    <section className="hero" aria-labelledby="hero-h">
-      <div className="hero-brand">
-        <span className="uc-lockup" aria-label="Urban Company"><span className="uc-mark">UC</span><span className="uc-word">Urban<br />Company</span></span>
-        <span className="tag demo">Concept · not an official app</span>
-      </div>
+    <section className="hero" id="try" aria-labelledby="hero-h">
       <div className="hero-grid">
-        <div className="hero-left">
-          <h1 id="hero-h" className="hero-h">Something at home <span className="grad">needs attention?</span></h1>
-          <p className="hero-sub">Check what it needs in a minute, before you call anyone. Nothing gets booked.</p>
+        <div className="hero-head">
+          <span className="ps-kicker">Your turn</span>
+          <h2 id="hero-h" className="hero-h">Something at home <span className="grad">needs attention?</span></h2>
+          <p className="hero-sub">Start where a real customer would: the day-18 check-in. Or pick what needs fixing. Nothing gets booked.</p>
+        </div>
+        <CheckIn allGood={allGood} onAllGood={() => setAllGood(true)} />
+        <div className="hero-pick">
           <div className="hero-card">
-            <h2 className="hero-card-h">What needs fixing?</h2>
+            <h3 className="hero-card-h">What needs fixing?</h3>
             <div className="svc-grid">
               {TOPICS.map((t) => (
                 <button key={t.id} className="svc-tile" onClick={() => openHomeCheck(t.id)}>
@@ -34,13 +35,31 @@ export default function Hero() {
             <span><strong>Free</strong> to check</span><span><strong>~1 min</strong> per check</span><span><strong>0</strong> bookings made for you</span>
           </div>
         </div>
-        <div className="hero-collage" aria-hidden>
-          <div className="hc-a"><Image src="/img/bathroom.jpg" alt="" fill sizes="(min-width: 1024px) 280px, 45vw" priority /></div>
-          <div className="hc-b"><Image src="/img/tap.jpg" alt="" fill sizes="(min-width: 1024px) 260px, 45vw" priority /></div>
-          <div className="hc-c"><Image src="/img/ac.jpg" alt="" fill sizes="(min-width: 1024px) 260px, 45vw" priority /></div>
+      </div>
+    </section>
+  );
+}
+
+function CheckIn({ allGood, onAllGood }: { allGood: boolean; onAllGood: () => void }) {
+  return (
+    <div className="ci-wrap">
+      <span className="eyebrow">Day 18 after your first booking</span>
+      <div className="ci-phone" role="group" aria-label="Simulated check-in message">
+        <div className="ci-msg">
+          <span className="ps-ping-app"><span className="uc-mark sm">UC</span>Urban Company · now</span>
+          <strong className="ci-q">Anything else at home acting up?</strong>
+          <span className="meta">It&apos;s been 18 days since your bathroom deep cleaning. If something new has come up, check what it needs in a minute. Nothing gets booked.</span>
+          {allGood ? (
+            <p className="ci-done" role="status">Got it. No more messages about this job.</p>
+          ) : (
+            <div className="row" style={{ flexWrap: "wrap" }}>
+              <button className="btn primary" onClick={() => openHomeCheck(undefined, "checkin")}>Check something</button>
+              <button className="btn secondary" onClick={onAllGood}>All good</button>
+            </div>
+          )}
         </div>
       </div>
-      <p className="hero-note">Photos are AI-generated illustrations for this independent student prototype.</p>
-    </section>
+      <p className="hint">Simulated. In the real app this is one message, sent only if the customer said yes after the first job. It never names a service or a price.</p>
+    </div>
   );
 }

@@ -100,7 +100,11 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [topic, setTopic] = useState<Topic | null>(null);
   // The landing hero opens Home Check through a window event (it lives outside this component).
   useEffect(() => {
-    const onOpen = (e: Event) => { const id = (e as CustomEvent<{ topicId?: string }>).detail?.topicId; startWith({ topic: TOPICS.find((t) => t.id === id) ?? null }); };
+    const onOpen = (e: Event) => {
+      const d = (e as CustomEvent<{ topicId?: string; via?: "checkin" }>).detail;
+      if (d?.via === "checkin") { track("checkin_opened"); start(true); return; }
+      startWith({ topic: TOPICS.find((t) => t.id === d?.topicId) ?? null });
+    };
     window.addEventListener("homecheck:open", onOpen);
     return () => window.removeEventListener("homecheck:open", onOpen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -354,6 +358,13 @@ export default function HomeCheckApp({ households, categories }: { households: H
                       {result.questions.length ? (
                         <motion.section {...anim(3)} className="stack"><div className="row" style={{ justifyContent: "space-between" }}><h3>Questions to ask whoever you call</h3><button className="btn ghost" onClick={copyQuestions}><Copy />{copied ? "Copied" : "Copy"}</button></div>
                           <ol className="reasons" style={{ listStyle: "decimal", paddingLeft: 20 }}>{result.questions.map((q) => <li key={q}>{q}</li>)}</ol></motion.section>
+                      ) : null}
+
+                      {result.pros && result.pros.length ? (
+                        <motion.section {...anim(4)} className="promise pros" aria-labelledby="pros-h"><strong id="pros-h">Who Urban Company would send</strong>
+                          <ul className="reasons">{result.pros.map((p) => <li key={p.id}>{p.text} <a href={p.url} target="_blank" rel="noreferrer noopener">Source<External /></a>{p.checked ? <span className="tag ok" style={{ marginLeft: 6 }}>Checked {fmt(p.checked)}</span> : null}</li>)}</ul>
+                          <span className="hint">These are Urban Company&apos;s own words. It doesn&apos;t publish how the training works or how skilled the person who comes will be, so ask them the questions above before work starts.</span>
+                        </motion.section>
                       ) : null}
 
                       {result.promises.length ? (

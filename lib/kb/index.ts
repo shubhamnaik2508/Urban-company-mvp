@@ -1,12 +1,12 @@
 // Knowledge pack: cited public facts only (see docs/KNOWLEDGE_PACK.md). Read-only. Nothing here is generated at runtime.
 import pack from "./facts.json";
 
-export type Topic = "normal_after_service" | "needs_professional" | "maintenance_interval" | "safety" | "uc_public";
+export type Topic = "normal_after_service" | "needs_professional" | "maintenance_interval" | "safety" | "uc_public" | "uc_pros";
 export type Fact = { id: string; category: string; topic: Topic; statement: string; quote: string; source_url: string; source_name: string; source_type: string; confidence: "high" | "medium" | "low" };
 
 // Quotes re-checked word for word against the live page by a person or by Claude in a browser.
 // Everything else was read by the research agent on 29 Nov 2026 and is shown with its link.
-export const VERIFIED_LIVE: Record<string, string> = { "ac-uc-1": "2026-11-29", "ac-uc-2": "2026-11-29" };
+export const VERIFIED_LIVE: Record<string, string> = Object.fromEntries(["ac-uc-1", "ac-uc-2", "plumb-uc-4", "plumb-uc-5", "ac-uc-5", "ac-uc-6", "clean-uc-5", "clean-uc-6", "ro-uc-6", "ro-uc-7", "elec-uc-3", "pest-uc-5"].map((id) => [id, "2026-11-29"]));
 export const RETRIEVED_ON: string = (pack as { retrieved_on: string }).retrieved_on;
 
 export const FACTS: Fact[] = (pack as { facts: Fact[] }).facts.filter((f) => f.confidence !== "low");

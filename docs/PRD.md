@@ -20,15 +20,19 @@ After a first job that went fine, the next home need is usually a **different ki
 | 0 of 10 survey non-returners blamed the job; after-job doubt is loud only among unhappy reviewers (engine OA1/OA9) | **Last booking's cover check**, only when it is the same kind of job | Same-category doubts resolved in the app |
 | Brief: don't push unneeded services; survey: 4/19 postpone | **"Nothing to book" and "wait and check"** are first-class outcomes; UC promises withheld when not needed | Unnecessary-service rate (guardrail): 0 of 13 eval traps |
 | Hazards in plumbing, electrical and gas | **Safety rules** before any AI | Safety recall 4/4 |
+| "Trusting quality" hard for 8/19 (survey); "trusted professional" 11.4% vs 0.2% (engine); customers don't know who UC would send or whether they'd be skilled | **Who Urban Company would send**: UC's own published words on how it checks and trains professionals (10 cited facts, checked live 29 Nov 2026), and a plain statement of what UC does *not* publish | Qualified consideration (Leading 3) |
+| 9/10 survey non-returners went to a local or independent provider: the default wins at "who do I call?" | When a professional **is** needed, **Urban Company is listed first** and the customer's usual person second. With any other verdict there is no UC option at all | Qualified consideration (Leading 3); unnecessary-service guardrail |
+| The need leaves UC before the customer ever opens the app | **Day-18 check-in** (opt-in after the first job, one message, never names a service or price) is the main way in. The landing page tells this as a story. The message is **simulated** in the prototype | Next need routed to UC (Leading 1); check-in open rate |
 
 ## Scope (MVP)
 - **In:**
+  - A landing page that tells the Default Gap as a five-scene story, ending at the day-18 check-in.
   - Describe a problem; use a demo household or your own last booking.
-  - AI routing to read-only tools; a cited verdict; questions to ask; UC's published promises.
+  - AI routing to read-only tools; a cited verdict; questions to ask; UC's published promises; who UC would send.
   - The customer's own choice, saved on their device.
   - Anonymous counts; the eval inspector.
 - **Out:**
-  - Booking, contacting, account actions, prices, push notifications, logins.
+  - Booking, contacting, account actions, prices, real push notifications (the check-in is simulated), logins.
   - Beauty services (a different driver: loyalty to the person).
 
 ## Alternatives considered (scored with RICE after the interviews)

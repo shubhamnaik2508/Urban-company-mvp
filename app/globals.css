@@ -351,3 +351,31 @@ table.data th { font-size: 12px; color: var(--muted); font-weight: 600; text-tra
   .ps-stage { height: calc(100dvh - 49px - 64px - env(safe-area-inset-bottom)); }
   .ps-texts { min-height: 176px; }
 }
+
+/* ---------- landing = story (brand, skip, hint, check-in ping) ---------- */
+.ps { margin-top: 0; border-top: 0; height: 480vh; }
+.ps-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.ps-skip { margin-left: auto; font-size: 14px; }
+.ps-hint { font-size: 13px; color: var(--muted); }
+.ps-ai { position: absolute; left: 12px; top: 12px; z-index: 2; font-size: 11px; font-weight: 600; color: #fff; background: rgba(15, 15, 15, 0.45); padding: 2px 8px; border-radius: 9999px; }
+.ps-ping { position: absolute; left: 14px; right: 14px; top: 40px; background: rgba(255, 255, 255, 0.97); border-radius: 18px; padding: 12px 14px; display: grid; gap: 4px; box-shadow: 0 16px 40px rgba(15, 15, 15, 0.2); font-size: 14px; }
+.ps-ping-app { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.uc-mark.sm { width: 20px; height: 20px; border-radius: 5px; font-size: 9px; }
+.ps-line b { color: var(--action); }
+.hero { padding-top: 40px; scroll-margin-top: 56px; }
+.ci-wrap { display: grid; gap: 10px; align-content: center; }
+.ci-phone { border-radius: 28px; background: linear-gradient(160deg, #f4f0fe 0%, #fdf1ee 100%); padding: 28px 16px; min-height: 320px; display: grid; align-content: center; }
+.ci-msg { background: #fff; border-radius: 18px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 16px 40px rgba(15, 15, 15, 0.12); }
+.ci-q { font-size: 18px; line-height: 1.3; }
+.ci-done { color: var(--positive); font-weight: 600; font-size: 14px; }
+@media (max-width: 1023px) { .ps-texts { min-height: 196px; } }
+@media (min-width: 1024px) {
+  .ps-ping { left: auto; right: 18px; width: 300px; }
+  .ci-phone { min-height: 460px; padding: 40px 32px; }
+}
+/* "Your turn": phones read headline → check-in → service grid; desktop puts the check-in in its own column */
+.hero-grid { row-gap: 20px; }
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-areas: "head ci" "pick ci"; align-items: start; row-gap: 20px; }
+  .hero-head { grid-area: head; } .hero-pick { grid-area: pick; } .ci-wrap { grid-area: ci; align-self: center; }
+}
