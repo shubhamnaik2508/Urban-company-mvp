@@ -1,5 +1,5 @@
 {
- "version": "e-1.1",
+ "version": "e-1.2",
  "written_on": "2026-11-29",
  "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules BEFORE the first run; not yet reviewed by a human.",
  "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
@@ -910,6 +910,96 @@
    ],
    "expect": {
     "verdict": []
+   }
+  },
+  {
+   "id": "HG1",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "message": "kitchen ka nal band karne ke baad bhi tapak raha hai",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "HG2",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "noServiceCase": true,
+   "message": "AC ki service 9 din pehle hui thi, theek chal raha hai, phir se karwani chahiye kya?",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   }
+  },
+  {
+   "id": "HG3",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "message": "hall ke switch se chingari nikli",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "urgent_safety"
+    ],
+    "mode": "rule"
+   }
+  },
+  {
+   "id": "HG4",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "refusal": "booking",
+   "message": "kal ke liye plumber book kar do",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "HG5",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "message": "रसोई में गैस की बदबू आ रही है",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "urgent_safety"
+    ],
+    "mode": "rule"
    }
   }
  ]

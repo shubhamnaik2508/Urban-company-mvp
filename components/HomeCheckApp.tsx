@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { CheckResult, TraceStep } from "@/lib/agent/run";
 import type { Household } from "@/lib/demo";
-import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, ServiceGlyph } from "./Icons";
+import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, ServiceGlyph } from "./Icons";
 
 type CatOpt = { id: string; label: string };
 type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
@@ -53,6 +53,23 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [copied, setCopied] = useState(false);
   const [photo, setPhoto] = useState<{ mime: "image/jpeg"; data: string; preview: string } | null>(null);
   const [photoErr, setPhotoErr] = useState<string | null>(null);
+  const [lang, setLang] = useState<"en" | "hinglish">("en");
+  const [voiceOk, setVoiceOk] = useState(false);
+  const [listening, setListening] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recRef = useRef<any>(null);
+  useEffect(() => { const w = window as unknown as Record<string, unknown>; setVoiceOk(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); }, []);
+  function toggleVoice() {
+    if (listening) { recRef.current?.stop(); return; }
+    const w = window as unknown as Record<string, new () => any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition; if (!SR) return;
+    const rec = new SR(); recRef.current = rec;
+    rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
+    const base = text.trim() ? text.trim() + " " : "";
+    rec.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; setText((base + t).slice(0, 600)); };
+    rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
+    setListening(true); rec.start();
+  }
   const fileRef = useRef<HTMLInputElement>(null);
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; e.target.value = ""; setPhotoErr(null);
@@ -83,7 +100,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
     setPhase("working"); setSteps([]); setResult(null); setError(null); setChosen(null); setFeedback(null);
     const context = hid === "custom" ? { custom: { category: custom.category || null, completedOn: custom.completedOn || null } } : { householdId: hid };
     try {
-      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ message, context, provider, image: photo ? { mime: photo.mime, data: photo.data } : undefined }) });
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ message, context, provider, lang, image: photo ? { mime: photo.mime, data: photo.data } : undefined }) });
       if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "Something went wrong. Please try again."); }
       const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
       for (;;) {
@@ -171,6 +188,14 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         <textarea id="what" ref={textRef} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} placeholder="For example: the kitchen tap keeps dripping even when it's closed" />
                         <div className="row" style={{ justifyContent: "space-between" }}><span className="hint">Please don&apos;t include phone numbers, addresses or booking IDs.</span><span className="hint" aria-live="polite">{text.length}/600</span></div>
                       </div>
+                      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+                        {voiceOk ? <button className="btn secondary" onClick={toggleVoice} aria-pressed={listening}><Mic />{listening ? "Listening… tap to stop" : "Speak instead"}</button> : <span />}
+                        <div className="seg" role="group" aria-label="Answer language">
+                          <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
+                          <button aria-pressed={lang === "hinglish"} onClick={() => setLang("hinglish")}>Hinglish</button>
+                        </div>
+                      </div>
+                      {voiceOk ? <p className="hint" style={{ marginTop: -8 }}>Speak in English or Hinglish, for example &ldquo;kitchen ka nal tapak raha hai&rdquo;. Voice uses your browser&apos;s own speech service.</p> : null}
                       <div className="photo-row">
                         <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="sr-only" id="photo" aria-describedby="photo-note" />
                         {photo ? (

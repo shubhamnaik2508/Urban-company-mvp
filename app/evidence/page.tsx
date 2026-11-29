@@ -39,6 +39,7 @@ export default function Evidence() {
         <section className="section stack"><h2>Where the evidence lives</h2>
           <ul className="meta" style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>
             <li><a href={ENGINE} target="_blank" rel="noreferrer noopener">Discovery engine</a>: 3,534 coded public accounts; <a href={`${ENGINE}/returners`} target="_blank" rel="noreferrer noopener">returners vs not</a>; <a href={`${ENGINE}/beauty`} target="_blank" rel="noreferrer noopener">loyalty to the person</a>.</li>
+            <li><Link href="/concept">Next: a timely check-in (concept)</Link>: how customers would find Home Check at the moment of need, with over-nudging guardrails.</li>
             <li><Link href="/eval">How the AI was tested</Link>: 43 automated cases, run history and the tool registry.</li>
           </ul>
         </section>

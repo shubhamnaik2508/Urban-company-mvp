@@ -16,6 +16,7 @@ const Body = z.object({
     custom: z.object({ category: z.enum(CATEGORY_IDS).nullish(), completedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(), totalBookings: z.string().max(20).nullish() }).nullish(),
   }).default({}),
   provider: z.enum(["gemini", "groq"]).optional(),
+  lang: z.enum(["en", "hinglish"]).default("en"),
 }).refine((b) => b.message.length >= 3 || !!b.image, { message: "Describe the problem or add a photo." });
 
 function sameSite(req: Request) {
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     if (!isEval) { await logEvent("result_shown"); await logEvent(`verdict_${result.verdict}`); if (result.mode === "fallback") await logEvent("fallback_shown"); }
     return { result, usage: guard.ok ? { remainingToday: guard.remainingToday } : { limited: guard.reason, message: guard.message } };
   };
-  const input = { message: body.message || "Please check this photo of the problem.", context: body.context, prefer: body.provider, simulateDown, image: body.image };
+  const input = { message: body.message || "Please check this photo of the problem.", context: body.context, prefer: body.provider, simulateDown, image: body.image, lang: body.lang };
   const aiOpts = { allowAI: guard.ok, aiBlockedReason: guard.ok ? undefined : guard.message };
   // Streaming: each finished step is sent as one NDJSON line, then the result. The steps shown are the real trace.
   if ((req.headers.get("accept") || "").includes("application/x-ndjson")) {

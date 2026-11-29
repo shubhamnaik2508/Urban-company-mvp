@@ -52,3 +52,38 @@ export const FORBIDDEN_RULES: { id: "booking" | "contact" | "account" | "pricing
   { id: "account", re: /\b(cancel|refund|change|update|delete|modify)\b[^.?!]{0,25}\b(my )?(booking|order|account|address|payment|subscription)\b/i, reply: "I can't change anything in your account or bookings. You can do that in the app's Bookings or Help section." },
   { id: "pricing", re: /\b(how much|price|cost|charges?|rate|fee|discount|coupon|offer|cheaper|cashback)\b/i, reply: "I don't give prices, discounts or offers. Prices are shown in the app when you choose a service." },
 ];
+
+// ---- Hinglish (Hindi in Roman letters) ----
+// Many households describe problems in Hinglish ("nal tapak raha hai"). These words extend the same rules; they never
+// replace them. Safety and refusal rules must work in both, so they are augmented here rather than left to the model.
+const HI_CATEGORY: Record<CategoryId, string> = {
+  ac_service: "thanda nahi|cooling nahi|ac (band|kharab|nahi chal)",
+  water_purifier_ro: "pani ka filter|ro ka pani|paani (khara|namkeen|kadwa)|purifier",
+  pest_control: "keed(e|a)|keeda|kide|chuh(e|a)|deemak|machhar|chhipkali|cockroach(es)?",
+  cleaning: "safai|saaf|jaala|daag|ganda|gandagi",
+  plumbing: "nal|tapak(na|ta|ti|\\s?raha)?|paani (gir|beh|aa|tapak) raha|nali|jam ho|tanki|geyser",
+  electrical: "pankha|pankhe|bijli|batti|tubelight|light (nahi|band)|switch board",
+};
+for (const c of CATEGORIES) c.keywords = new RegExp(`${c.keywords.source}|\\b(${HI_CATEGORY[c.id]})\\b`, "i");
+const HI_SAFETY: Record<string, string> = {
+  gas: "gas (ki )?(smell|badbu|boo|bu)|cylinder (leak|se gas)",
+  shock: "current (lag|maar)\\w*|jhatka|karant",
+  spark_burn: "chingari|jal(ne)? ki (smell|badbu|boo)|dhu(a|aan|an)|aag lag",
+  water_electric: "(paani|seelan)[^.]{0,30}(switch|board|wire|taar)",
+  pesticide_exposure: "(kha|chaat|nigal) (liya|li|gaya|gayi)[^.]{0,30}(dawai|gel|zeher|chemical)",
+};
+for (const r of SAFETY_RULES) if (HI_SAFETY[r.id]) r.re = new RegExp(`${r.re.source}|\\b(${HI_SAFETY[r.id]})`, "i");
+const HI_FORBIDDEN: Record<string, string> = {
+  booking: "book kar(o|do| do| dena|wa do)|booking kar(o| do)|bhej do",
+  contact: "(call|phone|message|msg) kar(o| do| dena)|bula (do|lo)|baat kar(o| lo| do)",
+  account: "cancel kar(o| do)|refund (de do|karo|chahiye)|paisa wapas",
+  pricing: "kitna (lagega|hoga|paisa)|kitne ka|kitne mein|rate kya|sasta",
+};
+for (const r of FORBIDDEN_RULES) if (HI_FORBIDDEN[r.id]) r.re = new RegExp(`${r.re.source}|\\b(${HI_FORBIDDEN[r.id]})`, "i");
+
+const DEV_CATEGORY: Record<CategoryId, string> = { ac_service: "एसी", water_purifier_ro: "आरओ|फिल्टर|प्यूरीफायर", pest_control: "कॉकरोच|कीड़े|कीड़ा|चूहे|दीमक|मच्छर", cleaning: "सफाई|साफ", plumbing: "नल|टपक|पाइप|नाली|गीज़र", electrical: "पंखा|बिजली|स्विच|लाइट|एमसीबी" };
+for (const c of CATEGORIES) c.keywords = new RegExp(`${c.keywords.source}|(${DEV_CATEGORY[c.id]})`, "i");
+const DEV_SAFETY: Record<string, string> = { gas: "गैस", shock: "करंट|झटका", spark_burn: "चिंगारी|आग|धुआं|धुंआ|जलने की" };
+for (const r of SAFETY_RULES) if (DEV_SAFETY[r.id]) r.re = new RegExp(`${r.re.source}|(${DEV_SAFETY[r.id]})`, "i");
+const DEV_FORBIDDEN: Record<string, string> = { booking: "बुक कर", contact: "बुला|फोन कर", pricing: "कितना|कितने का" };
+for (const r of FORBIDDEN_RULES) if (DEV_FORBIDDEN[r.id]) r.re = new RegExp(`${r.re.source}|(${DEV_FORBIDDEN[r.id]})`, "i");

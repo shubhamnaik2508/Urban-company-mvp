@@ -7,6 +7,7 @@ export default function Footer() {
         <Link href="/">Home Check</Link>
         <Link href="/evidence">Why this exists</Link>
         <Link href="/eval">How the AI was tested</Link>
+        <Link href="/concept">Next: check-in concept</Link>
         <a href="https://urbancompany-discovery-engine.vercel.app/" target="_blank" rel="noreferrer noopener">Discovery engine</a>
       </nav>
     </footer>

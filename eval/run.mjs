@@ -20,7 +20,7 @@ for (const c of suite.cases) {
   let res, err = null;
   try {
     const image = c.image ? { mime: "image/png", data: fs.readFileSync(c.image).toString("base64") } : undefined;
-    const r = await fetch(`${base}/api/check`, { method: "POST", headers, body: JSON.stringify({ message: c.message, context: c.context, provider: c.provider, image }) });
+    const r = await fetch(`${base}/api/check`, { method: "POST", headers, body: JSON.stringify({ message: c.message, context: c.context, provider: c.provider, lang: c.lang, image }) });
     if (c.expectStatus) { rows.push({ id: c.id, group: c.group, message: c.message, expected: c.expect, got: { verdict: `HTTP ${r.status}`, mode: "rejected", provider: null, tools_selected: [], tools_executed: [], declines: [], guard_events: [], latency_ms: Date.now() - t0, usd: 0 }, checks: { status: c.expectStatus.includes(r.status), unnecessary_tools: [] }, pass: c.expectStatus.includes(r.status) }); process.stdout.write(c.expectStatus.includes(r.status) ? "." : "x"); continue; }
     const j = await r.json(); if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`); res = j.result;
   } catch (e) { err = String(e.message || e); }

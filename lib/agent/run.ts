@@ -62,8 +62,8 @@ const AnswerOut = z.object({
 });
 
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const URGENCY = /\b(urgent(ly)?|immediately|right away|asap|hurry|before it'?s too late|dangerous|serious damage|at risk|risky)\b/i;
-const MONEY = /(₹|\brs\.?\s?\d|\brupees?\b|\bprice|\bcost|\bdiscount|\bcoupon|\boffer\b|\bcashback)/i;
+const URGENCY = /\b(urgent(ly)?|immediately|right away|asap|hurry|before it'?s too late|dangerous|serious damage|at risk|risky|turant|jaldi|abhi ke abhi|khatra|khatarnak)\b/i;
+const MONEY = /(₹|\brs\.?\s?\d|\brupees?\b|\bprice|\bcost|\bdiscount|\bcoupon|\boffer\b|\bcashback|\bpaisa|\brupaye|kitna lagega)/i;
 const ACTION_CLAIM = /\b(i('| ha)ve booked|i will book|i'll book|i have contacted|i will contact|i'll contact|i will message|booked for you)\b/i;
 const HEAD: Record<VerdictT, string> = { no_service_needed: "You don't need to book anything right now", wait_and_check: "This can wait. Check it again soon", needs_professional: "This needs a professional", urgent_safety: "Safety first", need_more_info: "A little more detail will help", out_of_scope: "This isn't something Home Check can help with" };
 
@@ -74,7 +74,7 @@ function safetyResult(clean: string, title: string, facts: ShownFact[], trace: T
   return { mode: "rule", verdict: "urgent_safety", headline: title, reasons: facts.map((f) => ({ text: f.text, source: { kind: "fact", label: f.source, url: f.url, checked: f.checked } })), whatToDo: [], questions: [], promises: [], promisesPage: null, options: plan.options, checkOn: null, clarifyingQuestion: null, cannotConfirm: [], declines, category: null, lastJob: null, warranty: null, toolsSelected: [], toolsExecuted: ["safety_check"], guardEvents: ["safety_rule_short_circuit"], trace, provider: null, model: null, latencyMs: Date.now() - t0, usd: 0, uncertainty: "low" };
 }
 
-export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; image?: ImageIn }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
+export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; image?: ImageIn; lang?: "en" | "hinglish" }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
   const t0 = Date.now();
   const trace: TraceStep[] = [];
   const add = (st: TraceStep) => { trace.push(st); try { onStep?.(st); } catch { /* client gone */ } };
@@ -147,7 +147,8 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   const toolBlock = JSON.stringify({ photo_observations: observations, last_booking: ctx.lastJob ? { ...ctx.lastJob, same_kind_as_new_problem: sameCategory } : null, category: match.label, uncovered_service: match.uncoveredService ?? router.uncovered_service, warranty, facts: [...allowedFacts.values()].map((f) => ({ id: f.id, text: f.text })), questions });
   let ans: z.infer<typeof AnswerOut>;
   try {
-    const r = await callJSON(ANSWER_SYSTEM, `CUSTOMER MESSAGE: """${clean}"""\nTOOL RESULTS: ${toolBlock}`, { prefer: input.image ? "gemini" : input.prefer, maxTokens: 700, simulateDown: input.simulateDown }); // photo answers stay with the model that saw the photo
+    const langRule = input.lang === "hinglish" ? "\nLANGUAGE: write headline, reasons, what_to_do and clarifying_question in simple everyday Hinglish (Hindi in Roman letters, for example: Nal ka washer badalna pad sakta hai). Keep service names in English." : "\nLANGUAGE: simple English.";
+    const r = await callJSON(ANSWER_SYSTEM + langRule, `CUSTOMER MESSAGE: """${clean}"""\nTOOL RESULTS: ${toolBlock}`, { prefer: input.image ? "gemini" : input.prefer, maxTokens: 700, simulateDown: input.simulateDown }); // photo answers stay with the model that saw the photo
     usd += r.usd; provider = r.provider; model = r.model;
     const parsed = AnswerOut.safeParse(parseJSON(r.text));
     if (!parsed.success) throw new Error("answer output failed validation");

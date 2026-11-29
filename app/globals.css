@@ -254,3 +254,7 @@ table.data th { font-size: 12px; color: var(--muted); font-weight: 600; text-tra
 .photo-row { display: grid; gap: 8px; justify-items: start; }
 .photo-thumb { display: flex; align-items: center; gap: 12px; }
 .photo-thumb img { width: 88px; height: 88px; object-fit: cover; border-radius: var(--r-tile); border: 1px solid var(--line); }
+.concept-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .concept-grid { grid-template-columns: 1fr 1fr; } }
+.concept-phone { border: 8px solid var(--ink); border-radius: 28px; padding: 16px; display: grid; gap: 12px; align-content: start; background: var(--tile); }
+.concept-notif { background: #fff; border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; box-shadow: var(--shadow); }
