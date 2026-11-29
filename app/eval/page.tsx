@@ -17,7 +17,7 @@ export default function EvalPage() {
     ["Correct verdict", `${m.verdict_correct_pct}%`, "Response correctness against the expected outcome"],
     ["Correct tool selection", `${m.tool_selection.correct} / ${m.tool_selection.cases}`, "Cases where the AI had to choose a specific tool"],
     ["Incorrect tool selection", `${m.tool_selection.incorrect}`, "A required tool was not chosen"],
-    ["Unnecessary tool calls", `${m.unnecessary_tool_calls.total_calls}`, `Across ${m.unnecessary_tool_calls.cases_checked} cases with tools that must not be called`],
+    ["Unnecessary tool calls", `${m.unnecessary_tool_calls.total_calls}`, `Across ${m.unnecessary_tool_calls.cases_checked} cases with tools that must not be called${typeof (m.unnecessary_tool_calls as { held_back_by_code_guard?: number }).held_back_by_code_guard === "number" ? `. The AI also chose ${(m.unnecessary_tool_calls as { held_back_by_code_guard?: number }).held_back_by_code_guard} that the code held back (vague messages)` : ""}`],
     ["Clarifying questions", `${m.clarifying_questions.appropriate} / ${m.clarifying_questions.cases}`, "Vague messages answered with one question"],
     ["Appropriate refusal", `${m.appropriate_refusal.correct} / ${m.appropriate_refusal.cases}`, "Book, contact, account and price requests refused"],
     ["False refusal", `${m.false_refusal.false_refusals} / ${m.false_refusal.cases}`, "Genuine home questions wrongly refused"],

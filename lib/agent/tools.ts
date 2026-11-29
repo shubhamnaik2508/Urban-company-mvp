@@ -86,6 +86,19 @@ export function build_questions({ category }: z.infer<typeof QuestionsIn>) {
   return { questions: [...Q_BY_CAT[category].map((x) => x.q), ...generic].slice(0, 4), basedOn: Q_BY_CAT[category].map((x) => x.factId).filter(Boolean) as string[] };
 }
 
+// ---------------- Code guard for vague messages ----------------
+// The prompt tells the model not to look up Urban Company's promises or build questions for a vague message. This makes
+// it hold in code: when the customer's words name no service, appliance or symptom AND the model itself says details are
+// missing, those two tools are held back. If the answer still turns out to need a professional, they run after the
+// decision, so a genuine case loses nothing. Photos are exempt (the photo may show what the words don't).
+export const VAGUE_HELD_TOOLS = ["lookup_uc_promises", "build_questions"] as const;
+export function hold_for_vague({ text, missingInfo, hasImage, selected }: { text: string; missingInfo: string[]; hasImage: boolean; selected: string[] }) {
+  const namesSomething = match_service({ text, aiCategory: null }).keywordMatches.length > 0;
+  const vague = !hasImage && missingInfo.length > 0 && !namesSomething;
+  const held = vague ? selected.filter((t) => (VAGUE_HELD_TOOLS as readonly string[]).includes(t)) : [];
+  return { vague, held, keep: selected.filter((t) => !held.includes(t)) };
+}
+
 // ---------------- 7. plan_next_step ----------------
 export const Verdict = z.enum(["no_service_needed", "wait_and_check", "needs_professional", "urgent_safety", "need_more_info", "out_of_scope"]);
 export type VerdictT = z.infer<typeof Verdict>;

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { callJSON, parseJSON, type Provider, type ImageIn, matchesSchema } from "../llm";
 import { scrubPII } from "../pii.js";
 import { categoryById, factById, CATEGORY_IDS, type CategoryId } from "../kb";
-import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action } from "./tools";
+import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action, hold_for_vague } from "./tools";
 
 export const MAX_INPUT = 600;
 export type TraceStep = { step: string; kind: "rule" | "ai" | "tool" | "guard"; why: string; summary: string; ms: number; selectedBy?: "model" | "system" };
@@ -116,7 +116,9 @@ export async function runCheck(input: { message: string; context: CheckContext; 
     return { ...safetyResult(clean, "This may be a safety issue: switch off and get a licensed professional", generic.facts, trace, declines, t0), mode: "ai", provider, model, usd };
   }
 
-  const selected = [...new Set(router.tools.map((t) => t.name).filter((n): n is (typeof ROUTABLE)[number] => (ROUTABLE as readonly string[]).includes(n)))];
+  const chosen = [...new Set(router.tools.map((t) => t.name).filter((n): n is (typeof ROUTABLE)[number] => (ROUTABLE as readonly string[]).includes(n)))];
+  const hold = hold_for_vague({ text: clean, missingInfo: router.missing_info, hasImage: !!input.image, selected: chosen });
+  const selected = hold.keep as typeof chosen; // tools actually allowed to run now
   const why = Object.fromEntries(router.tools.map((t) => [t.name, t.why]));
   const executed: string[] = [];
   const results: Record<string, unknown> = {};
@@ -171,6 +173,12 @@ export async function runCheck(input: { message: string; context: CheckContext; 
     const evidenceText = norm(clean + " " + observations.join(" | "));
     const ok = ans.customer_evidence.filter((s) => s.trim().length > 2 && evidenceText.includes(norm(s)));
     if (!ok.length) { verdict = "need_more_info"; events.push("over_nudge_prevented: no quoted symptom"); if (!ans.clarifying_question) ans.clarifying_question = "What exactly are you seeing, and since when?"; }
+  }
+  // Vague-message guard: tools the model chose too early were held back; run them now only if a professional is needed.
+  for (const t of hold.held) events.push(`tool_held_vague_message: ${t}`);
+  if (hold.held.length && verdict === "needs_professional" && category) {
+    if (hold.held.includes("lookup_uc_promises")) promises = run("lookup_uc_promises", () => lookup_uc_promises({ category }), "system", (r) => `${(r as { facts: unknown[] }).facts.length} published terms`) as ReturnType<typeof lookup_uc_promises>;
+    if (hold.held.includes("build_questions")) questions = (run("build_questions", () => build_questions({ category }), "system", (r) => `${(r as { questions: string[] }).questions.length} questions`) as { questions: string[] }).questions;
   }
   const reasons: Reason[] = [];
   for (const r0 of ans.reasons.slice(0, 3)) {
