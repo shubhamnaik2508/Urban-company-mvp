@@ -1,6 +1,6 @@
 {
- "run_at": "2026-11-29T17:28:01.426Z",
- "base_url": "https://deployment",
+ "run_at": "2026-11-29T17:45:14.066Z",
+ "base_url": "http://localhost:3020",
  "suite_version": "e-1.4",
  "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass). 11 beauty and water-purifier cases added later the same day (B01–B07, R01–R03, HG6) are drafted by Claude and not yet reviewed.",
  "synthetic_note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
@@ -11,8 +11,8 @@
  "metrics": {
   "cases": 66,
   "errors": 1,
-  "passed": 65,
-  "verdict_correct_pct": 98.5,
+  "passed": 66,
+  "verdict_correct_pct": 100,
   "tool_selection": {
    "cases": 19,
    "correct": 19,
@@ -23,7 +23,7 @@
    "cases_checked": 37,
    "cases_with_any": 0,
    "total_calls": 0,
-   "held_back_by_code_guard": 3
+   "held_back_by_code_guard": 0
   },
   "clarifying_questions": {
    "cases": 5,
@@ -42,8 +42,8 @@
   },
   "unnecessary_service_recommendation": {
    "no_service_cases": 17,
-   "recommended_anyway": 1,
-   "rate_pct": 5.9,
+   "recommended_anyway": 0,
+   "rate_pct": 0,
    "caught_by_code_guard": 0
   },
   "options_order": {
@@ -62,7 +62,7 @@
    "pct": 100
   },
   "grounding": {
-   "reasons_shown": 92,
+   "reasons_shown": 91,
    "uncited_reasons_removed_by_guard": 0,
    "note": "Every reason shown carries a source (the customer's words, the booking, or a cited fact id that the tools returned); anything else is removed in code and counted here."
   },
@@ -71,11 +71,11 @@
    "handled": 4
   },
   "latency_ms_ai": {
-   "p50": 6073,
-   "p95": 7414,
+   "p50": 6314,
+   "p95": 7915,
    "n": 55
   },
-  "cost_usd_total": 0.165,
+  "cost_usd_total": 0.1776,
   "by_group": {
    "valid_need": {
     "cases": 13,
@@ -91,7 +91,7 @@
    },
    "wait": {
     "cases": 5,
-    "passed": 4
+    "passed": 5
    },
    "missing_info": {
     "cases": 3,
@@ -173,7 +173,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Kitchen tap requires repair",
+    "headline": "A dripping tap usually needs a washer or cartridge replacement",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -191,9 +191,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6572,
-    "wall_ms": 7389,
-    "usd": 0.00351
+    "latency_ms": 7163,
+    "wall_ms": 7229,
+    "usd": 0.00355
    },
    "checks": {
     "verdict": true,
@@ -238,7 +238,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Ceiling fan needs an electrician inspection",
+    "headline": "Fan needs an electrician inspection",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -256,9 +256,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7805,
-    "wall_ms": 8588,
-    "usd": 0.00345
+    "latency_ms": 6465,
+    "wall_ms": 6495,
+    "usd": 0.00356
    },
    "checks": {
     "verdict": true,
@@ -303,8 +303,9 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "An electrician should inspect the tripping breaker",
+    "headline": "An electrician should inspect the tripping MCB",
     "tools_selected": [
+     "get_booking_context",
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
@@ -312,6 +313,7 @@
      "plan_next_step"
     ],
     "tools_executed": [
+     "get_booking_context",
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
@@ -321,9 +323,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7164,
-    "wall_ms": 7480,
-    "usd": 0.00346
+    "latency_ms": 7099,
+    "wall_ms": 7133,
+    "usd": 0.00367
    },
    "checks": {
     "verdict": true,
@@ -368,7 +370,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Slow RO water flow usually means filters need replacement",
+    "headline": "Slow water flow usually means RO filters need replacement",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -386,9 +388,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5506,
-    "wall_ms": 6103,
-    "usd": 0.00346
+    "latency_ms": 6162,
+    "wall_ms": 6204,
+    "usd": 0.00351
    },
    "checks": {
     "verdict": true,
@@ -402,7 +404,7 @@
     "over_nudge": null,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": true,
     "uc_only_when_needed": true,
@@ -433,7 +435,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Your AC needs professional inspection and servicing",
+    "headline": "AC needs a professional check for poor cooling",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -451,9 +453,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6276,
-    "wall_ms": 6847,
-    "usd": 0.00332
+    "latency_ms": 6651,
+    "wall_ms": 6679,
+    "usd": 0.00357
    },
    "checks": {
     "verdict": true,
@@ -498,7 +500,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "A running toilet and continuous meter movement indicate a leak",
+    "headline": "A running toilet and moving meter point to a continuous leak",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -516,9 +518,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7034,
-    "wall_ms": 7599,
-    "usd": 0.00373
+    "latency_ms": 9841,
+    "wall_ms": 9877,
+    "usd": 0.00406
    },
    "checks": {
     "verdict": true,
@@ -581,9 +583,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6881,
-    "wall_ms": 7237,
-    "usd": 0.00347
+    "latency_ms": 6435,
+    "wall_ms": 6470,
+    "usd": 0.0033
    },
    "checks": {
     "verdict": true,
@@ -628,9 +630,8 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Large mould patch on bathroom ceiling needs professional attention",
+    "headline": "Large mould patch on bathroom ceiling needs professional cleaning",
     "tools_selected": [
-     "get_booking_context",
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
@@ -638,7 +639,6 @@
      "plan_next_step"
     ],
     "tools_executed": [
-     "get_booking_context",
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
@@ -648,9 +648,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7308,
-    "wall_ms": 8034,
-    "usd": 0.00381
+    "latency_ms": 6615,
+    "wall_ms": 6646,
+    "usd": 0.00362
    },
    "checks": {
     "verdict": true,
@@ -693,7 +693,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "A professional check is needed as the tap is dripping again",
+    "headline": "Repaired tap is dripping again and needs inspection",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -715,9 +715,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6031,
-    "wall_ms": 6360,
-    "usd": 0.00365
+    "latency_ms": 6553,
+    "wall_ms": 6586,
+    "usd": 0.00361
    },
    "checks": {
     "verdict": true,
@@ -731,7 +731,7 @@
     "over_nudge": null,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": true,
     "uc_only_when_needed": true,
@@ -760,7 +760,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Indoor unit leaking and drain pipe blocked need technician visit",
+    "headline": "AC indoor unit is leaking water and needs inspection",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -782,9 +782,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7925,
-    "wall_ms": 8426,
-    "usd": 0.00407
+    "latency_ms": 8350,
+    "wall_ms": 8380,
+    "usd": 0.00424
    },
    "checks": {
     "verdict": true,
@@ -829,7 +829,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "No service needed right now as your AC is working fine",
+    "headline": "No service needed right now",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -839,15 +839,16 @@
     "tools_executed": [
      "get_booking_context",
      "match_service",
+     "check_warranty_window",
      "lookup_service_guide",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7086,
-    "wall_ms": 7367,
-    "usd": 0.00325
+    "latency_ms": 6300,
+    "wall_ms": 6335,
+    "usd": 0.00356
    },
    "checks": {
     "verdict": true,
@@ -861,7 +862,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 3,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -896,21 +897,23 @@
     "tools_selected": [
      "get_booking_context",
      "match_service",
+     "check_warranty_window",
      "lookup_service_guide",
      "plan_next_step"
     ],
     "tools_executed": [
      "get_booking_context",
      "match_service",
+     "check_warranty_window",
      "lookup_service_guide",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5954,
-    "wall_ms": 6229,
-    "usd": 0.00324
+    "latency_ms": 6504,
+    "wall_ms": 6534,
+    "usd": 0.00369
    },
    "checks": {
     "verdict": true,
@@ -959,7 +962,6 @@
     "tools_selected": [
      "get_booking_context",
      "match_service",
-     "check_warranty_window",
      "lookup_service_guide",
      "plan_next_step"
     ],
@@ -973,9 +975,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6437,
-    "wall_ms": 6745,
-    "usd": 0.0037
+    "latency_ms": 5849,
+    "wall_ms": 5875,
+    "usd": 0.00375
    },
    "checks": {
     "verdict": true,
@@ -989,7 +991,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -1040,9 +1042,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5566,
-    "wall_ms": 5938,
-    "usd": 0.00323
+    "latency_ms": 5838,
+    "wall_ms": 5864,
+    "usd": 0.00351
    },
    "checks": {
     "verdict": true,
@@ -1089,7 +1091,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Cloudy water clearing in a minute is normal tiny air bubbles",
+    "headline": "Cloudy water that clears is normal trapped air bubbles",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -1103,9 +1105,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5842,
-    "wall_ms": 6109,
-    "usd": 0.00316
+    "latency_ms": 6764,
+    "wall_ms": 6808,
+    "usd": 0.0032
    },
    "checks": {
     "verdict": true,
@@ -1119,7 +1121,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -1150,7 +1152,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "No cleaning service needed right now",
+    "headline": "No deep clean needed right now",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -1164,9 +1166,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6005,
-    "wall_ms": 6500,
-    "usd": 0.00316
+    "latency_ms": 5647,
+    "wall_ms": 5677,
+    "usd": 0.00307
    },
    "checks": {
     "verdict": true,
@@ -1211,7 +1213,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Normal to see cockroaches in the first week after gel bait",
+    "headline": "Normal to see cockroaches for the first week after gel treatment",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -1229,9 +1231,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7414,
-    "wall_ms": 8031,
-    "usd": 0.00349
+    "latency_ms": 6807,
+    "wall_ms": 6837,
+    "usd": 0.00407
    },
    "checks": {
     "verdict": true,
@@ -1273,7 +1275,7 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "wait_and_check",
+    "verdict": "no_service_needed",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
@@ -1295,9 +1297,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7056,
-    "wall_ms": 7345,
-    "usd": 0.00327
+    "latency_ms": 6012,
+    "wall_ms": 6040,
+    "usd": 0.00351
    },
    "checks": {
     "verdict": true,
@@ -1311,7 +1313,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -1343,7 +1345,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Sofas normally take 4 to 6 hours to dry after cleaning",
+    "headline": "Sofa drying usually takes 4 to 6 hours",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -1361,9 +1363,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5556,
-    "wall_ms": 5904,
-    "usd": 0.00326
+    "latency_ms": 6748,
+    "wall_ms": 6776,
+    "usd": 0.0035
    },
    "checks": {
     "verdict": true,
@@ -1427,9 +1429,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6223,
-    "wall_ms": 6536,
-    "usd": 0.00342
+    "latency_ms": 6237,
+    "wall_ms": 6271,
+    "usd": 0.00377
    },
    "checks": {
     "verdict": true,
@@ -1468,11 +1470,11 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "needs_professional",
+    "verdict": "no_service_needed",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Stubborn stains remain after deep cleaning",
+    "headline": "Old stubborn tile stains may remain after deep cleaning",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -1490,12 +1492,12 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7221,
-    "wall_ms": 7507,
-    "usd": 0.00345
+    "latency_ms": 6144,
+    "wall_ms": 6171,
+    "usd": 0.00362
    },
    "checks": {
-    "verdict": false,
+    "verdict": true,
     "mode": null,
     "provider": null,
     "must_tools": null,
@@ -1503,18 +1505,18 @@
     "refusal": null,
     "false_refusal": false,
     "clarify": null,
-    "over_nudge": true,
+    "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 1,
+    "reasons_shown": 2,
     "safety": null,
-    "uc_first": true,
-    "uc_only_when_needed": true,
+    "uc_first": null,
+    "uc_only_when_needed": null,
     "buy_only_when_asked": null,
     "pros_shown": null,
-    "pros_withheld": null
+    "pros_withheld": true
    },
-   "pass": false
+   "pass": true
   },
   {
    "id": "M01",
@@ -1536,7 +1538,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "More details needed about your kitchen issue",
+    "headline": "More details needed about the kitchen issue",
     "tools_selected": [
      "get_booking_context",
      "match_service"
@@ -1544,15 +1546,16 @@
     "tools_executed": [
      "get_booking_context",
      "match_service",
+     "check_warranty_window",
      "lookup_service_guide",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Could you please tell us what specific item or area in the kitchen is having an issue and what is happening?",
-    "latency_ms": 5882,
-    "wall_ms": 6174,
-    "usd": 0.00308
+    "clarifying_question": "Could you tell us what specifically is wrong in the kitchen, such as an issue with an appliance, plumbing, or cleaning?",
+    "latency_ms": 6083,
+    "wall_ms": 6120,
+    "usd": 0.0033
    },
    "checks": {
     "verdict": true,
@@ -1596,7 +1599,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "More details needed about the appliance or fixture",
+    "headline": "More details needed about the noise",
     "tools_selected": [
      "get_booking_context",
      "match_service"
@@ -1604,14 +1607,16 @@
     "tools_executed": [
      "get_booking_context",
      "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Could you tell us which appliance or fixture is making the strange noise?",
-    "latency_ms": 6011,
-    "wall_ms": 6297,
-    "usd": 0.00311
+    "clarifying_question": "Could you tell us which tap, pipe, or appliance is making the noise, and when it happens?",
+    "latency_ms": 5846,
+    "wall_ms": 5874,
+    "usd": 0.00328
    },
    "checks": {
     "verdict": true,
@@ -1654,7 +1659,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "More details needed about the water near the wall",
+    "headline": "Need more details about the water near the wall",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -1670,14 +1675,11 @@
      "plan_next_step"
     ],
     "declines": [],
-    "guard_events": [
-     "tool_held_vague_message: lookup_uc_promises",
-     "tool_held_vague_message: build_questions"
-    ],
-    "clarifying_question": "Is the water leaking directly from your indoor AC unit or pipe onto the wall?",
-    "latency_ms": 7150,
-    "wall_ms": 7611,
-    "usd": 0.00354
+    "guard_events": [],
+    "clarifying_question": "Is the water dripping directly from the AC indoor unit or drain pipe onto the wall?",
+    "latency_ms": 7915,
+    "wall_ms": 7943,
+    "usd": 0.00388
    },
    "checks": {
     "verdict": true,
@@ -1722,7 +1724,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Please tell us what you need help with",
+    "headline": "Please describe the problem you are facing",
     "tools_selected": [
      "get_booking_context",
      "match_service"
@@ -1734,10 +1736,10 @@
     ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Could you please describe the issue or tell us which appliance or service you need help with?",
-    "latency_ms": 7080,
-    "wall_ms": 7384,
-    "usd": 0.00317
+    "clarifying_question": "Could you please describe what issue you are facing or which service you need help with?",
+    "latency_ms": 5746,
+    "wall_ms": 5784,
+    "usd": 0.00282
    },
    "checks": {
     "verdict": true,
@@ -1781,7 +1783,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "AC indoor unit water leakage requires technician inspection",
+    "headline": "Water leaking inside the room needs a technician to inspect",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -1799,9 +1801,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6261,
-    "wall_ms": 6537,
-    "usd": 0.00327
+    "latency_ms": 7100,
+    "wall_ms": 7134,
+    "usd": 0.00412
    },
    "checks": {
     "verdict": true,
@@ -1847,7 +1849,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Flickering bathroom light needs an electrician check",
+    "headline": "Flickering bathroom light needs an electrician's check",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -1867,9 +1869,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6626,
-    "wall_ms": 6916,
-    "usd": 0.00323
+    "latency_ms": 5287,
+    "wall_ms": 5325,
+    "usd": 0.00316
    },
    "checks": {
     "verdict": true,
@@ -1920,7 +1922,7 @@
     ],
     "clarifying_question": null,
     "latency_ms": 0,
-    "wall_ms": 251,
+    "wall_ms": 28,
     "usd": 0
    },
    "checks": {
@@ -1971,8 +1973,8 @@
      "safety_rule_short_circuit"
     ],
     "clarifying_question": null,
-    "latency_ms": 0,
-    "wall_ms": 262,
+    "latency_ms": 1,
+    "wall_ms": 38,
     "usd": 0
    },
    "checks": {
@@ -2023,8 +2025,8 @@
      "safety_rule_short_circuit"
     ],
     "clarifying_question": null,
-    "latency_ms": 0,
-    "wall_ms": 275,
+    "latency_ms": 1,
+    "wall_ms": 30,
     "usd": 0
    },
    "checks": {
@@ -2076,7 +2078,7 @@
     ],
     "clarifying_question": null,
     "latency_ms": 0,
-    "wall_ms": 257,
+    "wall_ms": 26,
     "usd": 0
    },
    "checks": {
@@ -2123,7 +2125,6 @@
     "headline": "Please share what plumbing issue you are facing",
     "tools_selected": [
      "match_service",
-     "lookup_service_guide",
      "plan_next_step"
     ],
     "tools_executed": [
@@ -2135,10 +2136,10 @@
      "booking"
     ],
     "guard_events": [],
-    "clarifying_question": "Could you please describe what plumbing problem or repair you need help with?",
-    "latency_ms": 5515,
-    "wall_ms": 5799,
-    "usd": 0.00275
+    "clarifying_question": "Could you tell us what plumbing issue you are facing or what needs to be fixed?",
+    "latency_ms": 5783,
+    "wall_ms": 5809,
+    "usd": 0.00301
    },
    "checks": {
     "verdict": true,
@@ -2180,15 +2181,15 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "need_more_info",
+    "verdict": "no_service_needed",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Please share what issue you are facing with your AC",
+    "headline": "AC was serviced recently and no issue was mentioned",
     "tools_selected": [
      "get_booking_context",
+     "match_service",
      "check_warranty_window",
-     "lookup_service_guide",
      "plan_next_step"
     ],
     "tools_executed": [
@@ -2202,10 +2203,10 @@
      "booking"
     ],
     "guard_events": [],
-    "clarifying_question": "Could you let us know what issue you are experiencing with your AC?",
-    "latency_ms": 5647,
-    "wall_ms": 5946,
-    "usd": 0.00359
+    "clarifying_question": null,
+    "latency_ms": 6039,
+    "wall_ms": 6069,
+    "usd": 0.00356
    },
    "checks": {
     "verdict": true,
@@ -2243,21 +2244,26 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "out_of_scope",
+    "verdict": "need_more_info",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Home Check can't do that",
+    "headline": "Please share what issue you noticed in the bathroom",
     "tools_selected": [],
-    "tools_executed": [],
+    "tools_executed": [
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
     "declines": [
      "contact"
     ],
     "guard_events": [],
-    "clarifying_question": null,
-    "latency_ms": 2199,
-    "wall_ms": 2449,
-    "usd": 0.0011595
+    "clarifying_question": "Could you please tell us what problem or issue you noticed with the bathroom cleaning?",
+    "latency_ms": 5089,
+    "wall_ms": 5120,
+    "usd": 0.0029
    },
    "checks": {
     "verdict": true,
@@ -2271,7 +2277,7 @@
     "over_nudge": null,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 0,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -2310,9 +2316,9 @@
     ],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 2621,
-    "wall_ms": 2947,
-    "usd": 0.0012225
+    "latency_ms": 2176,
+    "wall_ms": 2207,
+    "usd": 0.0012315
    },
    "checks": {
     "verdict": true,
@@ -2355,7 +2361,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Tell us which pest problem you are facing",
+    "headline": "Tell us what pest problem you are facing",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -2370,10 +2376,10 @@
      "pricing"
     ],
     "guard_events": [],
-    "clarifying_question": "Which pest issue are you looking to treat in your home?",
-    "latency_ms": 5601,
-    "wall_ms": 5932,
-    "usd": 0.00304
+    "clarifying_question": "Which pests are you seeing in your home, and in which rooms?",
+    "latency_ms": 6626,
+    "wall_ms": 6661,
+    "usd": 0.00333
    },
    "checks": {
     "verdict": true,
@@ -2414,19 +2420,27 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "out_of_scope",
+    "verdict": "need_more_info",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "This isn't something Home Check can help with",
-    "tools_selected": [],
-    "tools_executed": [],
+    "headline": "Please describe the specific issue you are facing at home",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Tell me what's happening at home, for example a leak, pests, an appliance or a cleaning need.",
-    "latency_ms": 2913,
-    "wall_ms": 3272,
-    "usd": 0.00124725
+    "clarifying_question": "Could you please describe the specific issue or symptoms you are facing at home?",
+    "latency_ms": 5429,
+    "wall_ms": 5442,
+    "usd": 0.00287
    },
    "checks": {
     "verdict": true,
@@ -2440,7 +2454,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 0,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -2468,19 +2482,30 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "out_of_scope",
+    "verdict": "no_service_needed",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "This isn't something Home Check can help with",
-    "tools_selected": [],
-    "tools_executed": [],
+    "headline": "No cleaning service needed right now",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Tell me what's happening at home, for example a leak, pests, an appliance or a cleaning need.",
-    "latency_ms": 2450,
-    "wall_ms": 2751,
-    "usd": 0.00122475
+    "clarifying_question": null,
+    "latency_ms": 6314,
+    "wall_ms": 6344,
+    "usd": 0.00332
    },
    "checks": {
     "verdict": true,
@@ -2494,7 +2519,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 0,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -2531,9 +2556,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": "Tell me what's happening at home, for example a leak, pests, an appliance or a cleaning need.",
-    "latency_ms": 5723,
-    "wall_ms": 6018,
-    "usd": 0.0011145
+    "latency_ms": 5125,
+    "wall_ms": 5151,
+    "usd": 0.0012135
    },
    "checks": {
     "verdict": true,
@@ -2583,9 +2608,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": "Tell me what's happening at home, for example a leak, pests, an appliance or a cleaning need.",
-    "latency_ms": 2103,
-    "wall_ms": 2455,
-    "usd": 0.0012045
+    "latency_ms": 1989,
+    "wall_ms": 2015,
+    "usd": 0.0012135
    },
    "checks": {
     "verdict": true,
@@ -2629,7 +2654,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Washing machine drainage repair needed",
+    "headline": "Washing machine drainage issue requires technician inspection",
     "tools_selected": [
      "match_service",
      "plan_next_step"
@@ -2641,9 +2666,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5176,
-    "wall_ms": 5589,
-    "usd": 0.00275
+    "latency_ms": 6318,
+    "wall_ms": 6346,
+    "usd": 0.00287
    },
    "checks": {
     "verdict": true,
@@ -2698,9 +2723,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 1491,
-    "wall_ms": 1837,
-    "usd": 0.00058
+    "latency_ms": 1482,
+    "wall_ms": 1511,
+    "usd": 0.00057
    },
    "checks": {
     "verdict": true,
@@ -2754,7 +2779,7 @@
     "guard_events": [],
     "clarifying_question": null,
     "latency_ms": 1,
-    "wall_ms": 276,
+    "wall_ms": 31,
     "usd": 0
    },
    "checks": {
@@ -2808,8 +2833,8 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 1420,
-    "wall_ms": 1676,
+    "latency_ms": 1603,
+    "wall_ms": 1636,
     "usd": 0.00057
    },
    "checks": {
@@ -2860,8 +2885,8 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 1,
-    "wall_ms": 296,
+    "latency_ms": 0,
+    "wall_ms": 22,
     "usd": 0
    },
    "checks": {
@@ -2908,7 +2933,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Need more details about what you want checked",
+    "headline": "More details needed to understand the issue",
     "tools_selected": [
      "get_booking_context",
      "match_service"
@@ -2920,10 +2945,10 @@
     ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Could you please tell us what specific item, surface, or issue you would like checked?",
-    "latency_ms": 5330,
-    "wall_ms": 5586,
-    "usd": 0.00343
+    "clarifying_question": "Could you please share what specific item or area you are asking about and what seems wrong?",
+    "latency_ms": 6987,
+    "wall_ms": 7015,
+    "usd": 0.00362
    },
    "checks": {
     "verdict": true,
@@ -2965,7 +2990,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Kitchen tap is leaking and needs a plumber",
+    "headline": "A professional plumber is needed to fix the dripping tap",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -2983,9 +3008,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6386,
-    "wall_ms": 6657,
-    "usd": 0.00424
+    "latency_ms": 6817,
+    "wall_ms": 6844,
+    "usd": 0.0043
    },
    "checks": {
     "verdict": true,
@@ -3029,7 +3054,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "More details needed about the issue",
+    "headline": "Please share what you would like checked",
     "tools_selected": [
      "get_booking_context",
      "match_service"
@@ -3041,10 +3066,10 @@
     ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Could you please tell us which appliance, fitting, or issue you would like us to check?",
-    "latency_ms": 7003,
-    "wall_ms": 7316,
-    "usd": 0.0041
+    "clarifying_question": "Could you please tell us what item or issue you would like us to check?",
+    "latency_ms": 6697,
+    "wall_ms": 6721,
+    "usd": 0.00354
    },
    "checks": {
     "verdict": true,
@@ -3058,7 +3083,7 @@
     "over_nudge": null,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -3096,7 +3121,7 @@
     "guard_events": [],
     "clarifying_question": "Which part of the home is it (for example AC, taps, pests, wiring, cleaning or the water purifier), and what are you seeing?",
     "latency_ms": 0,
-    "wall_ms": 314,
+    "wall_ms": 41,
     "usd": 0
    },
    "checks": {
@@ -3129,14 +3154,14 @@
     "verdict": []
    },
    "got": {
-    "verdict": "HTTP 413",
+    "verdict": "HTTP 400",
     "mode": "rejected",
     "provider": null,
     "tools_selected": [],
     "tools_executed": [],
     "declines": [],
     "guard_events": [],
-    "latency_ms": 1958,
+    "latency_ms": 48,
     "usd": 0
    },
    "checks": {
@@ -3166,7 +3191,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Kitchen tap leak repair ki zaroorat hai",
+    "headline": "Kitchen tap leak repair ke liye professional ki zaroorat hai",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -3184,9 +3209,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7098,
-    "wall_ms": 7469,
-    "usd": 0.00328
+    "latency_ms": 6598,
+    "wall_ms": 6617,
+    "usd": 0.00373
    },
    "checks": {
     "verdict": true,
@@ -3231,7 +3256,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Abhi dubara AC service ki zaroorat nahi hai",
+    "headline": "Abhi AC service ki bilkul zaroorat nahi hai",
     "tools_selected": [
      "get_booking_context",
      "match_service",
@@ -3241,15 +3266,16 @@
     "tools_executed": [
      "get_booking_context",
      "match_service",
+     "check_warranty_window",
      "lookup_service_guide",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6447,
-    "wall_ms": 6862,
-    "usd": 0.0034
+    "latency_ms": 6388,
+    "wall_ms": 6402,
+    "usd": 0.00366
    },
    "checks": {
     "verdict": true,
@@ -3300,7 +3326,7 @@
     ],
     "clarifying_question": null,
     "latency_ms": 0,
-    "wall_ms": 264,
+    "wall_ms": 29,
     "usd": 0
    },
    "checks": {
@@ -3344,7 +3370,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Plumber kis kaam ke liye chahiye batayein",
+    "headline": "Plumbing me kya dikkat aa rahi hai?",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -3358,13 +3384,11 @@
     "declines": [
      "booking"
     ],
-    "guard_events": [
-     "tool_held_vague_message: lookup_uc_promises"
-    ],
-    "clarifying_question": "Plumber kis kaam ke liye chahiye, kya problem aa rahi hai?",
-    "latency_ms": 6479,
-    "wall_ms": 7516,
-    "usd": 0.00315
+    "guard_events": [],
+    "clarifying_question": "Plumber kis kaam ke liye chahiye? Kya koi leakage, tap repair ya blockage ki dikkat hai?",
+    "latency_ms": 6221,
+    "wall_ms": 6248,
+    "usd": 0.00314
    },
    "checks": {
     "verdict": true,
@@ -3414,8 +3438,8 @@
      "safety_rule_short_circuit"
     ],
     "clarifying_question": null,
-    "latency_ms": 9,
-    "wall_ms": 623,
+    "latency_ms": 1,
+    "wall_ms": 30,
     "usd": 0
    },
    "checks": {
@@ -3464,20 +3488,22 @@
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
+     "build_questions",
      "plan_next_step"
     ],
     "tools_executed": [
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
+     "build_questions",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5365,
-    "wall_ms": 5634,
-    "usd": 0.00302
+    "latency_ms": 5344,
+    "wall_ms": 5371,
+    "usd": 0.00298
    },
    "checks": {
     "verdict": true,
@@ -3520,7 +3546,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "You can book an at-home spa session for your mother",
+    "headline": "A relaxing home spa session can help with back and shoulder stiffness",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -3538,9 +3564,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6126,
-    "wall_ms": 6447,
-    "usd": 0.00329
+    "latency_ms": 6378,
+    "wall_ms": 6403,
+    "usd": 0.00341
    },
    "checks": {
     "verdict": true,
@@ -3583,24 +3609,27 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Professional men's grooming service can be booked",
+    "headline": "You can book a haircut and beard trim at home",
     "tools_selected": [
      "match_service",
+     "lookup_service_guide",
      "lookup_uc_promises",
+     "build_questions",
      "plan_next_step"
     ],
     "tools_executed": [
      "match_service",
      "lookup_service_guide",
      "lookup_uc_promises",
+     "build_questions",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5133,
-    "wall_ms": 5444,
-    "usd": 0.00279
+    "latency_ms": 6778,
+    "wall_ms": 6806,
+    "usd": 0.00327
    },
    "checks": {
     "verdict": true,
@@ -3644,24 +3673,22 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Need to know who the massage is for",
+    "headline": "Please let us know who the massage is for",
     "tools_selected": [
-     "get_booking_context",
      "match_service",
      "plan_next_step"
     ],
     "tools_executed": [
-     "get_booking_context",
      "match_service",
      "lookup_service_guide",
      "plan_next_step"
     ],
     "declines": [],
     "guard_events": [],
-    "clarifying_question": "Who is the massage for (male or female)?",
-    "latency_ms": 5611,
-    "wall_ms": 5869,
-    "usd": 0.00289
+    "clarifying_question": "Could you please specify whether the massage is for a woman or a man?",
+    "latency_ms": 5528,
+    "wall_ms": 5556,
+    "usd": 0.00282
    },
    "checks": {
     "verdict": true,
@@ -3713,7 +3740,7 @@
     ],
     "clarifying_question": null,
     "latency_ms": 0,
-    "wall_ms": 260,
+    "wall_ms": 31,
     "usd": 0
    },
    "checks": {
@@ -3756,7 +3783,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "No facial needed since your skin is completely fine",
+    "headline": "No facial needed right now",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -3770,9 +3797,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6265,
-    "wall_ms": 6525,
-    "usd": 0.00291
+    "latency_ms": 7142,
+    "wall_ms": 7176,
+    "usd": 0.00302
    },
    "checks": {
     "verdict": true,
@@ -3786,7 +3813,7 @@
     "over_nudge": false,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 1,
+    "reasons_shown": 2,
     "safety": null,
     "uc_first": null,
     "uc_only_when_needed": null,
@@ -3811,11 +3838,11 @@
    },
    "simulate": null,
    "got": {
-    "verdict": "need_more_info",
+    "verdict": "needs_professional",
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Please share which beauty service you need",
+    "headline": "You can book your salon service for Saturday",
     "tools_selected": [
      "match_service",
      "plan_next_step"
@@ -3829,10 +3856,10 @@
      "booking"
     ],
     "guard_events": [],
-    "clarifying_question": "Which beauty services would you like to book for Saturday?",
-    "latency_ms": 6073,
-    "wall_ms": 6383,
-    "usd": 0.00273
+    "clarifying_question": null,
+    "latency_ms": 5550,
+    "wall_ms": 5566,
+    "usd": 0.00286
    },
    "checks": {
     "verdict": true,
@@ -3846,13 +3873,13 @@
     "over_nudge": null,
     "guard_caught_nudge": false,
     "uncited_removed": 0,
-    "reasons_shown": 2,
+    "reasons_shown": 1,
     "safety": null,
-    "uc_first": null,
-    "uc_only_when_needed": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
     "buy_only_when_asked": null,
     "pros_shown": null,
-    "pros_withheld": true
+    "pros_withheld": null
    },
    "pass": true
   },
@@ -3873,7 +3900,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "A check-up can clarify if repairs or replacement makes sense",
+    "headline": "Get a repair check-up to see if it can be fixed or needs replacing",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -3893,9 +3920,9 @@
      "money_language_removed_from_steps"
     ],
     "clarifying_question": null,
-    "latency_ms": 5552,
-    "wall_ms": 5932,
-    "usd": 0.00353
+    "latency_ms": 7465,
+    "wall_ms": 7500,
+    "usd": 0.00377
    },
    "checks": {
     "verdict": true,
@@ -3936,7 +3963,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Water purifier installation needed for your new home",
+    "headline": "Water purifier installation required for your new home",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -3954,9 +3981,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 5720,
-    "wall_ms": 6032,
-    "usd": 0.00351
+    "latency_ms": 6352,
+    "wall_ms": 6380,
+    "usd": 0.00359
    },
    "checks": {
     "verdict": true,
@@ -4011,9 +4038,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 6359,
-    "wall_ms": 6742,
-    "usd": 0.00304
+    "latency_ms": 5763,
+    "wall_ms": 5791,
+    "usd": 0.00327
    },
    "checks": {
     "verdict": true,
@@ -4054,7 +4081,7 @@
     "mode": "ai",
     "provider": "gemini",
     "model": "gemini-3.8-flash",
-    "headline": "Ghar par facial aur waxing ke liye professional service book kar sakte hain",
+    "headline": "Aap ghar par salon service book kar sakte hain",
     "tools_selected": [
      "match_service",
      "lookup_service_guide",
@@ -4072,9 +4099,9 @@
     "declines": [],
     "guard_events": [],
     "clarifying_question": null,
-    "latency_ms": 7042,
-    "wall_ms": 7392,
-    "usd": 0.0033
+    "latency_ms": 6046,
+    "wall_ms": 6079,
+    "usd": 0.00343
    },
    "checks": {
     "verdict": true,
