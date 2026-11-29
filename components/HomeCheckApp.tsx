@@ -56,10 +56,12 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [lang, setLang] = useState<"en" | "hinglish">("en");
   const [voiceOk, setVoiceOk] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceErr, setVoiceErr] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recRef = useRef<any>(null);
   useEffect(() => { const w = window as unknown as Record<string, unknown>; setVoiceOk(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); }, []);
   function toggleVoice() {
+    setVoiceErr(null);
     if (listening) { recRef.current?.stop(); return; }
     const w = window as unknown as Record<string, new () => any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition; if (!SR) return;
@@ -67,8 +69,16 @@ export default function HomeCheckApp({ households, categories }: { households: H
     rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
     const base = text.trim() ? text.trim() + " " : "";
     rec.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; setText((base + t).slice(0, 600)); };
-    rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
-    setListening(true); rec.start();
+    const VOICE_ERR: Record<string, string> = {
+      "not-allowed": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
+      "service-not-allowed": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
+      "no-speech": "Didn't catch anything. Tap Speak instead and start talking.",
+      "audio-capture": "No microphone was found on this device.",
+      network: "Voice needs an internet connection to your browser's speech service.",
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = (e: { error?: string }) => { setListening(false); if (e.error !== "aborted") setVoiceErr(VOICE_ERR[e.error ?? ""] ?? "Voice didn't work in this browser. Please type instead."); };
+    try { rec.start(); setListening(true); } catch { setListening(false); setVoiceErr("Voice couldn't start. Please type instead."); }
   }
   const fileRef = useRef<HTMLInputElement>(null);
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -195,6 +205,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                           <button aria-pressed={lang === "hinglish"} onClick={() => setLang("hinglish")}>Hinglish</button>
                         </div>
                       </div>
+                      {voiceErr ? <p className="notice warn" role="alert" style={{ marginTop: -8 }}>{voiceErr}</p> : null}
                       {voiceOk ? <p className="hint" style={{ marginTop: -8 }}>Speak in English or Hinglish, for example &ldquo;kitchen ka nal tapak raha hai&rdquo;. Voice uses your browser&apos;s own speech service.</p> : null}
                       <div className="photo-row">
                         <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="sr-only" id="photo" aria-describedby="photo-note" />
