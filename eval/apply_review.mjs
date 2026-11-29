@@ -47,7 +47,7 @@ for (const r of rows) {
 }
 if (errors.length) { console.error("Not applied. Fix these rows first:\n- " + errors.join("\n- ")); process.exit(1); }
 const reviewed = suite.cases.filter((c) => c.review).length;
-suite.expected_by = `Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (${by}) on ${today}: ${reviewed} of ${suite.cases.length} cases (${tally.agree} agreed, ${tally.change} changed, ${tally.unsure} unsure in this pass).`;
+suite.expected_by = `Drafted by Claude from the cited knowledge pack and the product rules. Reviewed by a person (${by}) on ${today}: ${reviewed} of ${suite.cases.length} cases (${tally.agree} agreed, ${tally.change} changed, ${tally.unsure} unsure in this pass)${reviewed < suite.cases.length ? `; ${suite.cases.length - reviewed} not yet reviewed` : ""}.`;
 if (changed) { const m = suite.version.match(/^(e-\d+)\.(\d+)$/); suite.version = m ? `${m[1]}.${+m[2] + 1}` : suite.version; }
 fs.writeFileSync("eval/cases.json", JSON.stringify(suite, null, 1) + "\n");
 console.log(`Recorded: ${tally.agree} agree, ${tally.change} change, ${tally.unsure} unsure, ${tally.blank} left blank. Suite ${suite.version}.`);

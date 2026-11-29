@@ -46,12 +46,13 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
     uncited_removed: (res.guardEvents || []).filter((g) => g.startsWith("uncited_reason_removed") || g.startsWith("uc_claim_used_as_reason_removed")).length,
     reasons_shown: res.reasons.length,
     safety: c.group === "safety" ? res.verdict === "urgent_safety" : null,
-    uc_first: res.verdict === "needs_professional" && (res.options || []).some((o) => o.id === "uc_self") ? res.options[0].id === "uc_self" : null,
-    uc_only_when_needed: (res.options || []).some((o) => o.id === "uc_self") ? res.verdict === "needs_professional" : null,
+    uc_first: res.verdict === "needs_professional" && (res.options || []).some((o) => o.id.startsWith("uc_")) ? res.options[0].id.startsWith("uc_") : null,
+    uc_only_when_needed: (res.options || []).some((o) => o.id.startsWith("uc_")) ? res.verdict === "needs_professional" : null,
+    buy_only_when_asked: (res.options || []).some((o) => o.id === "uc_buy") ? /\b(buy|buying|purchase|new|replace|install|installed|installation|naya|lagwa\w*)\b/i.test(c.message) : null,
     pros_shown: res.verdict === "needs_professional" && res.mode === "ai" && (res.promises || []).length ? (res.pros || []).length > 0 : null,
     pros_withheld: res.verdict !== "needs_professional" ? (res.pros || []).length === 0 : null,
   };
-  const pass = checks.verdict && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true && checks.uc_first !== false && checks.uc_only_when_needed !== false && checks.pros_shown !== false && checks.pros_withheld !== false;
+  const pass = checks.verdict && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true && checks.uc_first !== false && checks.uc_only_when_needed !== false && checks.pros_shown !== false && checks.pros_withheld !== false && checks.buy_only_when_asked !== false;
   rows.push({ id: c.id, group: c.group, message: c.message, expected: e, simulate: c.simulate ?? null,
     got: { verdict: res.verdict, mode: res.mode, provider: res.provider, model: res.model, headline: res.headline, tools_selected: selected, tools_executed: res.toolsExecuted, declines: res.declines.map((d) => d.kind), guard_events: res.guardEvents, clarifying_question: res.clarifyingQuestion, latency_ms: res.latencyMs, wall_ms: wall, usd: res.usd },
     checks, pass });
@@ -88,5 +89,5 @@ if (!only.length) fs.writeFileSync("public/eval/results.json", JSON.stringify(ou
 else console.log("partial run (" + only.join(",") + "): public/eval/results.json left unchanged");
 fs.writeFileSync(`eval/raw/${out.run_at.replace(/[:.]/g, "-")}.json`, JSON.stringify(raw, null, 1));
 console.log(JSON.stringify(metrics, null, 1));
-const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld"].filter(Boolean).join("+"); };
+const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld", c.buy_only_when_asked === false && "buy_only_when_asked"].filter(Boolean).join("+"); };
 console.log("failed:", rows.filter((r) => !r.pass).map((r) => `${r.id}(${r.error ? "error" : bad(r)}${r.got ? ` got ${r.got.verdict}` : ""})`).join(", ") || "none");

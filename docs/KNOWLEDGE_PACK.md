@@ -1,10 +1,15 @@
 # Knowledge pack (`lib/kb/facts.json`)
 
-- **What it is:** 85 facts on 6 service types (AC, RO, pest control, cleaning, plumbing, electrical), collected by a research agent on 29 Nov 2026 from pages it actually opened.
+- **What it is:** 106 facts on 9 service types (AC, RO, pest control, cleaning, plumbing, electrical, salon for women, spa for women, salon for men), collected by a research agent on 29 Nov 2026 from pages it actually opened.
   - Every fact has a verbatim quote (≤ 25 words), its source URL and a confidence level.
   - Low-confidence facts are excluded at load time.
 - **Urban Company facts:** taken from 8 public, logged-out pages (no login, no app, no crawling). They are read at build time only; the app never fetches Urban Company.
-- **Re-checked word for word against the live page:** `ac-uc-1` (30-day warranty on AC services), `ac-uc-2` (90-day revisit) and the 10 "who would come" facts below. All are shown with a "Checked" tag.
+- **Re-checked word for word against the live page:** `ac-uc-1` (30-day warranty on AC services), `ac-uc-2` (90-day revisit) the 10 "who would come" facts below, and the 21 beauty, purifier-purchase and NHS facts. All are shown with a "Checked" tag.
+- **Beauty and buying a purifier (21 facts, read live on 29 Nov 2026):**
+  - Urban Company's Salon for Women, Spa for Women, Salon for Men, Massage for Men and NATIVE purchase pages: hygiene (fresh wax sticks, disposables, gloves, single-use blades), what to tell the professional (allergies, pregnancy, health conditions), therapist gender, and what each page says about its professionals.
+  - NHS "Hair dye reactions": emergency signs, what to do for a mild reaction, and the 48-hour strand test.
+  - **Left out on purpose:** the spa page's health claims (blood pressure, weight loss) and all prices, offers and membership text.
+  - **Not found:** an independent source on what's normal after waxing or a facial, and how many years a purifier lasts. The NATIVE page hides model features and warranty behind "View details", so none are claimed.
 - **Who Urban Company would send (topic `uc_pros`, 10 facts):** read live in a browser on 29 Nov 2026 from the same 6 category pages.
   - Plumbing, AC, cleaning and RO pages say their professionals are background verified, trained or quality-checked.
   - The RO page says each spare part's barcode is scanned to confirm it is genuine.

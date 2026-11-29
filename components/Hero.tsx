@@ -15,12 +15,12 @@ export default function Hero() {
         <div className="hero-head">
           <span className="ps-kicker">Your turn</span>
           <h2 id="hero-h" className="hero-h">Something at home <span className="grad">needs attention?</span></h2>
-          <p className="hero-sub">Start where a real customer would: the day-18 check-in. Or pick what needs fixing. Nothing gets booked.</p>
+          <p className="hero-sub">Start where a real customer would: the day-18 check-in. Or pick what you need, from repairs to a salon visit. Nothing gets booked.</p>
         </div>
         <CheckIn allGood={allGood} onAllGood={() => setAllGood(true)} />
         <div className="hero-pick">
           <div className="hero-card">
-            <h3 className="hero-card-h">What needs fixing?</h3>
+            <h3 className="hero-card-h">What are you looking for?</h3>
             <div className="svc-grid">
               {TOPICS.map((t) => (
                 <button key={t.id} className="svc-tile" onClick={() => openHomeCheck(t.id)}>
@@ -30,6 +30,7 @@ export default function Hero() {
               ))}
             </div>
             <button className="btn ghost" style={{ paddingLeft: 0 }} onClick={() => openHomeCheck()}>Not sure which? Describe it in your own words →</button>
+            <p className="hint" style={{ marginBottom: 8 }}>Makeup, painting and smart locks aren&apos;t covered yet.</p>
           </div>
           <div className="hero-trust">
             <span><strong>Free</strong> to check</span><span><strong>~1 min</strong> per check</span><span><strong>0</strong> bookings made for you</span>

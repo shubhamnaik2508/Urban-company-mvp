@@ -89,7 +89,7 @@ export async function recordSpend(usd: number) {
 }
 
 // Anonymous product analytics: counts only, no text, no identifiers.
-export const EVENTS = ["check_started", "result_shown", "verdict_no_service_needed", "verdict_wait_and_check", "verdict_needs_professional", "verdict_urgent_safety", "verdict_need_more_info", "verdict_out_of_scope", "option_usual", "option_uc_self", "option_later", "option_remind", "option_done", "helpful_yes", "helpful_no", "flag_not_needed", "fallback_shown", "checkin_opt_in", "checkin_opt_out", "checkin_turned_off", "checkin_opened", "consider_uc_yes", "consider_uc_maybe", "consider_uc_no"] as const;
+export const EVENTS = ["check_started", "result_shown", "verdict_no_service_needed", "verdict_wait_and_check", "verdict_needs_professional", "verdict_urgent_safety", "verdict_need_more_info", "verdict_out_of_scope", "option_usual", "option_uc_self", "option_later", "option_remind", "option_done", "option_uc_buy", "helpful_yes", "helpful_no", "flag_not_needed", "fallback_shown", "checkin_opt_in", "checkin_opt_out", "checkin_turned_off", "checkin_opened", "consider_uc_yes", "consider_uc_maybe", "consider_uc_no"] as const;
 export async function logEvent(name: (typeof EVENTS)[number]) {
   if (STORE === "none") return;
   try { await pipeline([["INCR", `hc:ev:${name}`]]); } catch { /* best effort */ }

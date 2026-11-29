@@ -10,7 +10,10 @@ export const TOPICS: Topic[] = [
   { id: "plumber", label: "Plumber", category: "plumbing", prompt: "What's leaking, blocked or not working?", tint: "#eaf4f8" },
   { id: "cleaning", label: "Cleaning", category: "cleaning", prompt: "What needs cleaning, and what does it look like now?", tint: "#f1f6ee" },
   { id: "pest", label: "Pest Control", category: "pest_control", prompt: "Which pests are you seeing, and where?", tint: "#f6f1ea" },
-  { id: "ro", label: "Water Purifier", category: "water_purifier_ro", prompt: "What's different about the purified water?", tint: "#eef3fb" },
+  { id: "ro", label: "Water Purifier", category: "water_purifier_ro", prompt: "Is something wrong with your purifier, or are you looking to buy or install one?", tint: "#eef3fb" },
+  { id: "salon-women", label: "Salon for Women", category: "salon_women", prompt: "Which service do you want (facial, waxing, threading, hair colour…), and is there anything about your skin to know?", tint: "#fbeff3" },
+  { id: "spa-women", label: "Spa for Women", category: "spa_women", prompt: "What should the massage help with, and are there any allergies or health conditions?", tint: "#f3eefb" },
+  { id: "salon-men", label: "Salon for Men", category: "mens_grooming", prompt: "What do you need: haircut, beard, shave, facial or a massage?", tint: "#eef1f6" },
 ];
 const PROBLEMS: { text: string; title: string; category: string; tint: string }[] = [
   { title: "AC not cooling", text: "Our AC is not cooling properly even at a low temperature", category: "ac_service", tint: "#eef6f9" },
@@ -19,6 +22,8 @@ const PROBLEMS: { text: string; title: string; category: string; tint: string }[
   { title: "Fan humming and slow", text: "Bedroom fan makes a humming noise and runs slow", category: "electrical", tint: "#fdf6e3" },
   { title: "RO water tastes odd", text: "RO water tastes a bit salty this week", category: "water_purifier_ro", tint: "#eef3fb" },
   { title: "Is a service due?", text: "Should we get the AC serviced? It works fine", category: "ac_service", tint: "#f1f6ee" },
+  { title: "Facial before an event", text: "I want a facial and waxing at home before my cousin's wedding next week", category: "salon_women", tint: "#fbeff3" },
+  { title: "Haircut and beard trim", text: "Need a haircut and beard trim at home this weekend", category: "mens_grooming", tint: "#eef1f6" },
 ];
 
 export function ServiceGrid({ onTopic }: { onTopic: (t: Topic) => void }) {
@@ -33,7 +38,7 @@ export function ServiceGrid({ onTopic }: { onTopic: (t: Topic) => void }) {
           </button>
         ))}
       </div>
-      <p className="hint">Tap a service to check what your problem needs. Salon, painting and smart locks aren&apos;t covered yet.</p>
+      <p className="hint">Tap a service to check what your problem needs. Makeup, painting and smart locks aren&apos;t covered yet.</p>
     </section>
   );
 }

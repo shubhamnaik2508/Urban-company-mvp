@@ -75,23 +75,30 @@ const Q_BY_CAT: Record<CategoryId, { q: string; factId?: string }[]> = {
   cleaning: [{ q: "Which stains can and can't be removed, and why?", factId: "clean-uc-1" }, { q: "Which products will you use, and do any need a room to be aired out?", factId: "clean-safety-1" }],
   plumbing: [{ q: "Is the leak from the tap, a pipe joint or inside the wall?" }, { q: "Will any parts be needed, and can I see the old part?" }],
   electrical: [{ q: "What caused the fault, and is it safe to keep using this circuit?", factId: "elec-needs-4" }, { q: "Will you tell me what needs replacing before you start?", factId: "elec-uc-1" }],
+  salon_women: [{ q: "Will you use a fresh wax stick and new disposables for me?", factId: "salonw-uc-1" }, { q: "If it includes hair colour: will you do a strand or patch test first?", factId: "beauty-safety-3" }, { q: "Which products will you use, and is there an option for sensitive skin?" }],
+  spa_women: [{ q: "Can I tell you about allergies or health conditions first, and how will you adjust the pressure?", factId: "spaw-uc-3" }, { q: "What will you bring, and how much space do you need?" }],
+  mens_grooming: [{ q: "Will the blade and other items be single-use?", factId: "men-uc-1" }, { q: "Can I see the professional's profile and reviews before they come?", factId: "men-uc-5" }],
 };
 export function build_questions({ category }: z.infer<typeof QuestionsIn>) {
-  const generic = ["What exactly will you fix, and what is not included?", "If the same problem comes back, what happens, and for how long is the work covered?"];
+  const generic = categoryById(category)?.chosen
+    ? ["What exactly is included, and how long will it take?", "If I'm not happy with the result, what can I do?"]
+    : ["What exactly will you fix, and what is not included?", "If the same problem comes back, what happens, and for how long is the work covered?"];
   return { questions: [...Q_BY_CAT[category].map((x) => x.q), ...generic].slice(0, 4), basedOn: Q_BY_CAT[category].map((x) => x.factId).filter(Boolean) as string[] };
 }
 
 // ---------------- 7. plan_next_step ----------------
 export const Verdict = z.enum(["no_service_needed", "wait_and_check", "needs_professional", "urgent_safety", "need_more_info", "out_of_scope"]);
 export type VerdictT = z.infer<typeof Verdict>;
-const PlanIn = z.object({ verdict: Verdict, category: Cat.nullable(), checkAgainInDays: z.number().int().min(1).max(90).nullable() });
-export function plan_next_step({ verdict, category, checkAgainInDays }: z.infer<typeof PlanIn>) {
+const PlanIn = z.object({ verdict: Verdict, category: Cat.nullable(), checkAgainInDays: z.number().int().min(1).max(90).nullable(), wantsPurchase: z.boolean().optional() });
+export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurchase }: z.infer<typeof PlanIn>) {
+  const buyPage = wantsPurchase ? categoryById(category)?.ucBuyPage ?? null : null; // only when the customer asked to buy or install
   const page = categoryById(category)?.ucPage ?? null;
   const noun = categoryById(category)?.noun ?? "a professional";
   const checkOn = checkAgainInDays ? addDays(checkAgainInDays) : null;
   const opts: { id: string; title: string; detail: string; href?: string }[] = [];
   if (verdict === "needs_professional") {
-    if (page) opts.push({ id: "uc_self", title: "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
+    if (buyPage) opts.push({ id: "uc_buy", title: "Compare Urban Company's NATIVE purifiers yourself", detail: "Opens Urban Company's public page. Nothing is bought from here.", href: buyPage.url });
+    if (page) opts.push({ id: "uc_self", title: buyPage ? "Book a check-up or installation yourself on Urban Company" : "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
     opts.push({ id: "usual", title: `Call ${noun} you already know`, detail: "Use the questions above to judge the job." });
     opts.push({ id: "later", title: "Decide later", detail: "Keep this plan on this phone." });
   } else if (verdict === "wait_and_check") {

@@ -29,11 +29,13 @@ After a first job that went fine, the next home need is usually a **different ki
   - A landing page that tells the Default Gap as a five-scene story, ending at the day-18 check-in.
   - Describe a problem; use a demo household or your own last booking.
   - AI routing to read-only tools; a cited verdict; questions to ask; UC's published promises; who UC would send.
+  - **Chosen services as the next need:** salon and spa for women, salon and massage for men, and buying or installing a water purifier. The anchor segment is unchanged (a home-service first booking); the brief counts a return in **any** category, so a salon visit or a purifier inside 90 days is a return. Home Check answers these only when the customer asks for one.
   - The customer's own choice, saved on their device.
   - Anonymous counts; the eval inspector.
 - **Out:**
   - Booking, contacting, account actions, prices, real push notifications (the check-in is simulated), logins.
-  - Beauty services (a different driver: loyalty to the person).
+  - Fixing beauty's own repeat driver: getting the same professional again. That is professional assignment, which the brief rules out.
+  - Makeup artists, mehendi, hair studio and luxe tiers.
 
 ## Alternatives considered (scored with RICE after the interviews)
 1. Home Check: an AI need check (this).

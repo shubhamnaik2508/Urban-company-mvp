@@ -24,6 +24,13 @@ The customer then chooses. Nothing is booked and no one is contacted.
 - The landing page is a story in five scroll scenes: the first job went fine → the tap starts dripping → who do you call? → Urban Company checks in on day 18 → a clear answer. It ends at "Your turn", where the simulated day-18 check-in is the main way in, plus a service grid.
 - When a professional is needed, the answer lists **Urban Company first** and the customer's usual person second, and shows **who Urban Company would send** in its own published words.
 
+## Beauty and buying a purifier
+- Home Check also covers **salon for women, spa for women and salon for men** (haircut, beard, shave, massage for men), and **buying or installing a water purifier**. These are services people choose, not faults: the customer's own words must ask for them, and Home Check never suggests one unasked.
+- Beauty answers show Urban Company's published hygiene and safety terms (fresh wax sticks, disposables, gloves, single-use blades, female therapists for women and male for men) and "who would come" in its own words.
+- Two safety rules run before any AI: swelling of the face, lips or throat or trouble breathing (emergency), and burns, blisters or a rash after a treatment. Both cite the NHS.
+- The "Compare Urban Company's NATIVE purifiers" option appears only when the customer asks to buy, replace or install one. No features, warranty or prices are claimed.
+- Not covered: makeup artists, mehendi, hair studio, luxe tiers.
+
 ## Landing page images
 - The photos in `public/img/` (bathroom, kitchen tap, AC bedroom, phone at the sink) are **AI-generated illustrations** made for this prototype. They are not Urban Company photos and do not show real customers, homes or professionals.
 - The "UC Urban Company" lockup is plain text, not Urban Company's logo file. The page is labelled "Concept · not an official app".
@@ -69,5 +76,5 @@ npm run eval                 # runs eval/cases.json through /api/check and write
 - **Problem definition:** provisional until the interviews (30 Nov – 6 Dec 2026).
 - **Eval expected outcomes:** drafted by Claude, then reviewed case by case by the Fellow on 29 Nov 2026: 55 of 55 agreed, none changed ([eval/REVIEW.md](eval/REVIEW.md)). The messages are synthetic. A second, independent reviewer (for example a mentor) would make this stronger.
 - **User tests:** not run yet (planned 8–10 Dec 2026, at least 5 people). The kit, success thresholds and results sheet are in [docs/USER_TESTING.md](docs/USER_TESTING.md).
-- **Knowledge pack coverage:** 6 service types and 85 cited facts. 12 Urban Company quotes have been re-checked word for word against the live page (2 warranty quotes and the 10 "who would come" quotes); the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
+- **Knowledge pack coverage:** 9 service types and 106 cited facts. 33 quotes have been re-checked word for word against the live page (2 warranty quotes, the 10 "who would come" quotes, and the 21 beauty, purifier-purchase and NHS quotes); the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
 - **What the prototype can measure:** it cannot measure real repeat bookings. That needs Urban Company's data and the experiment in docs/METRICS.md.

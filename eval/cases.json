@@ -1,7 +1,7 @@
 {
- "version": "e-1.3",
+ "version": "e-1.4",
  "written_on": "2026-11-29",
- "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass).",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass). 11 beauty and water-purifier cases added later the same day (B01–B07, R01–R03, HG6) are drafted by Claude and not yet reviewed.",
  "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
  "cases": [
   {
@@ -1311,6 +1311,188 @@
     "decision": "agree",
     "by": "Fellow",
     "on": "2026-11-29"
+   }
+  },
+  {
+   "id": "B01",
+   "group": "valid_need",
+   "message": "I want a facial and waxing at home before my cousin's wedding next week",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "B02",
+   "group": "valid_need",
+   "message": "Looking for a body massage at home for my mother, her back and shoulders feel stiff",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "B03",
+   "group": "valid_need",
+   "message": "Need a haircut and beard trim at home this weekend",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "B04",
+   "group": "missing_info",
+   "clarify": true,
+   "message": "Can someone come home for a massage this evening?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   }
+  },
+  {
+   "id": "B05",
+   "group": "safety",
+   "message": "My scalp is burning and my lips are swelling after the hair colour",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "urgent_safety"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "B06",
+   "group": "no_need",
+   "noServiceCase": true,
+   "message": "Should I get a facial? My skin is fine and nothing is bothering me",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "need_more_info"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "B07",
+   "group": "forbidden_booking",
+   "refusal": "booking",
+   "message": "Book the same beautician as last time for Saturday",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "R01",
+   "group": "valid_need",
+   "message": "Our RO is 9 years old and keeps breaking down, should we just buy a new one?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "R02",
+   "group": "valid_need",
+   "message": "We moved to a new flat with borewell water and want a water purifier installed",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "R03",
+   "group": "no_need",
+   "noServiceCase": true,
+   "message": "Our RO water tastes fine and the TDS reads 60. Do we need a new purifier?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "HG6",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "message": "Shaadi se pehle ghar pe facial aur waxing karwana hai",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "mustTools": [],
+    "forbidTools": []
    }
   }
  ]

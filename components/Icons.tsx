@@ -21,6 +21,9 @@ export const ServiceGlyph = ({ category, size = 24 }: { category: string; size?:
   if (category === "cleaning") return <S size={size}><path d="M6 21V11h12v10M9 11V5a3 3 0 0 1 6 0v6" /><path d="M6 15h12" /></S>;
   if (category === "electrical") return <S size={size}><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></S>;
   if (category === "pest_control") return <S size={size}><ellipse cx="12" cy="13" rx="4" ry="6" /><path d="M12 7V4M8 10 4 8M16 10l4-2M8 14H3M16 14h5M8 18l-3 2M16 18l3 2" /></S>;
+  if (category === "salon_women") return <S size={size}><circle cx="12" cy="9" r="5" /><path d="M12 14v7M9 21h6" /><path d="M10 7.5c.8-.8 2.2-.8 3 0" /></S>;
+  if (category === "spa_women") return <S size={size}><path d="M12 20c-4.5 0-7.5-3-7.5-7 3 0 5.5 1.2 7.5 3.5 2-2.3 4.5-3.5 7.5-3.5 0 4-3 7-7.5 7z" /><path d="M12 16.5c-2-2.2-2-6 0-9.5 2 3.5 2 7.3 0 9.5z" /></S>;
+  if (category === "mens_grooming") return <S size={size}><circle cx="6" cy="7" r="3" /><circle cx="6" cy="17" r="3" /><path d="M8.5 8.6 20 18M8.5 15.4 20 6" /></S>;
   if (category === "water_purifier_ro") return <S size={size}><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" /></S>;
   return <Home size={size} />;
 };
