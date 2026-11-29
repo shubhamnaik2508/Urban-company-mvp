@@ -887,7 +887,8 @@
   ],
   "changes_after": [
    "Scorer extended with 4 checks: Urban Company listed first when a professional is needed (13/13), no Urban Company option otherwise (0 offered without need), \"Who Urban Company would send\" shown when a professional is needed (12/12) and withheld otherwise (0 shown without need).",
-   "Found: a schema-validation failure does not fail over to the other provider; it goes straight to the rule-based fallback."
+   "Found: a schema-validation failure does not fail over to the other provider; it goes straight to the rule-based fallback.",
+   "Fixed the same day: a wrong-format reply now fails over to the other provider (photo answers stay on Gemini). Suite e-1.3 adds P03 (Gemini wrong format → Groq answers) and P04 (both wrong format → labelled fallback). Partial re-run on the live deployment (V03, P01, P02, P03, P04): 5/5 pass, $0.004. The full 55-case suite has not been re-run yet."
   ],
   "note": "Live deployment, after: Urban Company option first, \"Who Urban Company would send\" (10 facts, never given to the model), story landing page."
  }
