@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { CheckResult, TraceStep } from "@/lib/agent/run";
 import type { Household } from "@/lib/demo";
 import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, ServiceGlyph } from "./Icons";
+import { Home as HomeIcon } from "./Icons";
+import { ServiceGrid, Spotlight, CommonProblems, type Topic } from "./ServiceHome";
 
 type CatOpt = { id: string; label: string };
 type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
@@ -95,6 +97,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [checkin, setCheckin] = useState<"unset" | "yes" | "no">("unset");
   const [notif, setNotif] = useState(false);
   const [fromCheckin, setFromCheckin] = useState(false);
+  const [topic, setTopic] = useState<Topic | null>(null);
   const ckKey = `homecheck.checkin.${hid}`;
   useEffect(() => { try { const v = localStorage.getItem(ckKey); setCheckin(v === "yes" || v === "no" ? v : "unset"); } catch { setCheckin("unset"); } setNotif(false); }, [ckKey]);
   const saveCheckin = (v: "unset" | "yes" | "no", ev?: string) => { setCheckin(v); try { if (v === "unset") localStorage.removeItem(ckKey); else localStorage.setItem(ckKey, v); } catch { /* storage blocked: the choice still applies for this visit */ } if (ev) track(ev); };
@@ -111,7 +114,8 @@ export default function HomeCheckApp({ households, categories }: { households: H
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  function start(viaCheckin = false) { setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
+  function startWith(o: { topic?: Topic | null; text?: string }) { start(false); setTopic(o.topic ?? null); setText(o.text ?? ""); }
+  function start(viaCheckin = false) { setTopic(null); setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
   function close() { setOpen(false); setTimeout(() => openerRef.current?.focus(), 50); }
   function reset() { setPhoto(null); setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
 
@@ -147,7 +151,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
 
   return (
     <>
-      <div className="topbar"><h1>Your bookings</h1><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Demo data</span></div>
+      <div className="topbar"><h1>Home</h1><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Demo data</span></div>
 
       <section className="section stack" aria-labelledby="hh">
         <label id="hh" className="legend" htmlFor="household">Try it as</label>
@@ -165,8 +169,11 @@ export default function HomeCheckApp({ households, categories }: { households: H
         ) : null}
       </section>
 
+      <ServiceGrid onTopic={(t) => startWith({ topic: t })} />
+
       {h ? (
-        <section className="section" aria-label="Completed booking">
+        <section className="section" aria-label="Your last booking" id="bookings">
+          <h2 className="svc-title" style={{ marginBottom: 12 }}>Your last booking</h2>
           <div className="card booking">
             <div className="thumb"><ServiceGlyph category={h.anchor.category} /></div>
             <div className="stack" style={{ gap: 4 }}>
@@ -217,14 +224,14 @@ export default function HomeCheckApp({ households, categories }: { households: H
         ) : null}
       </AnimatePresence>
 
-      <section className="section">
-        <div className="entry">
-          <h2>Something else at home needs attention?</h2>
-          <p>Tell us what&apos;s happening. Home Check tells you what it actually needs, whether it can wait, and what to ask whoever you call.</p>
-          <button ref={openerRef} className="btn primary block" onClick={() => start(false)}>Start a Home Check</button>
-          <p className="hint">Nothing is booked and no one is contacted. You decide what happens next.</p>
-        </div>
-      </section>
+      <Spotlight onStart={() => start(false)} />
+      <CommonProblems onProblem={(t) => startWith({ text: t })} />
+      <nav className="bottomnav" aria-label="App">
+        <a href="#app"><HomeIcon />Home</a>
+        <button onClick={() => start(false)}><Help size={20} />Check</button>
+        <a href="#bookings"><Clock size={20} />Bookings</a>
+        <a href="/evidence"><Tool size={20} />Evidence</a>
+      </nav>
 
       <AnimatePresence>
         {open ? (
@@ -243,7 +250,8 @@ export default function HomeCheckApp({ households, categories }: { households: H
                       {aiOff ? <p className="notice warn">Live AI is off right now, so you&apos;ll get basic guidance from fixed rules.</p> : null}
                       {error ? <p className="notice warn" role="alert">{error}</p> : null}
                       <div className="field">
-                        <label htmlFor="what">What&apos;s happening at home?</label>
+                        {topic ? <div className="row" style={{ justifyContent: "space-between" }}><span className="tag" style={{ background: "var(--action-wash)", color: "var(--action-deep)" }}>About: {topic.label}</span><button className="btn ghost" onClick={() => setTopic(null)}>Change</button></div> : null}
+                        <label htmlFor="what">{topic ? topic.prompt : "What's happening at home?"}</label>
                         <textarea id="what" ref={textRef} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} placeholder="For example: the kitchen tap keeps dripping even when it's closed" />
                         <div className="row" style={{ justifyContent: "space-between" }}><span className="hint">Please don&apos;t include phone numbers, addresses or booking IDs.</span><span className="hint" aria-live="polite">{text.length}/600</span></div>
                       </div>
@@ -281,7 +289,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         </label>
                       </div>
                     </div>
-                    <div className="sheet-foot"><button className="btn primary block" disabled={text.trim().length < 3 && !photo} onClick={() => submit(text.trim() || "Please check this photo of the problem.")}>Check what it needs</button></div>
+                    <div className="sheet-foot"><button className="btn primary block" disabled={text.trim().length < 3 && !photo} onClick={() => submit((topic ? `[${topic.label}] ` : "") + (text.trim() || "Please check this photo of the problem."))}>Check what it needs</button></div>
                   </>
                 ) : null}
 
