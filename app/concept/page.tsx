@@ -6,9 +6,9 @@ export default function Concept() {
   return (
     <div className="shell">
       <main className="app" style={{ maxWidth: 880, padding: "0 16px" }}>
-        <div className="topbar"><h1>Next: a timely check-in</h1><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Concept only</span></div>
+        <div className="topbar"><h1>The check-in</h1><span className="tag ok" style={{ marginLeft: "auto", marginRight: 8 }}>In the live flow (simulated)</span></div>
         <section className="section stack">
-          <p className="notice warn"><strong>Not built into the live flow.</strong> This screen shows how customers would find Home Check at the moment a new need comes up. A real reminder needs Urban Company&apos;s app and notification system. The prototype can&apos;t send one.</p>
+          <p className="notice"><strong>Now in the live flow.</strong> On the Home Check page, under the completed booking, you can opt in, preview the day-18 message and open Home Check from it. Only the passage of time is simulated: a real reminder needs Urban Company&apos;s app and notification system. Opt-ins, opt-outs and opens are counted anonymously.</p>
           <p className="meta">The biggest risk for Home Check is that people never think to open it when the tap starts dripping. In the survey, most customers whose next need went elsewhere simply called someone they knew. One well-timed, opt-in message puts Home Check in front of them at the right moment, once.</p>
         </section>
 

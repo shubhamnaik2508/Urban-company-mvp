@@ -90,6 +90,15 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const textRef = useRef<HTMLTextAreaElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
   const h = households.find((x) => x.id === hid) ?? null;
+  // Check-in (opt-in, once per job). Saved only on this device. The day-18 message is SIMULATED in the prototype.
+  const CHECKIN_DAY = 18;
+  const [checkin, setCheckin] = useState<"unset" | "yes" | "no">("unset");
+  const [notif, setNotif] = useState(false);
+  const [fromCheckin, setFromCheckin] = useState(false);
+  const ckKey = `homecheck.checkin.${hid}`;
+  useEffect(() => { try { const v = localStorage.getItem(ckKey); setCheckin(v === "yes" || v === "no" ? v : "unset"); } catch { setCheckin("unset"); } setNotif(false); }, [ckKey]);
+  const saveCheckin = (v: "unset" | "yes" | "no", ev?: string) => { setCheckin(v); try { if (v === "unset") localStorage.removeItem(ckKey); else localStorage.setItem(ckKey, v); } catch { /* storage blocked: the choice still applies for this visit */ } if (ev) track(ev); };
+  const checkinDate = h ? new Date(Date.now() + (CHECKIN_DAY - h.anchor.daysAgo) * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : null;
 
   useEffect(() => { fetch("/api/check").then((r) => r.json()).then(setStatus).catch(() => setStatus(null)); }, []);
   useEffect(() => {
@@ -102,7 +111,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  function start() { setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
+  function start(viaCheckin = false) { setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); track("check_started"); }
   function close() { setOpen(false); setTimeout(() => openerRef.current?.focus(), 50); }
   function reset() { setPhoto(null); setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
 
@@ -166,14 +175,53 @@ export default function HomeCheckApp({ households, categories }: { households: H
               <p className="meta">{h.totalBookings === 1 ? "First booking on Urban Company" : `${h.totalBookings} bookings so far`}</p>
             </div>
           </div>
+          <div className="card checkin" aria-live="polite">
+            {checkin === "unset" ? (
+              <>
+                <strong>One check-in after this job?</strong>
+                <span className="meta">We&apos;ll send a single message about {CHECKIN_DAY} days after the job to ask if anything else at home needs attention. That&apos;s it.</span>
+                <div className="row" style={{ flexWrap: "wrap" }}>
+                  <button className="btn primary" onClick={() => saveCheckin("yes", "checkin_opt_in")}>Yes, once</button>
+                  <button className="btn secondary" onClick={() => saveCheckin("no", "checkin_opt_out")}>No thanks</button>
+                </div>
+              </>
+            ) : checkin === "yes" ? (
+              <>
+                <div className="row" style={{ justifyContent: "space-between" }}><strong>Check-in on</strong><span className="tag ok"><Check size={12} />Day {CHECKIN_DAY} · {checkinDate}</span></div>
+                <span className="meta">One message only. It never names a service or price.</span>
+                <div className="row" style={{ flexWrap: "wrap" }}>
+                  <button className="btn secondary" onClick={() => setNotif(true)}>Preview the check-in</button>
+                  <button className="btn ghost" onClick={() => saveCheckin("no", "checkin_turned_off")}>Turn off</button>
+                </div>
+                <span className="hint">Demo: the preview jumps to day {CHECKIN_DAY}. A real message would come from the Urban Company app.</span>
+              </>
+            ) : (
+              <>
+                <strong>No check-in for this job</strong>
+                <span className="meta">You can still start a Home Check any time.</span>
+                <button className="btn ghost" style={{ justifySelf: "start" }} onClick={() => saveCheckin("unset")}>Change my mind</button>
+              </>
+            )}
+          </div>
         </section>
       ) : null}
+
+      <AnimatePresence>
+        {notif ? (
+          <motion.div key="notif" className="notif" role="status" initial={reduce ? { opacity: 0 } : { y: -24, opacity: 0 }} animate={reduce ? { opacity: 1 } : { y: 0, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
+            <span className="eyebrow">Urban Company · Home Check · Day {CHECKIN_DAY} (demo)</span>
+            <strong>Anything else at home need attention?</strong>
+            <span className="meta">Check what it needs in a minute. No booking needed.</span>
+            <div className="row"><button className="btn primary" onClick={() => { track("checkin_opened"); start(true); }}>Open Home Check</button><button className="btn ghost" onClick={() => setNotif(false)}>Dismiss</button></div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       <section className="section">
         <div className="entry">
           <h2>Something else at home needs attention?</h2>
           <p>Tell us what&apos;s happening. Home Check tells you what it actually needs, whether it can wait, and what to ask whoever you call.</p>
-          <button ref={openerRef} className="btn primary block" onClick={start}>Start a Home Check</button>
+          <button ref={openerRef} className="btn primary block" onClick={() => start(false)}>Start a Home Check</button>
           <p className="hint">Nothing is booked and no one is contacted. You decide what happens next.</p>
         </div>
       </section>
@@ -191,6 +239,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                 {phase === "describe" ? (
                   <>
                     <div className="sheet-body">
+                      {fromCheckin ? <p className="notice">Opened from your day-{CHECKIN_DAY} check-in. Tell us what&apos;s happening. It&apos;s fine if nothing is.</p> : null}
                       {aiOff ? <p className="notice warn">Live AI is off right now, so you&apos;ll get basic guidance from fixed rules.</p> : null}
                       {error ? <p className="notice warn" role="alert">{error}</p> : null}
                       <div className="field">

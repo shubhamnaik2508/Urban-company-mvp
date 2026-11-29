@@ -258,3 +258,5 @@ table.data th { font-size: 12px; color: var(--muted); font-weight: 600; text-tra
 @media (min-width: 768px) { .concept-grid { grid-template-columns: 1fr 1fr; } }
 .concept-phone { border: 8px solid var(--ink); border-radius: 28px; padding: 16px; display: grid; gap: 12px; align-content: start; background: var(--tile); }
 .concept-notif { background: #fff; border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; box-shadow: var(--shadow); }
+.checkin { margin-top: 12px; display: grid; gap: 10px; }
+.notif { position: sticky; top: 56px; z-index: 30; margin: 12px 0; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(15, 15, 15, 0.16); border: 1px solid var(--line); display: grid; gap: 6px; }
