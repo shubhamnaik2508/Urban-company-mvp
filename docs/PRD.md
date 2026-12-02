@@ -3,13 +3,25 @@
 ## Objective
 Increase the % of customers who complete another booking, in any category, within 90 days of a completed core-category anchor booking (the brief's cohort rules; InstaHelp, redos, warranty claims and refunds excluded).
 
-## Target segment
-Customers whose **first completed booking in a month was a core home service** (repair, maintenance or cleaning) that **ended without a redo, warranty claim or refund**, who are **new to Urban Company (1–2 bookings)**, in the **90 days after it**.
+## Target segment (updated 3 Dec 2026, after the MVP build)
+**New Urban Company customers whose first booking was a home service that went fine, in the 90 days after it.**
+
+| | Who's in |
+|---|---|
+| **First booking** | The first completed booking in a month (the brief's anchor) was a core home service: AC, plumbing, electrical, cleaning, pest control or RO servicing. InstaHelp is excluded |
+| **How it went** | Fine: no redo, warranty claim or refund |
+| **How new** | 1–2 completed bookings on Urban Company in total |
+| **When** | Days 1–90 after that first booking, at the moment a new need comes up |
+| **Not in** | Customers whose first booking was beauty: they return for a specific person, and fixing that means changing how professionals are assigned, which the brief rules out. Customers whose first job went wrong: that is service recovery, a different problem |
+
+Their **next** need can be any category, including a salon or spa visit or a water purifier: the brief counts a return in any category.
 
 ## Problem: the Default Gap
-After a first job that went fine, the next home need is usually a **different kind of job**. For it, the customer doesn't know what it needs, whether UC does it, who UC would send or whether they'd be skilled. Their local person is a known quantity, so the need leaves UC and the 90 days close without a second booking, even though nothing went wrong.
+**After a first home job that went fine, new Urban Company customers often don't book again within 90 days, and nothing went wrong.** The next need is usually a **different kind of job**. At that moment they can't tell what it needs, whether Urban Company does it, or who Urban Company would send and whether that person will be any good. The local person they already know feels safer, so they call that number, and the need leaves Urban Company **before they ever open the app**.
 
-**Status:** provisional. It rests on the discovery engine and a 19-person screener survey; the interviews on 30 Nov – 6 Dec validate it.
+**How might we** help a new customer, when a new need comes up, decide what it needs and whether Urban Company is the right call, without discounts, without pushing services they don't need, and without changing how professionals work?
+
+**Status:** provisional. It rests on the discovery engine and a 19-person screener survey. The interviews (30 Nov – 6 Dec) validate it, and the go/no-go decision is on 5 Dec. If they point elsewhere (for example price or slots), this statement changes before the deck, not after.
 
 ## Traceability: evidence → feature → measure
 | Evidence | Feature | Measure |

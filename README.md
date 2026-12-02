@@ -2,7 +2,7 @@
 
 **Independent student prototype for a product-management programme. Not an Urban Company product, and not affiliated with or endorsed by Urban Company.**
 
-Home Check helps a new Urban Company customer at the moment a **new home need** comes up in the 90 days after a first job that went fine. In one minute it tells them:
+Home Check helps a new Urban Company customer at the moment a **new need** comes up (another home job, a salon or spa visit, a water purifier) in the 90 days after a first home-service job that went fine. In one minute it tells them:
 - what the job actually needs (including "nothing yet"),
 - whether it can wait,
 - what to ask whoever they call,
@@ -10,8 +10,9 @@ Home Check helps a new Urban Company customer at the moment a **new home need** 
 
 The customer then chooses. Nothing is booked and no one is contacted.
 
-- **Problem it targets (provisional, pending interviews):** the *Default Gap*. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
-- **How the AI was tested:** `/eval` shows the 55-case automated suite (including 5 photo cases, 5 Hinglish/Devanagari cases and 4 provider-failure cases), the run history and the tool registry.
+- **Target segment:** new Urban Company customers (1–2 bookings) whose first booking was a home service that went fine (no redo, warranty claim or refund), in the 90 days after it. Beauty-first customers are out of scope.
+- **Problem it targets (provisional, pending interviews): the *Default Gap*.** After a first home job that went fine, new customers often don't book again within 90 days, and nothing went wrong. The next need is usually a different kind of job; they can't tell what it needs, whether Urban Company does it, or who it would send and whether that person will be any good. So they call the local person they already know, before ever opening the app. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
+- **How the AI was tested:** `/eval` shows the 66-case automated suite (including 5 photo cases, 6 Hinglish/Hindi cases, 4 provider-failure cases and 11 beauty and water-purifier cases), the run history and the tool registry.
 - **Discovery engine that produced the evidence:** https://urbancompany-discovery-engine.vercel.app/
 
 ## Photos
