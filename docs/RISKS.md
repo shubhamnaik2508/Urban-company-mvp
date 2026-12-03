@@ -2,7 +2,7 @@
 
 | # | Risk | Likelihood | Mitigation in this build |
 |---|---|---|---|
-| 1 | The problem is wrong (interviews show relationship, not uncertainty) | Medium → **partly realised** | The gate written before the interviews passed for the next-need check (3 of 5). The 5 interviews (3 Dec) found uncertainty plus familiarity for P1, P2 and P4, and speed for P5. The problem statement now excludes urgent, simple jobs, and "call the person you know" stays an allowed answer |
+| 1 | The problem is wrong (interviews show relationship, not uncertainty) | Medium → **partly realised** | The gate written before the interviews passed for the next-need check (3 of 5). The 5 interviews (30 Nov–3 Dec) found uncertainty plus familiarity for P1, P2 and P4, and speed for P5. The problem statement now excludes urgent, simple jobs, and "call the person you know" stays an allowed answer |
 | 2 | Nobody opens it at the moment of need | High | Entry on the completed-booking card; next: a timely in-app entry in days 7–90; measure discoverability in user tests |
 | 3 | The AI invents a policy or a fact | Medium | Facts only from the cited pack; uncited reasons are removed in code; UC claims are never used as reasons; "We couldn't confirm" is shown |
 | 4 | Over-nudging erodes trust | Medium | A quoted symptom is required before "needs a professional"; promises are withheld unless needed; 13 trap cases in the eval; an online "didn't need this" flag |

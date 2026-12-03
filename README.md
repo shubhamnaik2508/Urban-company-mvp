@@ -11,7 +11,7 @@ Home Check helps a new Urban Company customer at the moment a **new need** comes
 The customer then chooses. Nothing is booked and no one is contacted.
 
 - **Target segment:** new Urban Company customers (1–2 bookings) whose first booking was a home service that went fine (no redo, warranty claim or refund), in the 90 days after it. Beauty-first customers are out of scope.
-- **Problem it targets: the *Default Gap*** (checked in 5 interviews on 3 Dec 2026). After a first home service that went fine, new customers often don't book again within 90 days, though nothing went wrong. The next need is usually a different kind of job. When they can't tell what exactly it needs, whether Urban Company handles that job, or who would arrive and whether they'd be any good, they call the local person they already know, before ever opening the app. It doesn't cover urgent, simple jobs where the customer already knows whom to call: there, speed decides. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
+- **Problem it targets: the *Default Gap*** (checked in 5 interviews, 30 Nov–3 Dec 2026). After a first home service that went fine, new customers often don't book again within 90 days, though nothing went wrong. The next need is usually a different kind of job. When they can't tell what exactly it needs, whether Urban Company handles that job, or who would arrive and whether they'd be any good, they call the local person they already know, before ever opening the app. It doesn't cover urgent, simple jobs where the customer already knows whom to call: there, speed decides. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
 - **How the AI was tested:** `/eval` shows the 76-case automated suite (suite e-1.5), the run history and the tool registry. The suite includes:
   - 5 photo cases;
   - 7 Hinglish/Hindi cases;
@@ -92,7 +92,7 @@ npm run eval                 # runs eval/cases.json through /api/check and write
 | [docs/KNOWLEDGE_PACK.md](docs/KNOWLEDGE_PACK.md) | Where every fact comes from, and what is not verified |
 
 ## Known limitations
-- **Problem definition:** checked in 5 need-episode interviews (3 Dec 2026), all with metro customers aged 27–32. They show a pattern, not how common it is. They also found a gap: appliances (washing machines, fridges) aren't covered yet.
+- **Problem definition:** checked in 5 need-episode interviews (30 Nov–3 Dec 2026), all with metro customers aged 27–32. They show a pattern, not how common it is. They also found a gap: appliances (washing machines, fridges) aren't covered yet.
 - **Eval expected outcomes:** drafted by Claude, then reviewed case by case by the Fellow on 29 Nov 2026: 55 of 55 agreed, none changed ([eval/REVIEW.md](eval/REVIEW.md)). The 21 cases added since (beauty, water purifier, washing machine and fridge) are not yet reviewed. The messages are synthetic. A second, independent reviewer (for example a mentor) would make this stronger.
 - **User tests:** not run yet (planned 8–10 Dec 2026, at least 5 people). The kit, success thresholds and results sheet are in [docs/USER_TESTING.md](docs/USER_TESTING.md).
 - **Knowledge pack coverage:** 11 service types and 140 cited facts. 49 quotes have been re-checked word for word against the live page: 2 warranty quotes, the 10 "who would come" quotes, the 21 beauty, purifier-purchase and NHS quotes, and the 16 washing-machine and fridge quotes from Urban Company's pages. The rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).

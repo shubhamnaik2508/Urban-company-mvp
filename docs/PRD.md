@@ -23,7 +23,7 @@ Their **next** need can be any category, including a salon or spa visit or a wat
 
 **How might we** help a new customer, when a new need comes up, decide what it needs and whether Urban Company is the right call, without discounts, without pushing services they don't need, and without changing how professionals work?
 
-**Status:** checked in 5 need-episode interviews (3 Dec 2026), on top of the discovery engine and a 19-person screener survey.
+**Status:** checked in 5 need-episode interviews (30 Nov–3 Dec 2026), on top of the discovery engine and a 19-person screener survey.
 - **The gate, written before the interviews:**
   - H2 ("the later need went to a person they already knew") needed 3 interviews and got 3 (P1, P4, P5).
   - H1 ("doubt about the first job") got 0.
