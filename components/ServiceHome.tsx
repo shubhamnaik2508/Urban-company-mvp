@@ -5,7 +5,7 @@ import { ServiceGlyph } from "./Icons";
 
 export type Topic = { id: string; label: string; category: string; prompt: string; tint: string };
 export const TOPICS: Topic[] = [
-  { id: "ac", label: "AC & Appliance Repair", category: "ac_service", prompt: "What's happening with your AC or appliance?", tint: "#eef6f9" },
+  { id: "ac", label: "AC & Appliance Repair", category: "ac_service", prompt: "What's happening with your AC, washing machine or fridge?", tint: "#eef6f9" },
   { id: "electrician", label: "Electrician", category: "electrical", prompt: "What's the problem with the wiring, switch, fan or light?", tint: "#fdf6e3" },
   { id: "plumber", label: "Plumber", category: "plumbing", prompt: "What's leaking, blocked or not working?", tint: "#eaf4f8" },
   { id: "cleaning", label: "Cleaning", category: "cleaning", prompt: "What needs cleaning, and what does it look like now?", tint: "#f1f6ee" },
@@ -21,10 +21,10 @@ const PROBLEMS: { text: string; title: string; category: string; tint: string }[
   { title: "Cockroaches in the kitchen", text: "Cockroaches near the kitchen sink at night", category: "pest_control", tint: "#f6f1ea" },
   { title: "Fan humming and slow", text: "Bedroom fan makes a humming noise and runs slow", category: "electrical", tint: "#fdf6e3" },
   { title: "RO water tastes odd", text: "RO water tastes a bit salty this week", category: "water_purifier_ro", tint: "#eef3fb" },
+  { title: "Washing machine noise", text: "Washing machine makes a loud knocking noise during the spin", category: "washing_machine", tint: "#eef6f9" },
+  { title: "Fridge not cooling", text: "The fridge is not cooling properly since yesterday", category: "refrigerator", tint: "#eaf4f8" },
   { title: "Is a service due?", text: "Should we get the AC serviced? It works fine", category: "ac_service", tint: "#f1f6ee" },
-  { title: "Facial before an event", text: "I want a facial and waxing at home before my cousin's wedding next week", category: "salon_women", tint: "#fbeff3" },
-  { title: "Haircut and beard trim", text: "Need a haircut and beard trim at home this weekend", category: "mens_grooming", tint: "#eef1f6" },
-];
+  { title: "Facial before an event", text: "I want a facial and waxing at home before my cousin's wedding next week", category: "salon_women", tint: "#fbeff3" },];
 
 export function ServiceGrid({ onTopic }: { onTopic: (t: Topic) => void }) {
   return (

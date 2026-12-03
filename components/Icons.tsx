@@ -25,5 +25,7 @@ export const ServiceGlyph = ({ category, size = 24 }: { category: string; size?:
   if (category === "spa_women") return <S size={size}><path d="M12 20c-4.5 0-7.5-3-7.5-7 3 0 5.5 1.2 7.5 3.5 2-2.3 4.5-3.5 7.5-3.5 0 4-3 7-7.5 7z" /><path d="M12 16.5c-2-2.2-2-6 0-9.5 2 3.5 2 7.3 0 9.5z" /></S>;
   if (category === "mens_grooming") return <S size={size}><circle cx="6" cy="7" r="3" /><circle cx="6" cy="17" r="3" /><path d="M8.5 8.6 20 18M8.5 15.4 20 6" /></S>;
   if (category === "water_purifier_ro") return <S size={size}><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" /></S>;
+  if (category === "washing_machine") return <S size={size}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 7h16M7.5 5h.01M10.5 5h.01" /><circle cx="12" cy="14" r="4" /></S>;
+  if (category === "refrigerator") return <S size={size}><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M6 9h12M9 5v2M9 12v3" /></S>;
   return <Home size={size} />;
 };

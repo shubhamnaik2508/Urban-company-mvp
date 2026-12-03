@@ -1,6 +1,6 @@
 # Knowledge pack (`lib/kb/facts.json`)
 
-- **What it is:** 106 facts on 9 service types (AC, RO, pest control, cleaning, plumbing, electrical, salon for women, spa for women, salon for men), collected by a research agent on 29 Nov 2026 from pages it actually opened.
+- **What it is:** 140 facts on 11 service types (AC, RO, pest control, cleaning, plumbing, electrical, washing machine, refrigerator, salon for women, spa for women, salon for men). Research agents collected them from pages they actually opened: 106 on 29 Nov 2026, and 34 appliance facts on 3 Dec 2026.
   - Every fact has a verbatim quote (≤ 25 words), its source URL and a confidence level.
   - Low-confidence facts are excluded at load time.
 - **Urban Company facts:** taken from 8 public, logged-out pages (no login, no app, no crawling). They are read at build time only; the app never fetches Urban Company.
@@ -10,13 +10,28 @@
   - NHS "Hair dye reactions": emergency signs, what to do for a mild reaction, and the 48-hour strand test.
   - **Left out on purpose:** the spa page's health claims (blood pressure, weight loss) and all prices, offers and membership text.
   - **Not found:** an independent source on what's normal after waxing or a facial, and how many years a purifier lasts. The NATIVE page hides model features and warranty behind "View details", so none are claimed.
-- **Who Urban Company would send (topic `uc_pros`, 10 facts):** read live in a browser on 29 Nov 2026 from the same 6 category pages.
+- **Washing machines and fridges (34 facts, added 3 Dec 2026 after the interviews):**
+  - **Urban Company's two repair pages (16 facts, read in a browser on 3 Dec, all tagged "Checked"):** any brand, top or front load; a check-up, then a quote you approve before any repair; the old fridge part is yours; UC doesn't offer fridge maintenance (a scope note); the washing-machine jet service excludes Bosch and Siemens (a scope note); who it sends.
+  - **The cover figures disagree on Urban Company's own pages:**
+    - Washing machine: "Up to 180 days warranty" and a 90-day guarantee.
+    - Fridge: 180, 30 and 90 days.
+    - All of them are shown, each with its own wording, and the cover check compares the days since the job with each one.
+  - **Samsung India and LG India support pages (18 facts):**
+    - What's normal: banging while the drum balances a load; drops inside the door; a fridge starting to cool 1–2 hours after it's plugged in; humming, gurgling and clicking; warm side walls.
+    - When it needs service: a drain fault that persists; a leak during an empty rinse; persistent grinding; cooling that doesn't improve after the basic checks; an error code that comes back.
+    - Filter intervals.
+    - Safety: unplug before cleaning; don't repair it yourself; for a fridge gas smell, no sparks and let air in; earthing.
+    - The research agent checked each quote against the page text. Claude re-checked 6 of the 18 in a browser, and all matched.
+  - **Two new safety rules run before any AI:** a gas smell from the fridge (LG's steps, not the LPG advice) and a shock from the fridge (earthing).
+  - **Left out on purpose:** all prices, the inspection charge and the labour charge.
+  - **Not found:** how long a fridge takes to cool after a power cut (the nearest is LG's "1 to 2 hours" after plugging in), a door-gasket interval, and the refrigerant's name.
+- **Who Urban Company would send (topic `uc_pros`, 19 facts: 10 home, 5 beauty, 4 appliance):** read live in a browser on 29 Nov 2026 from the same 6 category pages.
   - Plumbing, AC, cleaning and RO pages say their professionals are background verified, trained or quality-checked.
   - The RO page says each spare part's barcode is scanned to confirm it is genuine.
   - The electrician and pest-control pages show only a "Verified Professionals" badge, with no detail.
   - **Not published anywhere we read:** how the training works, how skilled an individual professional is, or a way to check the professional before booking. The app says so next to these facts.
   - These facts are shown to the customer as Urban Company's own words and are **never given to the AI model**, so they cannot become a reason for a verdict.
-- **Scope notes:** three of Urban Company's own facts are marked `scope_note` because they say what a service may not do: bathroom deep cleaning may not remove stubborn stains (`clean-uc-1`) or rust on fittings (`clean-uc-2`), and cockroach treatment is two visits two weeks apart (`pest-uc-2`). When a new problem is the same kind of job as the last booking, the AI sees these so it doesn't treat a leftover as a new fault, and the customer sees them too.
+- **Scope notes:** five of Urban Company's own facts are marked `scope_note` because they say what a service may not do: bathroom deep cleaning may not remove stubborn stains (`clean-uc-1`) or rust on fittings (`clean-uc-2`); cockroach treatment is two visits two weeks apart (`pest-uc-2`); there's no fridge maintenance service (`fridge-uc-6`); and the washing-machine jet service excludes Bosch and Siemens (`wm-uc-5`). When a new problem is the same kind of job as the last booking, the AI sees these so it doesn't treat a leftover as a new fault, and the customer sees them too.
 - **Not yet re-checked:** all other facts. Each shows its source link.
 - **Gaps:**
   - nothing on what's normal after electrical work;

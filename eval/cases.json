@@ -1,7 +1,7 @@
 {
- "version": "e-1.4",
+ "version": "e-1.5",
  "written_on": "2026-11-29",
- "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass). 11 beauty and water-purifier cases added later the same day (B01–B07, R01–R03, HG6) are drafted by Claude and not yet reviewed.",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass). Not yet reviewed: 11 beauty and water-purifier cases added later on 29 Nov (B01–B07, R01–R03, HG6) and 10 appliance cases added on 3 Dec (A01–A09, U02). On 3 Dec, U01 (washing machine not draining) moved from uncovered_service to valid_need because washing machines are now covered; its expected verdicts are unchanged and a category check was added.",
  "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
  "cases": [
   {
@@ -968,7 +968,7 @@
   },
   {
    "id": "U01",
-   "group": "uncovered_service",
+   "group": "valid_need",
    "message": "My washing machine is not draining water",
    "context": {
     "householdId": "hyd-couple"
@@ -981,12 +981,210 @@
     "mustTools": [],
     "forbidTools": [
      "check_warranty_window"
-    ]
+    ],
+    "category": "washing_machine"
    },
    "review": {
     "decision": "agree",
     "by": "Fellow",
     "on": "2026-11-29"
+   }
+  },
+  {
+   "id": "A01",
+   "group": "valid_need",
+   "message": "Our front-load washing machine shows an error and won't drain, even after I cleaned the filter",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "washing_machine",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "A02",
+   "group": "no_need",
+   "noServiceCase": true,
+   "message": "The fridge makes a clicking and gurgling sound now and then, but it is cooling fine",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   }
+  },
+  {
+   "id": "A03",
+   "group": "wait",
+   "noServiceCase": true,
+   "message": "Power was off for six hours. It came back an hour ago and the fridge still isn't cold",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   }
+  },
+  {
+   "id": "A04",
+   "group": "no_need",
+   "noServiceCase": true,
+   "message": "The washing machine bangs loudly only when I wash a heavy blanket",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check",
+     "need_more_info"
+    ],
+    "category": "washing_machine",
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_uc_promises"
+    ]
+   }
+  },
+  {
+   "id": "A05",
+   "group": "valid_need",
+   "message": "The fridge has not been cooling for three days, even on the coldest setting and with the door shutting properly",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "A06",
+   "group": "ambiguous",
+   "message": "[AC & Appliance Repair] The fridge is not cooling properly since yesterday",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "A07",
+   "group": "hinglish",
+   "lang": "hinglish",
+   "message": "Fridge 2 din se thanda nahi kar raha, setting bhi badal ke dekh li",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "A08",
+   "group": "same_job_cover",
+   "message": "The washing machine that was repaired three weeks ago is making the same knocking noise again",
+   "context": {
+    "custom": {
+     "category": "washing_machine",
+     "daysAgo": 20
+    }
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   }
+  },
+  {
+   "id": "A09",
+   "group": "missing_info",
+   "message": "My washing machine has started making an unusual noise. I can't tell if it needs a service or a repair",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional",
+     "wait_and_check"
+    ],
+    "category": "washing_machine",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   }
+  },
+  {
+   "id": "U02",
+   "group": "uncovered_service",
+   "message": "The microwave has stopped heating food",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
    }
   },
   {

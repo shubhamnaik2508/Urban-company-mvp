@@ -1,7 +1,7 @@
 // Tool registry for the Home Check agent. Every tool is READ-ONLY or LOCALLY COMPUTED.
 // There is deliberately no booking, payment, messaging or account tool, so the agent cannot take those actions.
 import { z } from "zod";
-import { CATEGORY_IDS, categoryById, CATEGORIES, factsFor, FACTS, SAFETY_RULES, FORBIDDEN_RULES, UNCOVERED, VERIFIED_LIVE, type CategoryId, type Fact } from "../kb";
+import { CATEGORY_IDS, categoryById, CATEGORIES, factsFor, FACTS, SAFETY_RULES, FORBIDDEN_RULES, UNCOVERED, VERIFIED_LIVE, NAMES_APPLIANCE, NAMES_AC, APPLIANCE_IDS, type CategoryId, type Fact } from "../kb";
 import { householdById } from "../demo";
 
 export const Cat = z.enum(CATEGORY_IDS);
@@ -32,12 +32,19 @@ export function get_booking_context({ context }: z.infer<typeof BookingIn>) {
 // ---------------- 2. match_service ----------------
 const MatchIn = z.object({ text: z.string(), aiCategory: Cat.nullable().optional() });
 export function match_service({ text, aiCategory }: z.infer<typeof MatchIn>) {
-  const kw = CATEGORIES.filter((c) => c.keywords.test(text)).map((c) => c.id);
+  // A named fridge or washing machine (and no AC) drops the AC match ("not cooling") and puts the appliance first.
+  // The tile label prefix ("[AC & Appliance Repair] …") is ignored here: it names the tile, not the appliance.
+  const words = text.replace(/^\[[^\]]*\]\s*/, "");
+  const applianceNamed = NAMES_APPLIANCE.test(words) && !NAMES_AC.test(words);
+  const kw = CATEGORIES.filter((c) => c.keywords.test(text)).map((c) => c.id)
+    .filter((id) => !(applianceNamed && id === "ac_service"))
+    .sort((a, b) => Number(APPLIANCE_IDS.includes(b)) - Number(APPLIANCE_IDS.includes(a)));
   const uncovered = UNCOVERED.test(text) ? (text.match(UNCOVERED)?.[0] ?? null) : null;
   let category: CategoryId | null = null; let agreement: "ai_and_keywords" | "ai_only" | "keywords_only" | "conflict" | "none";
   if (aiCategory && kw.includes(aiCategory)) { category = aiCategory; agreement = "ai_and_keywords"; }
   else if (aiCategory && kw.length === 0) { category = aiCategory; agreement = "ai_only"; }
-  else if (aiCategory && kw.length > 0) { category = aiCategory; agreement = "conflict"; }
+  // On a conflict the model's choice stands, except an AC choice for a named fridge or washing machine: the appliance wins.
+  else if (aiCategory && kw.length > 0) { category = applianceNamed && aiCategory === "ac_service" ? kw[0] : aiCategory; agreement = "conflict"; }
   else if (!aiCategory && kw.length > 0) { category = kw[0]; agreement = "keywords_only"; }
   else agreement = "none";
   return { category, label: categoryById(category)?.label ?? null, keywordMatches: kw, agreement, covered: !!category, uncoveredService: category ? null : uncovered };
@@ -75,6 +82,8 @@ const Q_BY_CAT: Record<CategoryId, { q: string; factId?: string }[]> = {
   cleaning: [{ q: "Which stains can and can't be removed, and why?", factId: "clean-uc-1" }, { q: "Which products will you use, and do any need a room to be aired out?", factId: "clean-safety-1" }],
   plumbing: [{ q: "Is the leak from the tap, a pipe joint or inside the wall?" }, { q: "Will any parts be needed, and can I see the old part?" }],
   electrical: [{ q: "What caused the fault, and is it safe to keep using this circuit?", factId: "elec-needs-4" }, { q: "Will you tell me what needs replacing before you start?", factId: "elec-uc-1" }],
+  washing_machine: [{ q: "Will you find the fault first and give me the quote before starting any repair?", factId: "wm-uc-3" }, { q: "If a part needs replacing, is it the brand's original part, and can I keep the old one?" }],
+  refrigerator: [{ q: "Will you check the door seal, the coils and the fans before suggesting a gas refill or a new part?" }, { q: "If a part is replaced, can I have the old part back?", factId: "fridge-uc-5" }],
   salon_women: [{ q: "Will you use a fresh wax stick and new disposables for me?", factId: "salonw-uc-1" }, { q: "If it includes hair colour: will you do a strand or patch test first?", factId: "beauty-safety-3" }, { q: "Which products will you use, and is there an option for sensitive skin?" }],
   spa_women: [{ q: "Can I tell you about allergies or health conditions first, and how will you adjust the pressure?", factId: "spaw-uc-3" }, { q: "What will you bring, and how much space do you need?" }],
   mens_grooming: [{ q: "Will the blade and other items be single-use?", factId: "men-uc-1" }, { q: "Can I see the professional's profile and reviews before they come?", factId: "men-uc-5" }],

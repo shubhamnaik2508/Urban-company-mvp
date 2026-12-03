@@ -39,6 +39,7 @@ Then the **Single Ease Question** (1–7): "Overall, how easy or difficult was t
 | Shift at "who would you call?" | At least 2 people move from local / not sure toward Urban Company |
 | Over-nudge | 0 people say it pushed them toward something they didn't need |
 | Ease | Median SEQ ≥ 5 |
+| Speed (added 3 Dec, before testing: one interviewee said they wouldn't spend minutes on an assistant) | Median tap-to-decision ≤ 60 seconds (task 2 to task 3) |
 | Understood the page | ≥ 4 of 5 describe it as "check before you call", unprompted |
 
 ## Recording

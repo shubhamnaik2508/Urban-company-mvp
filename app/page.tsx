@@ -17,7 +17,7 @@ export default function Page() {
           <div className="panel">
             <span className="eyebrow">Concept feature · independent prototype</span>
             <h2>Home Check: for the next need after a good first job</h2>
-            <p>After a first home job that went fine, a new customer&apos;s next need is usually a different kind of job. They can&apos;t tell what it needs, whether Urban Company does it, or who would come and whether they&apos;d be any good. So they call the local person they already know, before ever opening the app.</p>
+            <p>After a first home job that went fine, a new customer&apos;s next need is usually a different kind of job. When they can&apos;t tell what exactly it needs, whether Urban Company handles that job, or who would come and whether they&apos;d be any good, they call the local person they already know, before ever opening the app.</p>
             <div className="stack" style={{ gap: 6 }}><h3>What it uses</h3><ul><li>What the customer types</li><li>Their last booking (demo data here, or what they enter)</li><li>Cited public facts: manufacturer and safety guidance, and Urban Company&apos;s own public pages</li></ul></div>
             <div className="stack" style={{ gap: 6 }}><h3>What it never does</h3><ul><li>Book, reschedule or contact anyone</li><li>Change an account or show prices and offers</li><li>Suggest a service without a reason the customer gave</li></ul></div>
             <p>&ldquo;Nothing to book&rdquo; is a correct answer, and it is tested. <Link href="/eval">See how the AI was tested</Link> · <Link href="/evidence">See the evidence</Link></p>

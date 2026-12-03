@@ -11,8 +11,15 @@ Home Check helps a new Urban Company customer at the moment a **new need** comes
 The customer then chooses. Nothing is booked and no one is contacted.
 
 - **Target segment:** new Urban Company customers (1–2 bookings) whose first booking was a home service that went fine (no redo, warranty claim or refund), in the 90 days after it. Beauty-first customers are out of scope.
-- **Problem it targets (provisional, pending interviews): the *Default Gap*.** After a first home job that went fine, new customers often don't book again within 90 days, and nothing went wrong. The next need is usually a different kind of job; they can't tell what it needs, whether Urban Company does it, or who it would send and whether that person will be any good. So they call the local person they already know, before ever opening the app. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
-- **How the AI was tested:** `/eval` shows the 66-case automated suite (including 5 photo cases, 6 Hinglish/Hindi cases, 4 provider-failure cases and 11 beauty and water-purifier cases), the run history and the tool registry.
+- **Problem it targets: the *Default Gap*** (checked in 5 interviews on 3 Dec 2026). After a first home service that went fine, new customers often don't book again within 90 days, though nothing went wrong. The next need is usually a different kind of job. When they can't tell what exactly it needs, whether Urban Company handles that job, or who would arrive and whether they'd be any good, they call the local person they already know, before ever opening the app. It doesn't cover urgent, simple jobs where the customer already knows whom to call: there, speed decides. See [`/evidence`](app/evidence/page.tsx) and [docs/PRD.md](docs/PRD.md).
+- **How the AI was tested:** `/eval` shows the 76-case automated suite (suite e-1.5), the run history and the tool registry. The suite includes:
+  - 5 photo cases;
+  - 7 Hinglish/Hindi cases;
+  - 4 provider-failure cases;
+  - 11 beauty and water-purifier cases;
+  - 9 washing-machine and fridge cases.
+
+  Latest run (3 Dec 2026, local server, same code and models): 76 of 76 passed, for $0.22. It came after a fix to how reasons are worded: a reason labelled "What you told us" may no longer add a cause the customer didn't give, and a fact is cited only for the symptom they described.
 - **Discovery engine that produced the evidence:** https://urbancompany-discovery-engine.vercel.app/
 
 ## Photos
@@ -31,6 +38,17 @@ The customer then chooses. Nothing is booked and no one is contacted.
 - Two safety rules run before any AI: swelling of the face, lips or throat or trouble breathing (emergency), and burns, blisters or a rash after a treatment. Both cite the NHS.
 - The "Compare Urban Company's NATIVE purifiers" option appears only when the customer asks to buy, replace or install one. No features, warranty or prices are claimed.
 - Not covered: makeup artists, mehendi, hair studio, luxe tiers.
+
+## Washing machines and fridges (added 3 Dec 2026)
+- Added because an interviewee's washing-machine need went to a local technician: Urban Company "didn't come to mind" for appliances, and they didn't know whether it handled their brand.
+- **Two categories, not one**, so a washing machine repair's cover is never applied to a fridge fault.
+- **They're reached from the existing "AC & Appliance Repair" tile.** A fridge that is "not cooling" is routed to the refrigerator category, not AC, both by the AI and by a code check.
+- **Urban Company's two repair pages were read in a browser on 3 Dec:** any brand, top or front load; a check-up and a quote you approve before any repair; who it sends. Prices were left out.
+- **Urban Company's pages disagree with themselves on cover:**
+  - Washing machine: "Up to 180 days warranty" and a 90-day guarantee.
+  - Fridge: 180, 30 and 90 days.
+  - Home Check shows each figure with the page it came from and doesn't pick one.
+- Not covered: microwaves, dishwashers and other appliances.
 
 ## Landing page images
 - The photos in `public/img/` (bathroom, kitchen tap, AC bedroom, phone at the sink) are **AI-generated illustrations** made for this prototype. They are not Urban Company photos and do not show real customers, homes or professionals.
@@ -74,8 +92,8 @@ npm run eval                 # runs eval/cases.json through /api/check and write
 | [docs/KNOWLEDGE_PACK.md](docs/KNOWLEDGE_PACK.md) | Where every fact comes from, and what is not verified |
 
 ## Known limitations
-- **Problem definition:** provisional until the interviews (30 Nov – 6 Dec 2026).
-- **Eval expected outcomes:** drafted by Claude, then reviewed case by case by the Fellow on 29 Nov 2026: 55 of 55 agreed, none changed ([eval/REVIEW.md](eval/REVIEW.md)). The messages are synthetic. A second, independent reviewer (for example a mentor) would make this stronger.
+- **Problem definition:** checked in 5 need-episode interviews (3 Dec 2026), all with metro customers aged 27–32. They show a pattern, not how common it is. They also found a gap: appliances (washing machines, fridges) aren't covered yet.
+- **Eval expected outcomes:** drafted by Claude, then reviewed case by case by the Fellow on 29 Nov 2026: 55 of 55 agreed, none changed ([eval/REVIEW.md](eval/REVIEW.md)). The 21 cases added since (beauty, water purifier, washing machine and fridge) are not yet reviewed. The messages are synthetic. A second, independent reviewer (for example a mentor) would make this stronger.
 - **User tests:** not run yet (planned 8–10 Dec 2026, at least 5 people). The kit, success thresholds and results sheet are in [docs/USER_TESTING.md](docs/USER_TESTING.md).
-- **Knowledge pack coverage:** 9 service types and 106 cited facts. 33 quotes have been re-checked word for word against the live page (2 warranty quotes, the 10 "who would come" quotes, and the 21 beauty, purifier-purchase and NHS quotes); the rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
+- **Knowledge pack coverage:** 11 service types and 140 cited facts. 49 quotes have been re-checked word for word against the live page: 2 warranty quotes, the 10 "who would come" quotes, the 21 beauty, purifier-purchase and NHS quotes, and the 16 washing-machine and fridge quotes from Urban Company's pages. The rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
 - **What the prototype can measure:** it cannot measure real repeat bookings. That needs Urban Company's data and the experiment in docs/METRICS.md.

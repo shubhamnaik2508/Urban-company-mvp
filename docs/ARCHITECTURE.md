@@ -15,6 +15,7 @@ Browser (Next.js page, client component)
                lookup_service_guide, lookup_uc_promises, build_questions
             6. AI call 2: decide + explain from tool results only  (JSON, zod-validated)
             7. code guards: quoted-symptom requirement, cited reasons only, no UC claims as reasons,
+               "what you told us" reasons cut back to the customer's words (no added cause or diagnosis),
                no urgency / money / "I booked" language, UC promises withheld unless a professional is needed
             8. plan_next_step → the customer's options (saved on their device only)
        Fallback: Gemini → Groq when Gemini is down, errors, or replies in the wrong format (checked against the schema); if both fail → labelled rule-based guidance (never shown as AI). Discarded replies still count toward the budget.

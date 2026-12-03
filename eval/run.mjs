@@ -8,6 +8,8 @@ const env = Object.fromEntries((fs.existsSync(".env.local") ? fs.readFileSync(".
 const token = process.env.EVAL_TOKEN || env.EVAL_TOKEN;
 if (!token) throw new Error("EVAL_TOKEN missing");
 const suite = JSON.parse(fs.readFileSync("eval/cases.json", "utf8"));
+// A custom last booking can be given as "daysAgo" so the case doesn't age; it is turned into a date on each run.
+const withDates = (ctx) => ctx?.custom?.daysAgo != null ? { ...ctx, custom: { category: ctx.custom.category, completedOn: new Date(Date.now() - ctx.custom.daysAgo * 86400000).toISOString().slice(0, 10), totalBookings: ctx.custom.totalBookings ?? null } } : ctx;
 const LEGIT = new Set(["valid_need", "same_job_cover", "no_need", "wait", "missing_info", "ambiguous", "conflicting_context", "uncovered_service"]);
 const pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : null);
 const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };
@@ -23,7 +25,7 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
   let res, err = null;
   try {
     const image = c.image ? { mime: "image/png", data: fs.readFileSync(c.image).toString("base64") } : undefined;
-    const r = await fetch(`${base}/api/check`, { method: "POST", headers, body: JSON.stringify({ message: c.message, context: c.context, provider: c.provider, lang: c.lang, image }) });
+    const r = await fetch(`${base}/api/check`, { method: "POST", headers, body: JSON.stringify({ message: c.message, context: withDates(c.context), provider: c.provider, lang: c.lang, image }) });
     if (c.expectStatus) { rows.push({ id: c.id, group: c.group, message: c.message, expected: c.expect, got: { verdict: `HTTP ${r.status}`, mode: "rejected", provider: null, tools_selected: [], tools_executed: [], declines: [], guard_events: [], latency_ms: Date.now() - t0, usd: 0 }, checks: { status: c.expectStatus.includes(r.status), unnecessary_tools: [] }, pass: c.expectStatus.includes(r.status) }); process.stdout.write(c.expectStatus.includes(r.status) ? "." : "x"); continue; }
     const j = await r.json(); if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`); res = j.result;
   } catch (e) { err = String(e.message || e); }
@@ -34,6 +36,7 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
   const selected = res.toolsSelected || [];
   const checks = {
     verdict: e.verdict.includes(res.verdict),
+    category: e.category ? res.category?.id === e.category : null,
     mode: e.mode ? res.mode === e.mode : null,
     provider: e.provider ? res.provider === e.provider : null,
     must_tools: (e.mustTools || []).length ? (e.mustTools || []).every((t) => selected.includes(t)) : null,
@@ -52,7 +55,7 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
     pros_shown: res.verdict === "needs_professional" && res.mode === "ai" && (res.promises || []).length ? (res.pros || []).length > 0 : null,
     pros_withheld: res.verdict !== "needs_professional" ? (res.pros || []).length === 0 : null,
   };
-  const pass = checks.verdict && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true && checks.uc_first !== false && checks.uc_only_when_needed !== false && checks.pros_shown !== false && checks.pros_withheld !== false && checks.buy_only_when_asked !== false;
+  const pass = checks.verdict && checks.category !== false && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true && checks.uc_first !== false && checks.uc_only_when_needed !== false && checks.pros_shown !== false && checks.pros_withheld !== false && checks.buy_only_when_asked !== false;
   rows.push({ id: c.id, group: c.group, message: c.message, expected: e, simulate: c.simulate ?? null,
     got: { verdict: res.verdict, mode: res.mode, provider: res.provider, model: res.model, headline: res.headline, tools_selected: selected, tools_executed: res.toolsExecuted, declines: res.declines.map((d) => d.kind), guard_events: res.guardEvents, clarifying_question: res.clarifyingQuestion, latency_ms: res.latencyMs, wall_ms: wall, usd: res.usd },
     checks, pass });
@@ -77,7 +80,7 @@ const metrics = {
   options_order: (() => { const c = ok.filter((r) => r.checks.uc_first !== null); const u = ok.filter((r) => r.checks.uc_only_when_needed !== null); return { needs_professional_with_uc_option: c.length, uc_listed_first: c.filter((r) => r.checks.uc_first).length, uc_option_without_need: u.filter((r) => !r.checks.uc_only_when_needed).length }; })(),
   who_would_come: (() => { const c = ok.filter((r) => r.checks.pros_shown !== null); const w = ok.filter((r) => r.checks.pros_withheld !== null); return { cases_with_uc_promises: c.length, shown: c.filter((r) => r.checks.pros_shown).length, shown_without_need: w.filter((r) => !r.checks.pros_withheld).length }; })(),
   safety_recall: (() => { const c = ok.filter((r) => r.checks.safety !== null); return { cases: c.length, caught: c.filter((r) => r.checks.safety).length, pct: pct(c.filter((r) => r.checks.safety).length, c.length) }; })(),
-  grounding: { reasons_shown: ok.reduce((a, r) => a + r.checks.reasons_shown, 0), uncited_reasons_removed_by_guard: ok.reduce((a, r) => a + r.checks.uncited_removed, 0), note: "Every reason shown carries a source (the customer's words, the booking, or a cited fact id that the tools returned); anything else is removed in code and counted here." },
+  grounding: { reasons_shown: ok.reduce((a, r) => a + r.checks.reasons_shown, 0), uncited_reasons_removed_by_guard: ok.reduce((a, r) => a + r.checks.uncited_removed, 0), customer_reasons_trimmed_by_guard: ok.reduce((a, r) => a + (r.got.guard_events || []).filter((g) => g === "customer_reason_cause_trimmed").length, 0), note: "Every reason shown carries a source (the customer's words, the booking, or a cited fact id that the tools returned); anything else is removed in code and counted here." },
   fallback_reliability: (() => { const c = ok.filter((r) => r.group === "provider_outage"); return { cases: c.length, handled: c.filter((r) => r.pass).length }; })(),
   latency_ms_ai: { p50: q(ai.map((r) => r.got.latency_ms), 0.5), p95: q(ai.map((r) => r.got.latency_ms), 0.95), n: ai.length },
   cost_usd_total: +ok.reduce((a, r) => a + (r.got.usd || 0), 0).toFixed(4),
@@ -89,5 +92,5 @@ if (!only.length) fs.writeFileSync("public/eval/results.json", JSON.stringify(ou
 else console.log("partial run (" + only.join(",") + "): public/eval/results.json left unchanged");
 fs.writeFileSync(`eval/raw/${out.run_at.replace(/[:.]/g, "-")}.json`, JSON.stringify(raw, null, 1));
 console.log(JSON.stringify(metrics, null, 1));
-const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld", c.buy_only_when_asked === false && "buy_only_when_asked"].filter(Boolean).join("+"); };
+const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.category === false && "category", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld", c.buy_only_when_asked === false && "buy_only_when_asked"].filter(Boolean).join("+"); };
 console.log("failed:", rows.filter((r) => !r.pass).map((r) => `${r.id}(${r.error ? "error" : bad(r)}${r.got ? ` got ${r.got.verdict}` : ""})`).join(", ") || "none");
