@@ -79,7 +79,7 @@ const Q_BY_CAT: Record<CategoryId, { q: string; factId?: string }[]> = {
   ac_service: [{ q: "Will you check the drain pipe and drain tray for blockage?", factId: "ac-uc-3" }, { q: "Is this a cleaning job or a repair? What will you check first?" }],
   water_purifier_ro: [{ q: "What is the TDS before and after the purifier, and what reading should I expect?", factId: "ro-interval-1" }, { q: "Which filter needs changing, and when was it last changed?", factId: "ro-uc-4" }],
   pest_control: [{ q: "How many visits does the treatment need, and how soon should I see fewer pests?", factId: "pest-uc-2" }, { q: "How long should children, pets and utensils stay away from treated areas?", factId: "pest-safety-1" }],
-  cleaning: [{ q: "Which stains can and can't be removed, and why?", factId: "clean-uc-1" }, { q: "Which products will you use, and do any need a room to be aired out?", factId: "clean-safety-1" }],
+  cleaning: [{ q: "Which stains can and can't be removed, and why?", factId: "clean-uc-1" }, { q: "Which products will you use, and do any need a room to be aired out?", factId: "clean-safety-1" }, { q: "Which tools will you use on taps, chrome fittings, glass and marble?" }],
   plumbing: [{ q: "Is the leak from the tap, a pipe joint or inside the wall?" }, { q: "Will any parts be needed, and can I see the old part?" }],
   electrical: [{ q: "What caused the fault, and is it safe to keep using this circuit?", factId: "elec-needs-4" }, { q: "Will you tell me what needs replacing before you start?", factId: "elec-uc-1" }],
   washing_machine: [{ q: "Will you find the fault first and give me the quote before starting any repair?", factId: "wm-uc-3" }, { q: "If a part needs replacing, is it the brand's original part, and can I keep the old one?" }],
