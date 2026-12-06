@@ -1,6 +1,6 @@
 # Reviewing the eval's expected answers (about 30–40 minutes)
 
-The 55 expected outcomes in `cases.json` were drafted by Claude, and the test messages are synthetic. A person has to check them, or mentors can fairly say the suite only grades the AI against itself.
+The expected outcomes in `cases.json` were drafted by Claude, and the test messages are synthetic. A person has to check them, or mentors can fairly say the suite only grades the AI against itself.
 
 **Who:** you (the Fellow) or, better, someone outside the build: a mentor, or a peer who has booked home services. Use a role (Fellow, Mentor, Peer), not a name.
 
@@ -21,7 +21,7 @@ The 55 expected outcomes in `cases.json` were drafted by Claude, and the test me
    node eval/apply_review.mjs eval/review/eval_review_sheet.csv --by "Fellow"
    ```
    It refuses to run without `--by`, rejects invalid verdicts, keeps the previous expectation for every change, and bumps the suite version if anything changed.
-4. If any expectation changed, re-run the full suite on the live site (about $0.12) so `/eval` shows the reviewed suite:
+4. If any expectation changed, re-run the full suite on the live site (about $0.23 on 7 Dec) so `/eval` shows the reviewed suite:
    ```
    node eval/run.mjs https://urban-company-mvp.vercel.app
    ```

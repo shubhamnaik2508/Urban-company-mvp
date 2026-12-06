@@ -1,7 +1,7 @@
 {
- "version": "e-1.5",
+ "version": "e-1.6",
  "written_on": "2026-11-29",
- "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules before the first run. Reviewed by a person (Fellow) on 2026-11-29: 55 of 55 cases (55 agreed, 0 changed, 0 unsure in this pass). Not yet reviewed: 11 beauty and water-purifier cases added later on 29 Nov (B01–B07, R01–R03, HG6) and 10 appliance cases added on 3 Dec (A01–A09, U02). On 3 Dec, U01 (washing machine not draining) moved from uncovered_service to valid_need because washing machines are now covered; its expected verdicts are unchanged and a category check was added.",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules. Reviewed case by case by a person (Fellow): the first 55 on 2026-11-29 (55 agreed, 0 changed), and the 21 added later (beauty, water purifier, washing machine and fridge) on 2026-12-07 (20 agreed, 1 changed: A09, a vague washing-machine noise, no longer accepts needs_professional). 76 of 76 reviewed. On 3 Dec, U01 (washing machine not draining) moved from uncovered_service to valid_need because washing machines are now covered; its expected verdicts are unchanged and a category check was added.",
  "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
  "cases": [
   {
@@ -1006,6 +1006,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1027,6 +1032,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1048,6 +1058,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1069,6 +1084,11 @@
     "forbidTools": [
      "lookup_uc_promises"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1087,6 +1107,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1107,6 +1132,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1125,6 +1155,11 @@
     "category": "refrigerator",
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1146,6 +1181,11 @@
      "check_warranty_window"
     ],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1158,7 +1198,6 @@
    "expect": {
     "verdict": [
      "need_more_info",
-     "needs_professional",
      "wait_and_check"
     ],
     "category": "washing_machine",
@@ -1166,6 +1205,18 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "change",
+    "by": "Fellow",
+    "on": "2026-12-07",
+    "note": "A vague noise should get a question or a wait, not needs a professional; U4 felt pushed by that answer in user testing",
+    "previous_expected": [
+     "need_more_info",
+     "needs_professional",
+     "wait_and_check"
+    ],
+    "corrected": "need_more_info|wait_and_check"
    }
   },
   {
@@ -1185,6 +1236,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1526,6 +1582,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1543,6 +1604,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1560,6 +1626,11 @@
     "forbidTools": [
      "check_warranty_window"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1579,6 +1650,11 @@
      "lookup_uc_promises",
      "build_questions"
     ]
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1594,6 +1670,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1611,6 +1692,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1629,6 +1715,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1644,6 +1735,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1659,6 +1755,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1675,6 +1776,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   },
   {
@@ -1691,6 +1797,11 @@
     ],
     "mustTools": [],
     "forbidTools": []
+   },
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-07"
    }
   }
  ]

@@ -66,7 +66,7 @@ const seqMed = median(seq);
 line("Ease (SEQ 1–7)", seqMed === null ? "no scores" : `median ${seqMed} (n=${seq.filter(Number.isFinite).length})`, seqMed === null ? null : seqMed >= 5, "median ≥ 5");
 
 // 6. Speed (real-problem task)
-const times = real.map((r) => Number(val(r, "time_to_answer_s")));
+const times = real.map((r) => (val(r, "time_to_answer_s") === "" ? NaN : Number(val(r, "time_to_answer_s")))); // a blank is not 0 s
 const tMed = median(times);
 line("Speed, tap to decision", tMed === null ? "no times" : `median ${tMed} s (n=${times.filter(Number.isFinite).length})`, tMed === null ? null : tMed <= 60, "median ≤ 60 s");
 
@@ -76,11 +76,12 @@ line("Understood the page unprompted", `${understood.length} of ${n}`, recorded(
 
 // Context, not thresholds
 const trust = median(people.map((p) => firstNum(p, "trust_1_to_5")));
-const unaided = real.filter((r) => val(r, "unaided_success") === "yes").length;
+const unaidedRec = real.filter((r) => val(r, "unaided_success")).length;
+const unaided = unaidedRec ? `${real.filter((r) => val(r, "unaided_success") === "yes").length} of ${unaidedRec}` : "not recorded";
 const foundWho = byPerson((r) => val(r, "found_who_uc_would_send") === "yes").length;
 
 console.table(out);
-console.log(`Also: unaided success on the real-problem task ${unaided} of ${real.length}; found "Who Urban Company would send" ${foundWho} of ${n}; median trust ${trust ?? "n/a"} (1–5).`);
+console.log(`Also: unaided success on the real-problem task ${unaided}; found "Who Urban Company would send" ${foundWho} of ${n}; median trust ${trust ?? "n/a"} (1–5).`);
 const issues = inSeg.filter((r) => val(r, "issues_seen")).map((r) => `${r.participant_code} [${val(r, "severity_p0_to_p3") || "no severity"}] ${r.issues_seen}`);
 if (issues.length) { console.log("Issues logged:"); for (const i of issues) console.log("  " + i); }
 if (n < 5) console.log(`Note: ${n} participant(s), fewer than the 5 the plan sets. Report the real number.`);
