@@ -32,6 +32,8 @@ export async function POST(req: Request) {
   let body: z.infer<typeof Body>;
   try { body = Body.parse(await req.json()); } catch { return Response.json({ error: `Describe the problem in 3–${MAX_INPUT} characters, or add a photo (JPEG, PNG or WebP, under about 650 KB).` }, { status: 400 }); }
   const simulateMalformed = isEval ? (req.headers.get("x-eval-malformed") || "").split(",").filter((p): p is "gemini" | "groq" => p === "gemini" || p === "groq") : [];
+  // x-eval-malformed-step: answer limits the simulated wrong-format reply to the decision step (the first step answers normally).
+  const malformedStep = isEval && req.headers.get("x-eval-malformed-step") === "answer" ? ("answer" as const) : undefined;
   const simulateDown = isEval ? (req.headers.get("x-eval-simulate") || "").split(",").filter((p): p is "gemini" | "groq" => p === "gemini" || p === "groq") : [];
 
   const guard = await guardStart(visitorId(req), hashText(body.message + JSON.stringify(body.context) + (body.image ? body.image.data.slice(-64) : "")), { evalBypass: isEval });
@@ -40,7 +42,7 @@ export async function POST(req: Request) {
     if (!isEval) { await logEvent("result_shown"); await logEvent(`verdict_${result.verdict}`); if (result.mode === "fallback") await logEvent("fallback_shown"); }
     return { result, usage: guard.ok ? { remainingToday: guard.remainingToday } : { limited: guard.reason, message: guard.message } };
   };
-  const input = { message: body.message || "Please check this photo of the problem.", context: body.context, prefer: body.provider, simulateDown, simulateMalformed, image: body.image, lang: body.lang };
+  const input = { message: body.message || "Please check this photo of the problem.", context: body.context, prefer: body.provider, simulateDown, simulateMalformed, malformedStep, image: body.image, lang: body.lang };
   const aiOpts = { allowAI: guard.ok, aiBlockedReason: guard.ok ? undefined : guard.message };
   // Streaming: each finished step is sent as one NDJSON line, then the result. The steps shown are the real trace.
   if ((req.headers.get("accept") || "").includes("application/x-ndjson")) {

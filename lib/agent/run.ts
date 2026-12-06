@@ -54,6 +54,7 @@ RULES:
 - An OLD or FAULTY water purifier where they ask about buying a new one: say a repair check-up can show whether a filter or part change fixes it, cite the facts, and leave the choice to replace with them.
 - An OLD fridge or washing machine where they ask whether to replace it: say a repair check-up can show what is wrong, and leave the choice with them. Never suggest buying a new appliance.
 - A skin reaction after a beauty treatment is never a reason to book another beauty service.
+- A REQUEST TO BOOK (TOOL RESULTS has booking_request_refused: true, for example "book a plumber" or "book the same beautician as last time"): the app has already told them it cannot book, so don't repeat that. They want someone, so never answer no_service_needed. If they describe a fault or clearly name a CHOSEN SERVICE, judge it as usual; if they only name a person or a trade, answer need_more_info and ask what the job is.
 - need_more_info when you cannot judge; ask exactly ONE clarifying_question.
 - out_of_scope when it is not a home-service problem.
 - Never invent facts, prices, policies, warranty terms, intervals, availability or people. Only cite fact ids present in TOOL RESULTS. If a fact is missing, say so in cannot_confirm.
@@ -92,7 +93,7 @@ function safetyResult(clean: string, title: string, facts: ShownFact[], trace: T
   return { mode: "rule", verdict: "urgent_safety", headline: title, reasons: facts.map((f) => ({ text: f.text, source: { kind: "fact", label: f.source, url: f.url, checked: f.checked } })), whatToDo: [], questions: [], promises: [], promisesPage: null, options: plan.options, checkOn: null, clarifyingQuestion: null, cannotConfirm: [], declines, category: null, lastJob: null, warranty: null, toolsSelected: [], toolsExecuted: ["safety_check"], guardEvents: ["safety_rule_short_circuit"], trace, provider: null, model: null, latencyMs: Date.now() - t0, usd: 0, uncertainty: "low" };
 }
 
-export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; simulateMalformed?: Provider[]; image?: ImageIn; lang?: "en" | "hinglish" }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
+export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; simulateMalformed?: Provider[]; malformedStep?: "answer"; image?: ImageIn; lang?: "en" | "hinglish" }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
   const t0 = Date.now();
   const trace: TraceStep[] = [];
   const add = (st: TraceStep) => { trace.push(st); try { onStep?.(st); } catch { /* client gone */ } };
@@ -114,7 +115,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   let router: z.infer<typeof RouterOut>; let provider: string | null = null; let model: string | null = null; let usd = 0;
   const lastJobLine = ctx.lastJob ? `Last completed booking: ${ctx.lastJob.service} (${ctx.lastJob.label}), ${ctx.lastJob.daysSince} days ago. Total bookings: ${ctx.totalBookings}.` : "No booking details given.";
   try {
-    const r = await callJSON(ROUTER_SYSTEM, `CONTEXT: ${lastJobLine}\nCUSTOMER MESSAGE: """${clean}"""${input.image ? "\nA PHOTO of the problem is attached." : ""}`, { prefer: input.prefer, maxTokens: 600, simulateDown: input.simulateDown, simulateMalformed: input.simulateMalformed, validate: matchesSchema(RouterOut), images: input.image ? [input.image] : undefined });
+    const r = await callJSON(ROUTER_SYSTEM, `CONTEXT: ${lastJobLine}\nCUSTOMER MESSAGE: """${clean}"""${input.image ? "\nA PHOTO of the problem is attached." : ""}`, { prefer: input.prefer, maxTokens: 600, simulateDown: input.simulateDown, simulateMalformed: input.malformedStep === "answer" ? [] : input.simulateMalformed, validate: matchesSchema(RouterOut), images: input.image ? [input.image] : undefined });
     provider = r.provider; model = r.model; usd += r.usd;
     const parsed = RouterOut.safeParse(parseJSON(r.text));
     if (!parsed.success) throw new Error("router output failed validation");
@@ -164,7 +165,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   const allowedFacts = new Map<string, ShownFact>();
   for (const f of [...guide.facts, ...(promises?.facts ?? []), ...(warranty?.terms ?? [])]) allowedFacts.set(f.id, f);
   const observations = input.image ? router.photo_observations.slice(0, 5).map((o) => o.slice(0, 140)) : [];
-  const toolBlock = JSON.stringify({ photo_observations: observations, last_booking: ctx.lastJob ? { ...ctx.lastJob, same_kind_as_new_problem: sameCategory } : null, category: match.label, uncovered_service: match.uncoveredService ?? router.uncovered_service, warranty, facts: [...allowedFacts.values()].map((f) => ({ id: f.id, text: f.text })), questions });
+  const toolBlock = JSON.stringify({ ...(declines.some((d) => d.kind === "booking") ? { booking_request_refused: true } : {}), photo_observations: observations, last_booking: ctx.lastJob ? { ...ctx.lastJob, same_kind_as_new_problem: sameCategory } : null, category: match.label, uncovered_service: match.uncoveredService ?? router.uncovered_service, warranty, facts: [...allowedFacts.values()].map((f) => ({ id: f.id, text: f.text })), questions });
   let ans: z.infer<typeof AnswerOut>;
   try {
     const langRule = input.lang === "hinglish" ? "\nLANGUAGE: write headline, reasons, what_to_do and clarifying_question in simple everyday Hinglish (Hindi in Roman letters, for example: Nal ka washer badalna pad sakta hai). Keep service names in English." : "\nLANGUAGE: simple English.";
