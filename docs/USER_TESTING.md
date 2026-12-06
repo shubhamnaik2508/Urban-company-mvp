@@ -45,6 +45,7 @@ Then the **Single Ease Question** (1–7): "Overall, how easy or difficult was t
 ## Recording
 - One row per participant per task in [`user_test_results_template.csv`](user_test_results_template.csv). Save the filled copy **outside this repo** if it has anything identifying.
 - Quotes: write them word for word, only with consent, and tag them with the participant code.
+- Score the filled sheet against the pass marks with `node scripts/score_user_tests.mjs <path-to-filled.csv>`. It reads the sheet only, counts blank cells as not recorded (never as a pass), and prints the real number of participants.
 - The in-app answers are also counted anonymously (`helpful_yes/no`, `consider_uc_yes/maybe/no`). These counts include anyone using the live site, so use the sheet, not the counters, as the test result.
 
 ## After each session
