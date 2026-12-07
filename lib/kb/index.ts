@@ -92,13 +92,14 @@ const HI_CATEGORY: Record<CategoryId, string> = {
 };
 for (const c of CATEGORIES) c.keywords = new RegExp(`${c.keywords.source}|\\b(${HI_CATEGORY[c.id]})\\b`, "i");
 const HI_SAFETY: Record<string, string> = {
-  allergic_reaction: "(honth|hoth|chehra|chehre|gala|gale|jeebh|aankh)[^.]{0,25}(sooj|suj)\\w*|saans (nahi|lene mein|phool)",
-  skin_reaction: "(jalan|chhale|chale|daane|khujli)[^.]{0,40}(wax|facial|colou?r|dye|bleach|mehendi)",
+  // Both word orders, as in the English rules: spoken Hindi often names the cause first ("waxing ke baad jalan").
+  allergic_reaction: "(honth|hoth|chehra|chehre|gala|gale|jeebh|aankh)[^.]{0,25}(sooj|suj)\\w*|(sooj|suj)\\w*[^.]{0,25}(honth|hoth|chehra|chehre|gala|gale|jeebh|aankh)|saans (nahi|lene mein|phool)",
+  skin_reaction: "(jalan|chhale|chale|daane|khujli)[^.]{0,40}(wax|facial|colou?r|dye|bleach|mehendi)|(wax|facial|colou?r|dye|bleach|mehendi|threading|peel)[^.]{0,40}(jalan|chhale|chale|daane|khujli)",
   fridge_gas: "fridge (se|mein) gas (ki )?(smell|badbu|boo|bu)",
   fridge_shock: "fridge (se|mein) (current|karant|jhatka)",
   gas: "gas (ki )?(smell|badbu|boo|bu)|cylinder (leak|se gas)",
   shock: "current (lag|maar)\\w*|jhatka|karant",
-  spark_burn: "chingari|jal(ne)? ki (smell|badbu|boo)|dhu(a|aan|an)|aag lag",
+  spark_burn: "chingari|jal(ne)? ki (smell|badbu|boo)|dhu(a|aan|an)|aag\\b",
   water_electric: "(paani|seelan)[^.]{0,30}(switch|board|wire|taar)",
   pesticide_exposure: "(kha|chaat|nigal) (liya|li|gaya|gayi)[^.]{0,30}(dawai|gel|zeher|chemical)",
 };

@@ -6,6 +6,7 @@ import type { Household } from "@/lib/demo";
 import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, ServiceGlyph } from "./Icons";
 import { Home as HomeIcon } from "./Icons";
 import { Spotlight, CommonProblems, TOPICS, type Topic } from "./ServiceHome";
+import { romanizeHindi } from "@/lib/romanize";
 
 type CatOpt = { id: string; label: string };
 type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
@@ -58,30 +59,81 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const [photoErr, setPhotoErr] = useState<string | null>(null);
   const [lang, setLang] = useState<"en" | "hinglish">("en");
   const [voiceOk, setVoiceOk] = useState(false);
-  const [listening, setListening] = useState(false);
+  const [listening, setListening] = useState<"off" | "starting" | "on">("off");
   const [voiceErr, setVoiceErr] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recRef = useRef<any>(null);
-  useEffect(() => { const w = window as unknown as Record<string, unknown>; setVoiceOk(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); }, []);
-  function toggleVoice() {
-    setVoiceErr(null);
-    if (listening) { recRef.current?.stop(); return; }
+  // keep: the person hasn't tapped stop yet. local: languages the browser can recognise on the device (faster, audio stays on the phone).
+  const voice = useRef({ keep: false, since: 0, silent: 0, quick: 0, heard: false, local: {} as Record<string, boolean> });
+  const langRef = useRef(lang);
+  useEffect(() => {
+    const w = window as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    setVoiceOk(!!SR);
+    // Newer Chrome can recognise speech on the device. Use it only for a language that is already installed; never download one.
+    if (SR && typeof SR.available === "function") for (const l of ["en-IN", "hi-IN"]) Promise.resolve(SR.available({ langs: [l], processLocally: true })).then((s: string) => { voice.current.local[l] = s === "available"; }).catch(() => {});
+    return () => { voice.current.keep = false; try { recRef.current?.abort(); } catch { /* already stopped */ } };
+  }, []);
+  // Switching language while listening carries on listening in the new language.
+  useEffect(() => { langRef.current = lang; if (voice.current.keep) try { recRef.current?.stop(); } catch { /* restarts on end */ } }, [lang]);
+  const VOICE_ERR: Record<string, string> = {
+    "not-allowed": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
+    "service-not-allowed": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
+    "no-speech": "Didn't catch anything. Tap Speak instead and start talking.",
+    "audio-capture": "No microphone was found on this device.",
+    network: "Voice needs an internet connection to your browser's speech service.",
+  };
+  function stopVoice() { voice.current.keep = false; try { recRef.current?.stop(); } catch { setListening("off"); } }
+  // One recognition session. The browser ends a session after a long pause or about a minute; while the person
+  // hasn't tapped stop, a new one starts straight away, so it keeps listening (it gives up after ~15 s of silence).
+  function listen(local = true) {
     const w = window as unknown as Record<string, new () => any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition; if (!SR) return;
+    const v = voice.current;
+    const l = langRef.current === "hinglish" ? "hi-IN" : "en-IN";
     const rec = new SR(); recRef.current = rec;
-    rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
-    const base = text.trim() ? text.trim() + " " : "";
-    rec.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; setText((base + t).slice(0, 600)); };
-    const VOICE_ERR: Record<string, string> = {
-      "not-allowed": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
-      "service-not-allowed": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
-      "no-speech": "Didn't catch anything. Tap Speak instead and start talking.",
-      "audio-capture": "No microphone was found on this device.",
-      network: "Voice needs an internet connection to your browser's speech service.",
+    rec.lang = l; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    const onDevice = local && !!v.local[l]; if (onDevice) rec.processLocally = true;
+    const box = textRef.current?.value.trim() ?? "";
+    const base = box ? box + " " : "";
+    const began = Date.now(); let fellBack = false, heardHere = false;
+    rec.onaudiostart = () => setListening("on");
+    rec.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
+      const parts: string[] = [];
+      for (let i = 0; i < e.results.length; i++) {
+        const s = String(e.results[i][0]?.transcript ?? "").trim(); if (!s) continue;
+        const prev = parts[parts.length - 1];
+        // Some Android versions repeat the earlier words at the start of each new result.
+        if (prev && s.toLowerCase().startsWith(prev.toLowerCase())) parts[parts.length - 1] = s; else parts.push(s);
+      }
+      // Hindi comes back in Devanagari; Home Check's Hinglish is written in Roman letters.
+      const said = l === "hi-IN" ? romanizeHindi(parts.join(" ")) : parts.join(" ");
+      if (said) { heardHere = true; v.heard = true; v.silent = 0; }
+      setText((base + said).slice(0, 600));
     };
-    rec.onend = () => setListening(false);
-    rec.onerror = (e: { error?: string }) => { setListening(false); if (e.error !== "aborted") setVoiceErr(VOICE_ERR[e.error ?? ""] ?? "Voice didn't work in this browser. Please type instead."); };
-    try { rec.start(); setListening(true); } catch { setListening(false); setVoiceErr("Voice couldn't start. Please type instead."); }
+    rec.onerror = (e: { error?: string }) => {
+      const code = e.error ?? "";
+      if (code === "aborted") return;
+      if (code === "no-speech") { v.silent++; return; }
+      if (onDevice && (code === "language-not-supported" || code === "service-not-allowed")) { fellBack = true; v.local[l] = false; return; }
+      v.keep = false; setVoiceErr(VOICE_ERR[code] ?? "Voice didn't work in this browser. Please type instead.");
+    };
+    rec.onend = () => {
+      if (recRef.current !== rec) return;
+      if (v.keep && fellBack) { listen(false); return; }
+      v.quick = !heardHere && Date.now() - began < 1000 ? v.quick + 1 : 0;
+      const full = (textRef.current?.value.length ?? 0) >= 600;
+      if (v.keep && !full && v.silent < 2 && v.quick < 3 && Date.now() - v.since < 5 * 60_000) { listen(); return; }
+      if (v.keep && !v.heard) setVoiceErr(VOICE_ERR["no-speech"]);
+      v.keep = false; setListening("off");
+    };
+    try { rec.start(); } catch { v.keep = false; setListening("off"); setVoiceErr("Voice couldn't start. Please type instead."); }
+  }
+  function toggleVoice() {
+    setVoiceErr(null);
+    if (voice.current.keep) { stopVoice(); return; }
+    Object.assign(voice.current, { keep: true, since: Date.now(), silent: 0, quick: 0, heard: false });
+    setListening("starting"); listen();
   }
   const fileRef = useRef<HTMLInputElement>(null);
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -115,6 +167,8 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const saveCheckin = (v: "unset" | "yes" | "no", ev?: string) => { setCheckin(v); try { if (v === "unset") localStorage.removeItem(ckKey); else localStorage.setItem(ckKey, v); } catch { /* storage blocked: the choice still applies for this visit */ } if (ev) track(ev); };
   const checkinDate = h ? new Date(Date.now() + (CHECKIN_DAY - h.anchor.daysAgo) * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : null;
 
+  // The microphone stops when the sheet closes or a check starts.
+  useEffect(() => { if ((!open || phase !== "describe") && voice.current.keep) stopVoice(); }, [open, phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { fetch("/api/check").then((r) => r.json()).then(setStatus).catch(() => setStatus(null)); }, []);
   useEffect(() => {
     if (!open) return;
@@ -266,14 +320,14 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         <div className="row" style={{ justifyContent: "space-between" }}><span className="hint">Please don&apos;t include phone numbers, addresses or booking IDs.</span><span className="hint" aria-live="polite">{text.length}/600</span></div>
                       </div>
                       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-                        {voiceOk ? <button className="btn secondary" onClick={toggleVoice} aria-pressed={listening}><Mic />{listening ? "Listening… tap to stop" : "Speak instead"}</button> : <span />}
-                        <div className="seg" role="group" aria-label="Answer language">
+                        {voiceOk ? <button className="btn secondary" onClick={toggleVoice} aria-pressed={listening !== "off"}><Mic />{listening === "on" ? "Listening… tap to stop" : listening === "starting" ? "Starting…" : "Speak instead"}</button> : <span />}
+                        <div className="seg" role="group" aria-label="Language for voice and answer">
                           <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
                           <button aria-pressed={lang === "hinglish"} onClick={() => setLang("hinglish")}>Hinglish</button>
                         </div>
                       </div>
                       {voiceErr ? <p className="notice warn" role="alert" style={{ marginTop: -8 }}>{voiceErr}</p> : null}
-                      {voiceOk ? <p className="hint" style={{ marginTop: -8 }}>Speak in English or Hinglish, for example &ldquo;kitchen ka nal tapak raha hai&rdquo;. Voice uses your browser&apos;s own speech service.</p> : null}
+                      {voiceOk ? <p className="hint" style={{ marginTop: -8 }}>{lang === "hinglish" ? <>Listens for Hindi and Hinglish and writes it in Roman letters, for example &ldquo;kitchen ka nal tapak raha hai&rdquo;.</> : <>Speaking Hindi or Hinglish? Choose Hinglish first.</>} It keeps listening until you tap stop. Voice uses your browser&apos;s own speech service.</p> : null}
                       <div className="photo-row">
                         <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="sr-only" id="photo" aria-describedby="photo-note" />
                         {photo ? (
