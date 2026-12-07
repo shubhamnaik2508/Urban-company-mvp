@@ -7,6 +7,7 @@ import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, Ser
 import { Home as HomeIcon } from "./Icons";
 import { Spotlight, CommonProblems, TOPICS, type Topic } from "./ServiceHome";
 import { romanizeHindi } from "@/lib/romanize";
+import { pickGuess, tidyEnglish, VOICE_PHRASES } from "@/lib/voice";
 
 type CatOpt = { id: string; label: string };
 type Status = { aiEnabled: boolean; store: string; providers: { gemini: boolean; groq: boolean } } | null;
@@ -64,7 +65,8 @@ export default function HomeCheckApp({ households, categories }: { households: H
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recRef = useRef<any>(null);
   // keep: the person hasn't tapped stop yet. local: languages the browser can recognise on the device (faster, audio stays on the phone).
-  const voice = useRef({ keep: false, since: 0, silent: 0, quick: 0, heard: false, local: {} as Record<string, boolean> });
+  // edited: the person changed the text while it was listening, so later results must not overwrite their fix.
+  const voice = useRef({ keep: false, since: 0, silent: 0, quick: 0, heard: false, edited: false, noPhrases: false, local: {} as Record<string, boolean> });
   const langRef = useRef(lang);
   useEffect(() => {
     const w = window as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -92,22 +94,27 @@ export default function HomeCheckApp({ households, categories }: { households: H
     const v = voice.current;
     const l = langRef.current === "hinglish" ? "hi-IN" : "en-IN";
     const rec = new SR(); recRef.current = rec;
-    rec.lang = l; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    // Up to 5 guesses per phrase: the one naming more home-service words is kept (see lib/voice.js).
+    rec.lang = l; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 5;
     const onDevice = local && !!v.local[l]; if (onDevice) rec.processLocally = true;
+    // On-device recognition in newer Chrome also takes phrase hints for words it should favour.
+    const Phrase = (window as unknown as Record<string, new (p: string, boost: number) => unknown>).SpeechRecognitionPhrase;
+    if (onDevice && !v.noPhrases && typeof Phrase === "function") try { rec.phrases = VOICE_PHRASES.map((p) => new Phrase(p, 2)); } catch { /* hints are optional */ }
     const box = textRef.current?.value.trim() ?? "";
     const base = box ? box + " " : "";
     const began = Date.now(); let fellBack = false, heardHere = false;
     rec.onaudiostart = () => setListening("on");
     rec.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
+      if (v.edited) return;
       const parts: string[] = [];
       for (let i = 0; i < e.results.length; i++) {
-        const s = String(e.results[i][0]?.transcript ?? "").trim(); if (!s) continue;
+        const s = pickGuess(e.results[i], l === "hi-IN").trim(); if (!s) continue;
         const prev = parts[parts.length - 1];
         // Some Android versions repeat the earlier words at the start of each new result.
         if (prev && s.toLowerCase().startsWith(prev.toLowerCase())) parts[parts.length - 1] = s; else parts.push(s);
       }
       // Hindi comes back in Devanagari; Home Check's Hinglish is written in Roman letters.
-      const said = l === "hi-IN" ? romanizeHindi(parts.join(" ")) : parts.join(" ");
+      const said = l === "hi-IN" ? romanizeHindi(parts.join(" ")) : tidyEnglish(parts.join(" "));
       if (said) { heardHere = true; v.heard = true; v.silent = 0; }
       setText((base + said).slice(0, 600));
     };
@@ -115,12 +122,13 @@ export default function HomeCheckApp({ households, categories }: { households: H
       const code = e.error ?? "";
       if (code === "aborted") return;
       if (code === "no-speech") { v.silent++; return; }
+      if (onDevice && code === "phrases-not-supported") { fellBack = true; v.noPhrases = true; return; }
       if (onDevice && (code === "language-not-supported" || code === "service-not-allowed")) { fellBack = true; v.local[l] = false; return; }
       v.keep = false; setVoiceErr(VOICE_ERR[code] ?? "Voice didn't work in this browser. Please type instead.");
     };
     rec.onend = () => {
       if (recRef.current !== rec) return;
-      if (v.keep && fellBack) { listen(false); return; }
+      if (v.keep && fellBack) { listen(); return; }
       v.quick = !heardHere && Date.now() - began < 1000 ? v.quick + 1 : 0;
       const full = (textRef.current?.value.length ?? 0) >= 600;
       if (v.keep && !full && v.silent < 2 && v.quick < 3 && Date.now() - v.since < 5 * 60_000) { listen(); return; }
@@ -132,7 +140,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
   function toggleVoice() {
     setVoiceErr(null);
     if (voice.current.keep) { stopVoice(); return; }
-    Object.assign(voice.current, { keep: true, since: Date.now(), silent: 0, quick: 0, heard: false });
+    Object.assign(voice.current, { keep: true, since: Date.now(), silent: 0, quick: 0, heard: false, edited: false });
     setListening("starting"); listen();
   }
   const fileRef = useRef<HTMLInputElement>(null);
@@ -316,7 +324,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                       <div className="field">
                         {topic ? <div className="row" style={{ justifyContent: "space-between" }}><span className="tag" style={{ background: "var(--action-wash)", color: "var(--action-deep)" }}>About: {topic.label}</span><button className="btn ghost" onClick={() => setTopic(null)}>Change</button></div> : null}
                         <label htmlFor="what">{topic ? topic.prompt : "What's happening at home?"}</label>
-                        <textarea id="what" ref={textRef} value={text} maxLength={600} onChange={(e) => setText(e.target.value)} placeholder="For example: the kitchen tap keeps dripping even when it's closed" />
+                        <textarea id="what" ref={textRef} value={text} maxLength={600} onChange={(e) => { if (voice.current.keep) { voice.current.edited = true; voice.current.keep = false; try { recRef.current?.abort(); } catch { setListening("off"); } } setText(e.target.value); }} placeholder="For example: the kitchen tap keeps dripping even when it's closed" />
                         <div className="row" style={{ justifyContent: "space-between" }}><span className="hint">Please don&apos;t include phone numbers, addresses or booking IDs.</span><span className="hint" aria-live="polite">{text.length}/600</span></div>
                       </div>
                       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
@@ -327,7 +335,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         </div>
                       </div>
                       {voiceErr ? <p className="notice warn" role="alert" style={{ marginTop: -8 }}>{voiceErr}</p> : null}
-                      {voiceOk ? <p className="hint" style={{ marginTop: -8 }}>{lang === "hinglish" ? <>Listens for Hindi and Hinglish and writes it in Roman letters, for example &ldquo;kitchen ka nal tapak raha hai&rdquo;.</> : <>Speaking Hindi or Hinglish? Choose Hinglish first.</>} It keeps listening until you tap stop. Voice uses your browser&apos;s own speech service.</p> : null}
+                      {voiceOk ? <p className="hint" style={{ marginTop: -8 }}>{lang === "hinglish" ? <>Listens for Hindi and Hinglish and writes it in Roman letters, for example &ldquo;kitchen ka nal tapak raha hai&rdquo;.</> : <>Speaking Hindi or Hinglish? Choose Hinglish first.</>} It keeps listening until you tap stop; typing a fix stops it too. Voice uses your browser&apos;s own speech service.</p> : null}
                       <div className="photo-row">
                         <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="sr-only" id="photo" aria-describedby="photo-note" />
                         {photo ? (
