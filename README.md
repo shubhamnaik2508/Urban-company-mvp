@@ -56,7 +56,7 @@ The customer then chooses. Nothing is booked and no one is contacted.
 - **The second option changes:** "Book it yourself on Urban Company" becomes "Know the exact job? Book it yourself on Urban Company". "Call the person you already know" and "Decide later" stay.
 - **Charges, without amounts:** for plumbing, washing machines and fridges, Urban Company's pages say a visit or inspection charge applies if you don't take the work. Home Check says so. For the other three it says to check the page. No prices are shown.
 - **When it never appears:** for any verdict other than "needs a professional" (including "Need a bit more detail"); when the last booking may still cover the same job; when the customer asked to buy a purifier; for pest control, cleaning and beauty, where no published check-up was read.
-- **Not tested with users yet.** Whether it changes "who would you call?" is unknown. The online event `option_uc_checkup` counts how often it's chosen.
+- **Tested by 2 users so far.** U6 and U7 (7 Dec) both moved to Urban Company after seeing it; two people can't show how often it changes "who would you call?". The online event `option_uc_checkup` counts how often it's chosen.
 
 ## Landing page images
 - The photos in `public/img/` (bathroom, kitchen tap, AC bedroom, phone at the sink) are **AI-generated illustrations** made for this prototype. They are not Urban Company photos and do not show real customers, homes or professionals.

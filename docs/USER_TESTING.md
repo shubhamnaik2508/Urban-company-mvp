@@ -1,4 +1,4 @@
-# User-testing kit: 8–10 Dec 2026 (Part 6)
+# User testing: kit and results, run by 7 Dec 2026 (Part 6)
 
 **Goal:** with **at least 5 people from the segment**, find out whether Home Check
 1. **helps them decide** what to do about a real home problem, and
