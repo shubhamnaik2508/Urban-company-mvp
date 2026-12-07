@@ -115,7 +115,7 @@ export default function ScrollStory() {
             <span className="tag" style={{ width: "fit-content" }}>Needs a plumber</span>
             <strong>Kitchen tap needs repair or part replacement</strong>
             <span className="hint">Who Urban Company would send</span><span className="ps-line">Urban Company says all its plumbers are background verified.</span>
-            <span className="hint">Your choice</span><span className="ps-line"><b>1.</b> Book it yourself on Urban Company <b>2.</b> Call a plumber you know</span>
+            <span className="hint">Your choice</span><span className="ps-line"><b>1.</b> Have Urban Company check it first <b>2.</b> Book it yourself <b>3.</b> Call a plumber you know</span>
           </motion.div>
           <div className="ps-progress"><motion.span style={{ width: bar }} /></div>
         </div>

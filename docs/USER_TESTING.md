@@ -50,3 +50,8 @@ Then the **Single Ease Question** (1–7): "Overall, how easy or difficult was t
 
 ## After each session
 Log: issue → evidence (what they did or said) → severity (P0–P3) → change → retest. Fix P0/P1 issues between sessions and note which participants saw which version.
+
+## Changes after testing
+| Date | Change | Evidence | Who saw it |
+|---|---|---|---|
+| 7 Dec 2026 | When a professional is needed for plumbing, electrical, AC, RO, washing machine or fridge, the first option is now **"Have Urban Company check it first"**: a professional checks it at home and quotes before any work. A box above the options shows how that check-up works, in Urban Company's own words with source links. "Book it yourself" becomes "Know the exact job? Book it yourself on Urban Company". | U2 and U5 kept their local person after a clear answer ([RISKS.md](RISKS.md) #1). **Our reasoning, not a finding:** when nobody knows yet what the job is, the local person can "come and see it", and Home Check showed no Urban Company equivalent, though Urban Company publishes one. | Not seen by any participant yet: sessions before 7 Dec used the earlier version. Retest with task 4 ("Now, who would you call?") and count `option_uc_checkup`. |

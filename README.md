@@ -50,6 +50,14 @@ The customer then chooses. Nothing is booked and no one is contacted.
   - Home Check shows each figure with the page it came from and doesn't pick one.
 - Not covered: microwaves, dishwashers and other appliances.
 
+## "Have Urban Company check it first" (added 7 Dec 2026)
+- **Why:** a clear answer alone didn't move everyone. In the user tests, U2 and U5 kept their local person after a clear answer ([docs/RISKS.md](docs/RISKS.md) #1). When someone doesn't know what the job is, the local person's offer is "I'll come and see it". Urban Company publishes the same thing for six services, and Home Check didn't show it.
+- **What changed:** when the verdict is "needs a professional" for plumbing, electrical, AC, water purifier, washing machine or fridge, the first option is now **"Have Urban Company check it first"**. A professional checks the problem at home and quotes before any work. Above the options, a box shows how that check-up works, in Urban Company's own words, with source links.
+- **The second option changes:** "Book it yourself on Urban Company" becomes "Know the exact job? Book it yourself on Urban Company". "Call the person you already know" and "Decide later" stay.
+- **Charges, without amounts:** for plumbing, washing machines and fridges, Urban Company's pages say a visit or inspection charge applies if you don't take the work. Home Check says so. For the other three it says to check the page. No prices are shown.
+- **When it never appears:** for any verdict other than "needs a professional" (including "Need a bit more detail"); when the last booking may still cover the same job; when the customer asked to buy a purifier; for pest control, cleaning and beauty, where no published check-up was read.
+- **Not tested with users yet.** Whether it changes "who would you call?" is unknown. The online event `option_uc_checkup` counts how often it's chosen.
+
 ## Landing page images
 - The photos in `public/img/` (bathroom, kitchen tap, AC bedroom, phone at the sink) are **AI-generated illustrations** made for this prototype. They are not Urban Company photos and do not show real customers, homes or professionals.
 - The "UC Urban Company" lockup is plain text, not Urban Company's logo file. The page is labelled "Concept · not an official app".
@@ -95,5 +103,5 @@ npm run eval                 # runs eval/cases.json through /api/check and write
 - **Problem definition:** checked in 5 need-episode interviews (30 Nov–3 Dec 2026), all with metro customers aged 27–32. They show a pattern, not how common it is. They also found a gap: appliances (washing machines, fridges) aren't covered yet.
 - **Eval expected outcomes:** drafted by Claude, then reviewed case by case by the Fellow ([eval/REVIEW.md](eval/REVIEW.md)): the first 55 on 29 Nov 2026, all agreed; the 21 added since (beauty, water purifier, washing machine and fridge) on 7 Dec, 20 agreed and 1 changed (A09, a vague washing-machine noise, no longer accepts “needs a professional”). The messages are synthetic. A second, independent reviewer (for example a mentor) would make this stronger.
 - **User tests:** not run yet (planned 8–10 Dec 2026, at least 5 people). The kit, success thresholds and results sheet are in [docs/USER_TESTING.md](docs/USER_TESTING.md).
-- **Knowledge pack coverage:** 11 service types and 140 cited facts. 49 quotes have been re-checked word for word against the live page: 2 warranty quotes, the 10 "who would come" quotes, the 21 beauty, purifier-purchase and NHS quotes, and the 16 washing-machine and fridge quotes from Urban Company's pages. The rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
+- **Knowledge pack coverage:** 11 service types and 146 cited facts. 55 quotes have been re-checked word for word against the live page: 2 warranty quotes, the 10 "who would come" quotes, the 21 beauty, purifier-purchase and NHS quotes, the 16 washing-machine and fridge quotes from Urban Company's pages, and 6 check-up and visit-charge quotes (7 Dec). The rest show their source links. Some guidance comes from non-Indian bodies (EPA, NFPA, NSW).
 - **What the prototype can measure:** it cannot measure real repeat bookings. That needs Urban Company's data and the experiment in docs/METRICS.md.

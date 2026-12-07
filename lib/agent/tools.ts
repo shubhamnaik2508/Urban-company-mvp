@@ -1,7 +1,7 @@
 // Tool registry for the Home Check agent. Every tool is READ-ONLY or LOCALLY COMPUTED.
 // There is deliberately no booking, payment, messaging or account tool, so the agent cannot take those actions.
 import { z } from "zod";
-import { CATEGORY_IDS, categoryById, CATEGORIES, factsFor, FACTS, SAFETY_RULES, FORBIDDEN_RULES, UNCOVERED, VERIFIED_LIVE, NAMES_APPLIANCE, NAMES_AC, APPLIANCE_IDS, type CategoryId, type Fact } from "../kb";
+import { CATEGORY_IDS, categoryById, CATEGORIES, factsFor, factById, CHECKUPS, FACTS, SAFETY_RULES, FORBIDDEN_RULES, UNCOVERED, VERIFIED_LIVE, NAMES_APPLIANCE, NAMES_AC, APPLIANCE_IDS, type CategoryId, type Fact } from "../kb";
 import { householdById } from "../demo";
 
 export const Cat = z.enum(CATEGORY_IDS);
@@ -123,11 +123,21 @@ export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurch
   const noun = categoryById(category)?.noun ?? "a professional";
   const checkOn = checkAgainInDays ? addDays(checkAgainInDays) : null;
   const opts: { id: string; title: string; detail: string; href?: string }[] = [];
+  let checkup: { listing: string | null; facts: ShownFact[]; url: string } | null = null;
   if (verdict === "needs_professional") {
     // A repeat fault inside the last booking's published cover is raised on that booking, not booked again.
     if (sameJobCovered) opts.push({ id: "uc_last_booking", title: "Raise it on your last booking", detail: "In the Urban Company app's Help section for that booking. It may be covered; nothing is raised from here." });
+    // Check first, quote before work: Urban Company's own published answer to "I don't know what it needs yet",
+    // which is when people call the local person who "comes and sees it". Not offered when they asked to buy.
+    const cu = category && !sameJobCovered && !buyPage ? CHECKUPS[category] : undefined;
+    const cuFacts = cu ? cu.factIds.map((id) => factById(id)).filter((f): f is Fact => !!f) : [];
+    if (cu && cuFacts.length === cu.factIds.length) {
+      checkup = { listing: cu.listing ?? null, facts: cuFacts.map(show), url: cuFacts[0].source_url };
+      const choose = cu.listing ? ` On that page, choose "${cu.listing}".` : "";
+      opts.push({ id: "uc_checkup", title: "Have Urban Company check it first", detail: `${cu.does} ${cu.charge ?? "See the page for any visit charge before you book."}${choose} Nothing is booked from here.`, href: checkup.url });
+    }
     if (buyPage && !sameJobCovered) opts.push({ id: "uc_buy", title: "Compare Urban Company's NATIVE purifiers yourself", detail: "Opens Urban Company's public page. Nothing is bought from here.", href: buyPage.url });
-    if (page && !sameJobCovered) opts.push({ id: "uc_self", title: buyPage ? "Book a check-up or installation yourself on Urban Company" : "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
+    if (page && !sameJobCovered) opts.push({ id: "uc_self", title: buyPage ? "Book a check-up or installation yourself on Urban Company" : checkup ? "Know the exact job? Book it yourself on Urban Company" : "Book it yourself on Urban Company", detail: "Opens Urban Company's public page. Nothing is booked from here.", href: page.url });
     opts.push({ id: "usual", title: `Call ${noun} you already know`, detail: "Use the questions above to judge the job." });
     opts.push({ id: "later", title: "Decide later", detail: "Keep this plan on this phone." });
   } else if (verdict === "wait_and_check") {
@@ -140,7 +150,7 @@ export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurch
   } else if (verdict === "need_more_info") {
     opts.push({ id: "answer", title: "Answer one question", detail: "Add the detail and check again." });
   }
-  return { options: opts, checkOn };
+  return { options: opts, checkOn, checkup };
 }
 
 // ---------------- system rules (always run, not chosen by the model) ----------------

@@ -12,6 +12,7 @@ export type Reason = { text: string; source: { kind: "customer" | "booking" | "f
 export type CheckResult = {
   mode: "ai" | "rule" | "fallback"; fallbackReason?: string; verdict: VerdictT; headline: string; reasons: Reason[]; whatToDo: string[]; questions: string[];
   promises: ShownFact[]; pros?: ShownFact[]; promisesPage: { url: string; label: string } | null; options: { id: string; title: string; detail: string; href?: string }[]; checkOn: string | null;
+  checkup?: { listing: string | null; facts: ShownFact[]; url: string } | null; // only with the uc_checkup option
   clarifyingQuestion: string | null; cannotConfirm: string[]; declines: { kind: string; reply: string }[]; category: { id: CategoryId; label: string } | null;
   lastJob: { service: string; completedOn: string; daysSince: number; sameCategory: boolean } | null; warranty: ReturnType<typeof check_warranty_window> | null;
   photo?: { sent: boolean; observations: string[]; personalInfo: boolean } | null;
@@ -221,7 +222,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   if (events.length) add({ step: "guards", kind: "guard", why: "Rules applied in code after the model.", summary: events.join("; "), ms: 0, selectedBy: "system" });
 
   return {
-    mode: "ai", verdict, headline, reasons, whatToDo, questions: showQuestions, promises: showPromises, pros: showPromises.length ? (promises?.pros ?? []) : [], promisesPage: showPromises.length ? (promises?.page ?? null) : null, options: plan.options, checkOn: plan.checkOn,
+    mode: "ai", verdict, headline, reasons, whatToDo, questions: showQuestions, promises: showPromises.filter((p) => !plan.checkup?.facts.some((c) => c.id === p.id)), pros: showPromises.length ? (promises?.pros ?? []) : [], promisesPage: showPromises.length ? (promises?.page ?? null) : null, options: plan.options, checkOn: plan.checkOn, checkup: plan.checkup,
     clarifyingQuestion: verdict === "need_more_info" ? ans.clarifying_question ?? "Can you describe what you're seeing?" : null, cannotConfirm: [...ans.cannot_confirm, ...(match.uncoveredService ? [`Home Check doesn't have checked information on ${match.uncoveredService} yet.`] : [])].slice(0, 3),
     declines, category: category ? { id: category, label: categoryById(category)!.label } : null,
     lastJob: ctx.lastJob ? { service: ctx.lastJob.service, completedOn: ctx.lastJob.completedOn, daysSince: ctx.lastJob.daysSince, sameCategory } : null, warranty: warranty?.applies ? { ...warranty, scopeNotes: relevant_scope_notes(warranty.scopeNotes, clean) } : null,

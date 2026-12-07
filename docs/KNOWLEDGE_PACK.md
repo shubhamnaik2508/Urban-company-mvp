@@ -1,10 +1,10 @@
 # Knowledge pack (`lib/kb/facts.json`)
 
-- **What it is:** 140 facts on 11 service types (AC, RO, pest control, cleaning, plumbing, electrical, washing machine, refrigerator, salon for women, spa for women, salon for men). Research agents collected them from pages they actually opened: 106 on 29 Nov 2026, and 34 appliance facts on 3 Dec 2026.
+- **What it is:** 146 facts on 11 service types (AC, RO, pest control, cleaning, plumbing, electrical, washing machine, refrigerator, salon for women, spa for women, salon for men). Research agents collected them from pages they actually opened: 106 on 29 Nov 2026, and 34 appliance facts on 3 Dec 2026. Claude added 6 check-up facts on 7 Dec 2026, read in a browser.
   - Every fact has a verbatim quote (≤ 25 words), its source URL and a confidence level.
   - Low-confidence facts are excluded at load time.
 - **Urban Company facts:** taken from 8 public, logged-out pages (no login, no app, no crawling). They are read at build time only; the app never fetches Urban Company.
-- **Re-checked word for word against the live page:** `ac-uc-1` (30-day warranty on AC services), `ac-uc-2` (90-day revisit) the 10 "who would come" facts below, and the 21 beauty, purifier-purchase and NHS facts. All are shown with a "Checked" tag.
+- **Re-checked word for word against the live page:** `ac-uc-1` (30-day warranty on AC services), `ac-uc-2` (90-day revisit) the 10 "who would come" facts below, the 21 beauty, purifier-purchase and NHS facts, the 16 washing-machine and fridge facts, and the 6 check-up facts. All are shown with a "Checked" tag (55 in all).
 - **Beauty and buying a purifier (21 facts, read live on 29 Nov 2026):**
   - Urban Company's Salon for Women, Spa for Women, Salon for Men, Massage for Men and NATIVE purchase pages: hygiene (fresh wax sticks, disposables, gloves, single-use blades), what to tell the professional (allergies, pregnancy, health conditions), therapist gender, and what each page says about its professionals.
   - NHS "Hair dye reactions": emergency signs, what to do for a mild reaction, and the 48-hour strand test.
@@ -23,8 +23,13 @@
     - Safety: unplug before cleaning; don't repair it yourself; for a fridge gas smell, no sparks and let air in; earthing.
     - The research agent checked each quote against the page text. Claude re-checked 6 of the 18 in a browser, and all matched.
   - **Two new safety rules run before any AI:** a gas smell from the fridge (LG's steps, not the LPG advice) and a shock from the fridge (earthing).
-  - **Left out on purpose:** all prices, the inspection charge and the labour charge.
+  - **Left out on purpose:** all prices, and the amounts of the inspection and labour charges.
   - **Not found:** how long a fridge takes to cool after a power cut (the nearest is LG's "1 to 2 hours" after plugging in), a door-gasket interval, and the refrigerant's name.
+- **Check it first (6 facts, read in a browser on 7 Dec 2026, all tagged "Checked"):** for the "Have Urban Company check it first" option (`CHECKUPS` in `lib/kb/index.ts`).
+  - New: `plumb-uc-6` and `plumb-uc-7` (the "Plumber consultation": a plumber assesses on arrival and quotes before work; only a visiting charge if no service is taken), `fridge-uc-9` and `fridge-uc-10` ("Refrigerator check-up": a quote you can accept or decline; inspection charges if you decline), `ac-uc-7` (the "AC repair" listing starts with a complete check-up) and `wm-uc-9` (an inspection charge if you take nothing beyond the inspection).
+  - Reused: `elec-uc-1` ("Electrician consultation": assesses on arrival, quote before work), `wm-uc-3` ("Washing machine check-up": a quote you approve before repair) and `ro-uc-5` (book a repair check-up for leaks, low flow, noise or bad taste). `elec-uc-1` and `ro-uc-5` are not re-checked yet and show no "Checked" tag.
+  - **Left out on purpose:** every amount ("Starts at", visiting and inspection charges). Home Check says a charge applies, never how much.
+  - **Not found:** a named RO check-up listing, and any line on what the electrician, AC or RO visit costs if you decline the work. For those three, Home Check says to check the page.
 - **Who Urban Company would send (topic `uc_pros`, 19 facts: 10 home, 5 beauty, 4 appliance):** read live in a browser on 29 Nov 2026 from the same 6 category pages.
   - Plumbing, AC, cleaning and RO pages say their professionals are background verified, trained or quality-checked.
   - The RO page says each spare part's barcode is scanned to confirm it is genuine.

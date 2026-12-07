@@ -446,6 +446,13 @@ export default function HomeCheckApp({ households, categories }: { households: H
 
                       {result.cannotConfirm.length ? <div className="notice"><strong>We couldn&apos;t confirm</strong><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{result.cannotConfirm.map((x) => <li key={x}>{x}</li>)}</ul></div> : null}
 
+                      {result.checkup && result.options.some((o) => o.id === "uc_checkup") ? (
+                        <motion.section {...anim(4)} className="promise pros" aria-labelledby="checkup-h"><strong id="checkup-h">How Urban Company&apos;s check-up works</strong>
+                          <ul className="reasons">{result.checkup.facts.map((p) => <li key={p.id}>{p.text} <a href={p.url} target="_blank" rel="noreferrer noopener">Source<External /></a>{p.checked ? <span className="tag ok" style={{ marginLeft: 6 }}>Checked {fmt(p.checked)}</span> : null}</li>)}</ul>
+                          <span className="hint">These are Urban Company&apos;s own words{result.checkup.listing ? <>, from its &ldquo;{result.checkup.listing}&rdquo; service</> : null}. Use it when you don&apos;t know yet what the job is. Any visit or inspection charge is shown on its page; Home Check shows no prices.</span>
+                        </motion.section>
+                      ) : null}
+
                       {result.options.length ? (
                         <motion.section {...anim(5)} className="stack" aria-labelledby="opts"><h3 id="opts">Your choice</h3>
                           <div className="options">{result.options.map((o) => o.href ? (

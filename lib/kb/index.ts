@@ -8,7 +8,9 @@ export type Fact = { id: string; category: string; topic: Topic; statement: stri
 // Everything else was read by the research agent on 29 Nov 2026 and is shown with its link.
 export const VERIFIED_LIVE: Record<string, string> = Object.fromEntries(["ac-uc-1", "ac-uc-2", "salonw-uc-1", "salonw-uc-2", "salonw-uc-3", "salonw-uc-4", "salonw-uc-5", "salonw-uc-8", "salonw-uc-6", "salonw-uc-7", "spaw-uc-2", "spaw-uc-3", "spaw-uc-4", "spaw-uc-1", "men-uc-1", "men-uc-2", "men-uc-3", "men-uc-4", "men-uc-5", "ro-uc-8", "beauty-safety-1", "beauty-safety-2", "beauty-safety-3", "plumb-uc-4", "plumb-uc-5", "ac-uc-5", "ac-uc-6", "clean-uc-5", "clean-uc-6", "ro-uc-6", "ro-uc-7", "elec-uc-3", "pest-uc-5"].map((id) => [id, "2026-11-29"]).concat(
   // Washing machine and refrigerator pages, read in a browser on 3 Dec 2026.
-  ["wm-uc-1", "wm-uc-2", "wm-uc-3", "wm-uc-4", "wm-uc-5", "wm-uc-6", "wm-uc-7", "wm-uc-8", "fridge-uc-1", "fridge-uc-2", "fridge-uc-3", "fridge-uc-4", "fridge-uc-5", "fridge-uc-6", "fridge-uc-7", "fridge-uc-8"].map((id) => [id, "2026-12-03"])));
+  ["wm-uc-1", "wm-uc-2", "wm-uc-3", "wm-uc-4", "wm-uc-5", "wm-uc-6", "wm-uc-7", "wm-uc-8", "fridge-uc-1", "fridge-uc-2", "fridge-uc-3", "fridge-uc-4", "fridge-uc-5", "fridge-uc-6", "fridge-uc-7", "fridge-uc-8"].map((id) => [id, "2026-12-03"]),
+  // Check-up and visit-charge lines on the plumber, refrigerator, AC and washing machine pages, read in a browser on 7 Dec 2026.
+  ["plumb-uc-6", "plumb-uc-7", "fridge-uc-9", "fridge-uc-10", "ac-uc-7", "wm-uc-9"].map((id) => [id, "2026-12-07"])));
 export const RETRIEVED_ON: string = (pack as { retrieved_on: string }).retrieved_on;
 
 export const FACTS: Fact[] = (pack as { facts: Fact[] }).facts.filter((f) => f.confidence !== "low");
@@ -51,6 +53,21 @@ export function factsFor(category: CategoryId, topics: Topic[], limit = 4): Fact
 export function factById(id: string) {
   return FACTS.find((f) => f.id === id) ?? null;
 }
+
+// Services where Urban Company's own public page says a professional checks the problem first, before any work.
+// Offered only when a professional is needed, so a person who doesn't know the exact job can still use Urban Company.
+// listing = the service's name on that page (read 2-7 Dec 2026; left out for RO, where no listing name was read).
+// does and charge are plain rewordings of factIds only; charge is left out where the page read gave no line on it.
+// No amounts, ever.
+export type Checkup = { listing?: string; does: string; charge?: string; factIds: string[] };
+export const CHECKUPS: Partial<Record<CategoryId, Checkup>> = {
+  plumbing: { listing: "Plumber consultation", does: "A plumber looks at it at home and gives a quote before any work.", charge: "If you take no service, Urban Company says you pay just a visiting charge.", factIds: ["plumb-uc-6", "plumb-uc-7"] },
+  electrical: { listing: "Electrician consultation", does: "An electrician looks at it at home and gives a quote before any work.", factIds: ["elec-uc-1"] },
+  washing_machine: { listing: "Washing machine check-up", does: "A technician finds the fault first and gets your OK on a quote before any repair.", charge: "If you take nothing beyond the check-up, Urban Company says an inspection charge applies.", factIds: ["wm-uc-3", "wm-uc-9"] },
+  refrigerator: { listing: "Refrigerator check-up", does: "A technician checks the fridge, then quotes for the work. You can say yes or no.", charge: "If you say no to the work, Urban Company says you pay the inspection charge.", factIds: ["fridge-uc-9", "fridge-uc-10"] },
+  ac_service: { listing: "AC repair", does: "A technician does a complete check-up to find the fault before any repair.", factIds: ["ac-uc-7"] },
+  water_purifier_ro: { does: "Urban Company's page says to book a repair check-up for leaks, low water flow, odd noises, bad taste or any other fault.", factIds: ["ro-uc-5"] },
+};
 
 // Hazard rules run BEFORE any model call. A match always produces the safety outcome, with or without AI.
 export const SAFETY_RULES: { id: string; re: RegExp; factIds: string[]; title: string }[] = [
