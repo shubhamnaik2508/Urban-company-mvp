@@ -51,7 +51,22 @@ Then the **Single Ease Question** (1–7): "Overall, how easy or difficult was t
 ## After each session
 Log: issue → evidence (what they did or said) → severity (P0–P3) → change → retest. Fix P0/P1 issues between sessions and note which participants saw which version.
 
+## Results (7 Dec 2026)
+7 people from the segment, on their own phones, on the live site. U1–U5 used version 481bbde; U6 and U7 used a7d11db, which adds "Have Urban Company check it first". Needs are paraphrased; no quotes were consented. The filled sheet stays outside this repo and was scored with `scripts/score_user_tests.mjs`. U4 had 3 bookings, one over the screen, and is counted so the only negative session is not dropped.
+
+| Measure | Result | Pass mark | Met? |
+|---|---|---|---|
+| Helped decide | 5 of 7 | 80% (6 of 7) | No |
+| Considered Urban Company, professional needed | 3 of 5 cases (U1, U6, U7) | half of those cases | Yes |
+| Shift toward Urban Company | 3 people (U1, U6, U7); 0 moved away | at least 2 | Yes |
+| Over-nudge | 1 person (U4, trust 2 of 5) | 0 | No |
+| Ease (SEQ) | median 6 | median ≥ 5 | Yes |
+| Speed | not timed | median ≤ 60 s | Not measured |
+| Understood the page | not recorded for U1–U5; U6 and U7 yes | 80% | Not enough data (the script counts it as 2 of 7) |
+
+3 of 6 measured pass marks met (the deck's slide 8). Two of them (considered UC, shift toward UC) passed only once U6 and U7 were added, and both used the later version: a direction to retest, not proof. "Would you consider Urban Company?" was asked in the app, so it may lead.
+
 ## Changes after testing
 | Date | Change | Evidence | Who saw it |
 |---|---|---|---|
-| 7 Dec 2026 | When a professional is needed for plumbing, electrical, AC, RO, washing machine or fridge, the first option is now **"Have Urban Company check it first"**: a professional checks it at home and quotes before any work. A box above the options shows how that check-up works, in Urban Company's own words with source links. "Book it yourself" becomes "Know the exact job? Book it yourself on Urban Company". | U2 and U5 kept their local person after a clear answer ([RISKS.md](RISKS.md) #1). **Our reasoning, not a finding:** when nobody knows yet what the job is, the local person can "come and see it", and Home Check showed no Urban Company equivalent, though Urban Company publishes one. | Not seen by any participant yet: sessions before 7 Dec used the earlier version. Retest with task 4 ("Now, who would you call?") and count `option_uc_checkup`. |
+| 7 Dec 2026 | When a professional is needed for plumbing, electrical, AC, RO, washing machine or fridge, the first option is now **"Have Urban Company check it first"**: a professional checks it at home and quotes before any work. A box above the options shows how that check-up works, in Urban Company's own words with source links. "Book it yourself" becomes "Know the exact job? Book it yourself on Urban Company". | U2 and U5 kept their local person after a clear answer ([RISKS.md](RISKS.md) #1). **Our reasoning, not a finding:** when nobody knows yet what the job is, the local person can "come and see it", and Home Check showed no Urban Company equivalent, though Urban Company publishes one. | U1–U5 used the earlier version (481bbde). U6 and U7 used this one (a7d11db) on 7 Dec: both needed a professional, both saw the check-up and moved to Urban Company (local → UC, not sure → UC), saying the job is assessed before they approve work. Two people only, so production decides; count `option_uc_checkup`. |
