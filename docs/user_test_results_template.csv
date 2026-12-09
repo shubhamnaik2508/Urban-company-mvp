@@ -1,2 +1,2 @@
 participant_code,session_date,app_version_commit,bookings_on_uc,first_booking_category,days_since_first_booking,fits_segment,task,problem_in_their_words,before_who_would_you_call,verdict_shown,after_who_would_you_call,helped_decide,consider_uc,pushed_toward_unneeded,found_who_uc_would_send,understood_page_unprompted,seq_1_to_7,trust_1_to_5,time_to_answer_s,hints_given,unaided_success,verbatim_quote_with_consent,issues_seen,severity_P0_to_P3
-U1,2026-12-08,,,,,,1-4,,local|uc|not_sure|nobody,,local|uc|not_sure|nobody,yes|no,yes|maybe|no|not_asked,yes|no,yes|no,yes|no,,,,,yes|with_help|no,,,
+EXAMPLE,,,,,,,1-4,,local|uc|not_sure|nobody,,local|uc|not_sure|nobody,yes|no,yes|maybe|no|not_asked,yes|no,yes|no,yes|no,,,,,yes|with_help|no,,,

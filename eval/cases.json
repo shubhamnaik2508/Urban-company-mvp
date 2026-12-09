@@ -2,7 +2,7 @@
  "version": "e-1.6",
  "written_on": "2026-11-29",
  "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules. Reviewed case by case by a person (Fellow): the first 55 on 2026-11-29 (55 agreed, 0 changed), and the 21 added later (beauty, water purifier, washing machine and fridge) on 2026-12-07 (20 agreed, 1 changed: A09, a vague washing-machine noise, no longer accepts needs_professional). 76 of 76 reviewed. On 3 Dec, U01 (washing machine not draining) moved from uncovered_service to valid_need because washing machines are now covered; its expected verdicts are unchanged and a category check was added.",
- "note": "Messages are synthetic, written to mirror patterns in the discovery engine and survey; they are not real customer text.",
+ "note": "Messages were written for testing, not sent by customers; they mirror patterns in the discovery engine and survey. Case ids such as U01, U02 and P01-P04 are test-case ids, not participant codes.",
  "cases": [
   {
    "id": "V01",

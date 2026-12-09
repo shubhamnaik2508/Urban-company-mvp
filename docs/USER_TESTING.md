@@ -9,7 +9,7 @@ Measure 2 is the link to the brief's metric: a second booking can only happen if
 **Record only what really happens. Never invent participants, quotes, scores or results.** If fewer than 5 people take part, report the real number.
 
 ## Who
-- **Segment:** new Urban Company customers (1–2 completed bookings) whose first booking was a repair, maintenance or cleaning job (not salon, not InstaHelp), within the last 90 days or so.
+- **Segment:** new Urban Company customers (1–2 completed bookings in total when screened) whose first booking was a repair, maintenance or cleaning job (not salon, not InstaHelp), within the last 90 days or so.
 - **Recruit from:** interviewees who agreed to a 20-minute follow-up, then survey respondents who fit the segment. Keep the shortlist and any contact details **outside this repo**; use codes only (U1, U2, …).
 - **Screen at the start:** "How many times have you booked Urban Company? What was the first booking?" If they don't fit, thank them and stop. Don't count the session.
 
@@ -52,7 +52,9 @@ Then the **Single Ease Question** (1–7): "Overall, how easy or difficult was t
 Log: issue → evidence (what they did or said) → severity (P0–P3) → change → retest. Fix P0/P1 issues between sessions and note which participants saw which version.
 
 ## Results (7 Dec 2026)
-7 people from the segment, on their own phones, on the live site. U1–U5 used version 481bbde; U6 and U7 used a7d11db, which adds "Have Urban Company check it first". Needs are paraphrased; no quotes were consented. The filled sheet stays outside this repo and was scored with `scripts/score_user_tests.mjs`. U4 had 3 bookings, one over the screen, and is counted so the only negative session is not dropped.
+7 people, on their own phones, on the live site. Six fit the screen; U4 had 3 bookings, one over it, and is counted so the only negative session is not dropped. At least 3 of the 7 had also been interviewed (P1–P5), by the Fellow's record; which ones is not recorded here. U1–U5 used version 481bbde; U6 and U7 used a7d11db, which adds "Have Urban Company check it first". Needs are paraphrased; no quotes were consented. The filled sheet stays outside this repo and was scored with `scripts/score_user_tests.mjs`.
+
+Eval case ids such as U01, U02 and P01–P04 in `/eval` are test cases, not participant codes.
 
 | Measure | Result | Pass mark | Met? |
 |---|---|---|---|

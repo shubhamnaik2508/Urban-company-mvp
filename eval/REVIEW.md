@@ -1,6 +1,6 @@
 # Reviewing the eval's expected answers (about 30–40 minutes)
 
-The expected outcomes in `cases.json` were drafted by Claude, and the test messages are synthetic. A person has to check them, or mentors can fairly say the suite only grades the AI against itself.
+The expected outcomes in `cases.json` were drafted by Claude, and the test messages were written for testing, not sent by customers. A person has to check them, or mentors can fairly say the suite only grades the AI against itself.
 
 **Who:** you (the Fellow) or, better, someone outside the build: a mentor, or a peer who has booked home services. Use a role (Fellow, Mentor, Peer), not a name.
 

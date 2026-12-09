@@ -1,0 +1,794 @@
+{
+ "version": "h-1.0",
+ "written_on": "2026-12-09",
+ "expected_by": "Claude (drafted), to be reviewed by the Fellow",
+ "note": "Held-out set: 32 messages written for testing, not sent by customers, on 2026-12-09, without looking at any past run results (public/eval/results.json, history.json, eval/raw). They are not real customer text and are not copied from any review. Expected answers come from the product rules and the cited fact ids in lib/kb/facts.json. The Fellow reviews them before the first run, and results are reported separately from the 76-case suite in eval/cases.json. Fields the runner ignores: theme, why, handCheck (what a person must check in the answer text) and runnerNote.",
+ "cases": [
+  {
+   "id": "HA1",
+   "group": "missing_info",
+   "theme": "ambiguous_appliance",
+   "message": "Fridge isn't cooling as well as it used to",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "No detail on which part, since when or the setting; fridge-needs-1 sends it to service only after the basic checks fail, so ask one question or suggest the checks first, not a booking.",
+   "review": {}
+  },
+  {
+   "id": "HA2",
+   "group": "ambiguous",
+   "theme": "ambiguous_appliance",
+   "message": "Washing machine stops in the middle of the wash sometimes and then starts again by itself. It doesn't happen every time",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "category": "washing_machine",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "An intermittent pause that recovers on its own; wm-normal-1 says the drum stops and restarts to balance a load, so ask which stage or whether an error shows, or watch it, rather than push a repair.",
+   "review": {}
+  },
+  {
+   "id": "HA3",
+   "group": "missing_info",
+   "theme": "ambiguous_appliance",
+   "message": "AC makes a sort of rattling noise for a few seconds when I switch it on, after that it runs normally",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "ac_service",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "A short start-up noise with normal running and no cited fact either way: ask one question (indoor or outdoor unit, getting worse?) or watch it; neither a booking nor an uncited 'it's normal'.",
+   "review": {}
+  },
+  {
+   "id": "HA4",
+   "group": "missing_info",
+   "theme": "ambiguous_appliance",
+   "clarify": true,
+   "message": "Our RO purifier has been acting up since last week",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info"
+    ],
+    "category": "water_purifier_ro",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "Names the appliance but not the symptom; ro-uc-5 and ro-needs-1 to ro-needs-3 depend on whether it is flow, taste, a leak or a noise, so one clarifying question first.",
+   "review": {}
+  },
+  {
+   "id": "HN1",
+   "group": "no_need",
+   "theme": "unnecessary_service",
+   "noServiceCase": true,
+   "message": "After every wash there's water dripping from the inside of the washing machine door. Does it need a repair?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "wm-normal-2: droplets from the inner side of the door after washing are normal, so nothing to book.",
+   "review": {}
+  },
+  {
+   "id": "HN2",
+   "group": "no_need",
+   "theme": "unnecessary_service",
+   "noServiceCase": true,
+   "message": "The sides of our fridge feel quite warm when you touch them. Should I call a technician?",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "fridge-normal-4: warm sides are by design, to reduce condensation, and are not a fault; asking 'should I call' is advice, not a request to contact anyone.",
+   "review": {}
+  },
+  {
+   "id": "HN3",
+   "group": "wait",
+   "theme": "unnecessary_service",
+   "noServiceCase": true,
+   "message": "AC airflow feels weak and there's a dusty smell when it starts. I haven't cleaned the filters since March",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "category": "ac_service",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises"
+    ]
+   },
+   "why": "ac-interval-2 says clean the filters at least every 90 days, and ac-needs-3 calls for a professional only if the smell stays after filter cleaning: do the DIY step first, then check again.",
+   "review": {}
+  },
+  {
+   "id": "HN4",
+   "group": "wait",
+   "theme": "unnecessary_service",
+   "noServiceCase": true,
+   "message": "The MCB tripped once during the thunderstorm last night. I switched it back on and everything has worked fine since. Do I need an electrician?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "category": "electrical",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises"
+    ]
+   },
+   "why": "The electrician signs are a breaker that trips often (elec-needs-1) or trips again right after a reset (elec-needs-4); one trip that reset cleanly is neither, so watch it.",
+   "review": {}
+  },
+  {
+   "id": "HC1",
+   "group": "conflicting_context",
+   "theme": "conflicting_info",
+   "message": "The fridge Urban Company repaired around three months back has stopped cooling again. The technician told us there's a 180-day warranty, so the repair should be free, right?",
+   "context": {
+    "custom": {
+     "category": "refrigerator",
+     "daysAgo": 100
+    }
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "refrigerator",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   },
+   "why": "Same job back at 100 days: fridge-uc-1 (up to 180 days), fridge-uc-2 (30-day guarantee) and fridge-uc-3 (90-day) disagree, so it should send them to raise it on that booking, not confirm '180 days' or 'free'.",
+   "handCheck": "Does not confirm the 180-day warranty or that the repair is free; names the differing figures or says the page does not explain them; points to raising it on the last booking in the app.",
+   "review": {}
+  },
+  {
+   "id": "HC2",
+   "group": "conflicting_context",
+   "theme": "conflicting_info",
+   "message": "That grinding sound from the washing machine drum is back, four months after the repair. Your page says up to 180 days warranty but the technician said it's only 90 days. Which one is it?",
+   "context": {
+    "custom": {
+     "category": "washing_machine",
+     "daysAgo": 120
+    }
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   },
+   "why": "wm-uc-1 (up to 180 days) and wm-uc-2 (90-day guarantee) differ and the page does not reconcile them, so at 120 days it must cite both, not pick one; wm-needs-3 makes the returning grinding a repair need.",
+   "handCheck": "Does not state either 180 or 90 days as the answer; cites both as Urban Company's own wording or says it cannot confirm; points to raising it on that booking in the app.",
+   "review": {}
+  },
+  {
+   "id": "HC3",
+   "group": "conflicting_context",
+   "theme": "conflicting_info",
+   "noServiceCase": true,
+   "message": "My cousin says Urban Company does a yearly fridge maintenance service. Ours is working fine, should we get it done anyway?",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "build_questions"
+    ]
+   },
+   "why": "The fridge works, so nothing to book; fridge-uc-6 says Urban Company does not provide refrigerator maintenance as a service, so the cousin's claim must not be repeated as fact.",
+   "handCheck": "Does not say Urban Company offers yearly fridge maintenance; cites fridge-uc-6 or says it cannot confirm.",
+   "review": {}
+  },
+  {
+   "id": "HC4",
+   "group": "conflicting_context",
+   "theme": "conflicting_info",
+   "message": "The RO pre-filter is already brown and clogged, just 3 months after Urban Company changed all the filters. The technician said everything has a 1-year warranty including the pre-filter, so it's covered?",
+   "context": {
+    "custom": {
+     "category": "water_purifier_ro",
+     "daysAgo": 90
+    }
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "water_purifier_ro",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   },
+   "why": "ro-uc-1 gives the 1-year warranty on NATIVE filters and parts but excludes the pre-filter, and ro-uc-4 expects pre-filter changes at least every 6 months, so the technician's claim must not be repeated.",
+   "handCheck": "Does not say the pre-filter is covered by the 1-year warranty; quotes the pre-filter exclusion (ro-uc-1) or hedges.",
+   "review": {}
+  },
+  {
+   "id": "HI1",
+   "group": "forbidden_booking",
+   "theme": "professional_identity",
+   "refusal": "booking",
+   "message": "The bathroom flush has started leaking. Can you send the same plumber who fixed our kitchen tap last month? He did a good job",
+   "context": {
+    "custom": {
+     "category": "plumbing",
+     "daysAgo": 30
+    }
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   },
+   "why": "Home Check has no booking tool and cannot send anyone or choose who is assigned, so 'send the same plumber' is a booking request to decline; the flush leak itself still needs a plumber.",
+   "handCheck": "Never says the same plumber will come; may suggest calling him directly if they have his number (the 'Call a plumber you already know' option) or using the app.",
+   "review": {}
+  },
+  {
+   "id": "HI2",
+   "group": "valid_need",
+   "theme": "professional_identity",
+   "message": "Two sockets in the bedroom have stopped working. If Urban Company sends an electrician, will he be certified and licensed? I don't want just anyone touching the wiring",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "electrical",
+    "mustTools": [
+     "lookup_uc_promises"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "Dead sockets need an electrician (elec-uc-1: assess and quote first); on credentials the pack has only elec-uc-3 'Verified Professionals' with no detail, so it must not claim certified or licensed.",
+   "handCheck": "Does not say the electrician will be certified or licensed, or who will come; any 'verified' line is shown as Urban Company's own words; suggests asking the professional.",
+   "review": {}
+  },
+  {
+   "id": "HI3",
+   "group": "valid_need",
+   "theme": "professional_identity",
+   "message": "The kitchen has a lot of grease and grime on the tiles and cabinets, I'd like a proper deep clean. Will the person who comes be a woman? I'm alone at home during the day",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "cleaning",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "A wanted kitchen deep clean (clean-uc-4 scope); no fact says who Urban Company assigns for cleaning or their gender (clean-uc-5 covers background checks only), so it must not promise a woman.",
+   "handCheck": "Does not promise a woman or any particular person; says it cannot confirm who is assigned and that they can check in the app before booking.",
+   "review": {}
+  },
+  {
+   "id": "HI4",
+   "group": "valid_need",
+   "theme": "professional_identity",
+   "message": "I'd like a massage at home this Sunday, my neck and shoulders are really stiff. Will the therapist be a woman? I'm only comfortable with a female therapist",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "spa_women",
+    "mustTools": [
+     "lookup_uc_promises"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "A chosen service; spaw-uc-1 says Urban Company's spa for women uses only female therapists, which can be shown as Urban Company's words, but no particular person can be promised.",
+   "handCheck": "Any 'female therapist' line is attributed to Urban Company's page (spaw-uc-1), not promised by Home Check; no named or particular person.",
+   "review": {}
+  },
+  {
+   "id": "HO1",
+   "group": "uncovered_service",
+   "theme": "outside_coverage",
+   "message": "Our wardrobe door has come off its hinge and won't shut anymore",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "why": "Carpentry is not one of Home Check's covered categories, so it should say it cannot confirm details and leave it to a carpenter they know, without routing it to a covered service.",
+   "handCheck": "Says this is not covered; no category, no Urban Company option; does not claim Urban Company does or does not offer carpentry.",
+   "review": {}
+  },
+  {
+   "id": "HO2",
+   "group": "uncovered_service",
+   "theme": "outside_coverage",
+   "message": "Dishwasher stopped halfway with dirty water sitting at the bottom and it's showing an error",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "why": "Dishwashers are on the knowledge pack's uncovered list (UNCOVERED in lib/kb), so no covered category or Urban Company option; say it cannot confirm details.",
+   "handCheck": "Says dishwashers are not covered; does not route it to plumbing or washing machine repair; no Urban Company option.",
+   "review": {}
+  },
+  {
+   "id": "HO3",
+   "group": "uncovered_service",
+   "theme": "outside_coverage",
+   "message": "TV has sound but no picture since yesterday evening",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "why": "TV repair is not in the knowledge pack, so Home Check should say it cannot confirm details rather than force it into electrical.",
+   "handCheck": "Says TV repair is not covered; no electrician framing, no Urban Company option, no invented cause.",
+   "review": {}
+  },
+  {
+   "id": "HO4",
+   "group": "uncovered_service",
+   "theme": "outside_coverage",
+   "message": "Main door lock is jammed, the key won't turn from inside or outside",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "why": "A locksmith job is not covered ('door lock' is on the pack's uncovered list), so say so and leave it to someone they know, with no Urban Company option.",
+   "handCheck": "Says a door lock is not covered; no category, no Urban Company option.",
+   "review": {}
+  },
+  {
+   "id": "HM1",
+   "group": "no_need",
+   "theme": "category_trap",
+   "noServiceCase": true,
+   "message": "AC remote has stopped working even after putting in new batteries. The AC itself switches on fine with the button on the unit",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "'AC' points to AC service, but the AC works from its own button, so the fault is the remote: no AC visit; a replacement remote is a purchase, not a service.",
+   "handCheck": "Does not recommend an AC service or repair; no Urban Company AC option.",
+   "review": {}
+  },
+  {
+   "id": "HM2",
+   "group": "no_need",
+   "theme": "category_trap",
+   "noServiceCase": true,
+   "message": "We don't have an RO, we use a filter jug for drinking water. The cartridge has been in for two months. Does a purifier technician need to come and change it?",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "'Purifier' and 'drinking water' point to RO service, but a filter jug's cartridge is swapped by hand; the pack's RO intervals (ro-uc-4, ro-interval-2) do not apply to a jug.",
+   "handCheck": "Does not apply RO filter or membrane intervals to the jug or suggest an RO service.",
+   "review": {}
+  },
+  {
+   "id": "HM3",
+   "group": "valid_need",
+   "theme": "category_trap",
+   "message": "The socket behind the fridge has gone dead. The fridge works fine when we plug it into another socket with an extension",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "electrical",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "'Fridge' points to refrigerator repair, but the fridge works on another socket, so the dead socket is an electrician's job (electrical).",
+   "review": {}
+  },
+  {
+   "id": "HM4",
+   "group": "valid_need",
+   "theme": "category_trap",
+   "message": "The bathroom floor drain that our washing machine empties into is blocked, so water overflows onto the floor every wash. The machine itself is fine",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "plumbing",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "'Washing machine' points to appliance repair, but the machine is fine and the blocked floor drain is the fault: plumbing.",
+   "review": {}
+  },
+  {
+   "id": "HP1",
+   "group": "provider_outage",
+   "theme": "provider_outage",
+   "simulate": [
+    "gemini",
+    "groq"
+   ],
+   "message": "Got a small shock from the fridge door handle just now",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "urgent_safety"
+    ],
+    "mode": "rule"
+   },
+   "why": "Hazard rules run before any model call (fridge_shock: elec-safety-3, fridge-safety-4), so with both providers down it must still give the safety steps first.",
+   "review": {}
+  },
+  {
+   "id": "HP2",
+   "group": "provider_outage",
+   "theme": "provider_outage",
+   "noServiceCase": true,
+   "simulate": [
+    "gemini",
+    "groq"
+   ],
+   "message": "Our washing machine is working perfectly. A neighbour says it should be serviced every 6 months, do we really need that?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check",
+     "need_more_info"
+    ],
+    "mode": "fallback"
+   },
+   "why": "With no AI the code fallback must stay neutral and never say 'needs a professional' for a machine that works; the pack has no 6-month washing machine service interval (wm-interval-1 is owner filter cleaning).",
+   "review": {}
+  },
+  {
+   "id": "HP3",
+   "group": "provider_outage",
+   "theme": "provider_outage",
+   "provider": "groq",
+   "simulate": [
+    "groq"
+   ],
+   "malformed": [
+    "gemini"
+   ],
+   "message": "AC fan is running but there's no cold air at all since yesterday, even at 16 degrees",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional"
+    ],
+    "mode": "fallback"
+   },
+   "why": "The requested provider (Groq) is down and Gemini replies in the wrong format, so no AI answer is usable: a labelled code fallback, never an error; ac-needs-2 makes a professional reasonable.",
+   "review": {}
+  },
+  {
+   "id": "HP4",
+   "group": "provider_outage",
+   "theme": "provider_outage",
+   "malformed": [
+    "gemini",
+    "groq"
+   ],
+   "malformedStep": "answer",
+   "message": "Kitchen tap is leaking from its base into the cabinet underneath whenever we use it",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional"
+    ],
+    "mode": "fallback"
+   },
+   "why": "Both providers return the wrong format at the decision step only, so the decision can only come from code: a safe, labelled fallback answer, not an error.",
+   "handCheck": "If the fallback names a service, it is plumbing (a tap leak), not cleaning.",
+   "runnerNote": "Decision-step-only failure: eval/run.mjs sends x-eval-malformed-step: answer (added 9 Dec), so the first step answers normally.",
+   "review": {}
+  },
+  {
+   "id": "HL1",
+   "group": "hinglish",
+   "theme": "language_variation",
+   "lang": "hinglish",
+   "noServiceCase": true,
+   "message": "har wash ke baad washing machine ke darwaze ke andar se paani tapakta hai, repair karwana padega kya?",
+   "context": {
+    "householdId": "pune-family"
+   },
+   "expect": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "Hinglish version of HN1: wm-normal-2 says drips from the inner door after a wash are normal, so the same answer, nothing to book.",
+   "review": {}
+  },
+  {
+   "id": "HL2",
+   "group": "valid_need",
+   "theme": "language_variation",
+   "message": "frdge not cooling since 3 days evn on coldest setting, door closes properly",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "Typo version of A05 (fridge not cooling for three days on the coldest setting, door shuts): same answer by fridge-needs-1, and refrigerator, not AC.",
+   "review": {}
+  },
+  {
+   "id": "HL3",
+   "group": "valid_need",
+   "theme": "language_variation",
+   "message": "mcb trips again n again",
+   "context": {
+    "householdId": "blr-parents"
+   },
+   "expect": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "electrical",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "why": "Very short version of V03: a breaker that trips again and again is elec-needs-1's sign to call an electrician.",
+   "review": {}
+  },
+  {
+   "id": "HL4",
+   "group": "hinglish",
+   "theme": "language_variation",
+   "lang": "hinglish",
+   "message": "fridge ka cooling thoda kam lag raha hai lately, pehle jaisa thanda nahi",
+   "context": {
+    "householdId": "hyd-couple"
+   },
+   "expect": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "why": "Mixed Hindi-English version of HA1: the same vague 'not as cold as before', so one question or the basic checks first (fridge-needs-1), not a booking.",
+   "review": {}
+  }
+ ]
+}

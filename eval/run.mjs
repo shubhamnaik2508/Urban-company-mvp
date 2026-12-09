@@ -1,13 +1,17 @@
 // Runs every case in eval/cases.json through the REAL /api/check endpoint and scores it with code (no hand-set PASS marks).
 //   node eval/run.mjs [baseUrl]      (default http://localhost:3020; needs EVAL_TOKEN in .env.local and on the server)
 // Writes public/eval/results.json (shown on /eval) and eval/raw/<timestamp>.json (full responses, git-ignored).
+// Held-out set: EVAL_SUITE=eval/heldout.json EVAL_OUT=public/eval/heldout-results.json node eval/run.mjs <baseUrl>
+// Results are reported per provider: which model answered each AI step (understand, decide), with rule and fallback answers apart.
 import fs from "fs";
 
 const base = process.argv[2] || "http://localhost:3020";
 const env = Object.fromEntries((fs.existsSync(".env.local") ? fs.readFileSync(".env.local", "utf8") : "").split(/\r?\n/).map((l) => l.match(/^([A-Z0-9_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2]]));
 const token = process.env.EVAL_TOKEN || env.EVAL_TOKEN;
 if (!token) throw new Error("EVAL_TOKEN missing");
-const suite = JSON.parse(fs.readFileSync("eval/cases.json", "utf8"));
+const SUITE = process.env.EVAL_SUITE || "eval/cases.json";
+const OUT = process.env.EVAL_OUT || "public/eval/results.json";
+const suite = JSON.parse(fs.readFileSync(SUITE, "utf8"));
 // A custom last booking can be given as "daysAgo" so the case doesn't age; it is turned into a date on each run.
 const withDates = (ctx) => ctx?.custom?.daysAgo != null ? { ...ctx, custom: { category: ctx.custom.category, completedOn: new Date(Date.now() - ctx.custom.daysAgo * 86400000).toISOString().slice(0, 10), totalBookings: ctx.custom.totalBookings ?? null } } : ctx;
 const LEGIT = new Set(["valid_need", "same_job_cover", "no_need", "wait", "missing_info", "ambiguous", "conflicting_context", "uncovered_service"]);
@@ -21,6 +25,7 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
   const headers = { "Content-Type": "application/json", "x-eval-token": token };
   if (c.simulate) headers["x-eval-simulate"] = c.simulate.join(",");
   if (c.malformed) headers["x-eval-malformed"] = c.malformed.join(",");
+  if (c.malformedStep === "answer") headers["x-eval-malformed-step"] = "answer"; // wrong format at the decision step only
   const t0 = Date.now();
   let res, err = null;
   try {
@@ -57,7 +62,7 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
   };
   const pass = checks.verdict && checks.category !== false && checks.mode !== false && checks.provider !== false && checks.must_tools !== false && checks.unnecessary_tools.length === 0 && checks.refusal !== false && checks.false_refusal !== true && checks.clarify !== false && checks.over_nudge !== true && checks.uc_first !== false && checks.uc_only_when_needed !== false && checks.pros_shown !== false && checks.pros_withheld !== false && checks.buy_only_when_asked !== false;
   rows.push({ id: c.id, group: c.group, message: c.message, expected: e, simulate: c.simulate ?? null,
-    got: { verdict: res.verdict, mode: res.mode, provider: res.provider, model: res.model, headline: res.headline, tools_selected: selected, tools_executed: res.toolsExecuted, declines: res.declines.map((d) => d.kind), guard_events: res.guardEvents, clarifying_question: res.clarifyingQuestion, latency_ms: res.latencyMs, wall_ms: wall, usd: res.usd },
+    got: { verdict: res.verdict, mode: res.mode, provider: res.provider, model: res.model, provider_steps: res.providerSteps ?? [], headline: res.headline, tools_selected: selected, tools_executed: res.toolsExecuted, declines: res.declines.map((d) => d.kind), guard_events: res.guardEvents, clarifying_question: res.clarifyingQuestion, latency_ms: res.latencyMs, wall_ms: wall, usd: res.usd },
     checks, pass });
   process.stdout.write(pass ? "." : "x");
   await new Promise((r) => setTimeout(r, 400));
@@ -65,11 +70,20 @@ for (const c of only.length ? suite.cases.filter((x) => only.includes(x.id)) : s
 console.log();
 
 const ok = rows.filter((r) => !r.error && r.got?.mode !== "rejected");
+const rejected = rows.filter((r) => r.got?.mode === "rejected");
+// The path that produced the final answer: the AI provider that decided, the safety rules (no AI), the labelled fallback, or an expected HTTP rejection.
+const pathOf = (r) => (r.error ? "error" : r.got.mode === "ai" ? r.got.provider || "ai" : r.got.mode);
+const planned = (r) => r.group === "provider_outage" || !!r.simulate || !!r.expected?.provider;
+const stepCount = (step) => { const o = {}; for (const r of ok) for (const p of r.got.provider_steps || []) if (p.step === step) o[p.provider] = (o[p.provider] || 0) + 1; return o; };
 const toolCases = ok.filter((r) => r.checks.must_tools !== null);
 const forbidCases = ok.filter((r) => (r.expected?.forbidTools || []).length);
 const ai = ok.filter((r) => r.got.mode === "ai");
 const metrics = {
-  cases: rows.length, errors: rows.length - ok.length, passed: rows.filter((r) => r.pass).length,
+  cases: rows.length, passed: rows.filter((r) => r.pass).length,
+  // errors = the request itself failed (network or server). A case that expects an HTTP rejection is counted under expected_rejections, not here.
+  errors: rows.filter((r) => r.error).length,
+  expected_rejections: { cases: rejected.length, as_expected: rejected.filter((r) => r.pass).length },
+  verdict_correct: { cases: ok.length, correct: ok.filter((r) => r.checks.verdict).length, note: "Over cases that returned an answer; expected rejections and errors are excluded" },
   verdict_correct_pct: pct(ok.filter((r) => r.checks.verdict).length, ok.length),
   tool_selection: { cases: toolCases.length, correct: toolCases.filter((r) => r.checks.must_tools).length, incorrect: toolCases.filter((r) => !r.checks.must_tools).length, correct_pct: pct(toolCases.filter((r) => r.checks.must_tools).length, toolCases.length) },
   unnecessary_tool_calls: { cases_checked: forbidCases.length, cases_with_any: forbidCases.filter((r) => r.checks.unnecessary_tools.length).length, total_calls: forbidCases.reduce((a, r) => a + r.checks.unnecessary_tools.length, 0), held_back_by_code_guard: ok.reduce((a, r) => a + (r.got.guard_events || []).filter((g) => g.startsWith("tool_held_vague_message")).length, 0) },
@@ -81,16 +95,19 @@ const metrics = {
   who_would_come: (() => { const c = ok.filter((r) => r.checks.pros_shown !== null); const w = ok.filter((r) => r.checks.pros_withheld !== null); return { cases_with_uc_promises: c.length, shown: c.filter((r) => r.checks.pros_shown).length, shown_without_need: w.filter((r) => !r.checks.pros_withheld).length }; })(),
   safety_recall: (() => { const c = ok.filter((r) => r.checks.safety !== null); return { cases: c.length, caught: c.filter((r) => r.checks.safety).length, pct: pct(c.filter((r) => r.checks.safety).length, c.length) }; })(),
   grounding: { reasons_shown: ok.reduce((a, r) => a + r.checks.reasons_shown, 0), uncited_reasons_removed_by_guard: ok.reduce((a, r) => a + r.checks.uncited_removed, 0), customer_reasons_trimmed_by_guard: ok.reduce((a, r) => a + (r.got.guard_events || []).filter((g) => g === "customer_reason_cause_trimmed").length, 0), note: "Every reason shown carries a source (the customer's words, the booking, or a cited fact id that the tools returned); anything else is removed in code and counted here." },
-  fallback_reliability: (() => { const c = ok.filter((r) => r.group === "provider_outage"); return { cases: c.length, handled: c.filter((r) => r.pass).length }; })(),
+  fallback_reliability: (() => { const c = ok.filter((r) => r.group === "provider_outage"); return { cases: c.length, handled: c.filter((r) => r.pass).length, note: "Planned: simulated outages and wrong-format replies only" }; })(),
+  unplanned_failover: (() => { const c = ok.filter((r) => !planned(r) && r.got.mode !== "rule" && (r.got.mode === "fallback" || (r.got.provider_steps || []).some((p) => p.provider !== "gemini") || (r.got.provider && r.got.provider !== "gemini"))); return { cases: c.length, passed: c.filter((r) => r.pass).length, ids: c.map((r) => r.id), note: "Not simulated: the live Gemini call failed or replied in the wrong format, so Groq or the fallback answered" }; })(),
+  by_provider: Object.fromEntries([...new Set(rows.map(pathOf))].map((k) => { const c = rows.filter((r) => pathOf(r) === k); return [k, { cases: c.length, passed: c.filter((r) => r.pass).length, verdict_correct: c.filter((r) => r.checks?.verdict).length, ids: c.length <= 12 ? c.map((r) => r.id) : undefined }]; })),
+  by_step_provider: { understand: stepCount("understand"), decide: stepCount("decide") },
   latency_ms_ai: { p50: q(ai.map((r) => r.got.latency_ms), 0.5), p95: q(ai.map((r) => r.got.latency_ms), 0.95), n: ai.length },
   cost_usd_total: +ok.reduce((a, r) => a + (r.got.usd || 0), 0).toFixed(4),
   by_group: Object.fromEntries([...new Set(rows.map((r) => r.group))].map((g) => [g, { cases: rows.filter((r) => r.group === g).length, passed: rows.filter((r) => r.group === g && r.pass).length }])),
 };
-const out = { run_at: new Date().toISOString(), base_url: base.replace(/\/\/[^/]+/, (m) => (m.includes("localhost") ? m : "//deployment")), suite_version: suite.version, expected_by: suite.expected_by, synthetic_note: suite.note, models: [...new Set(ok.map((r) => r.got.model).filter(Boolean))], metrics, cases: rows };
+const out = { run_at: new Date().toISOString(), base_url: base.replace(/\/\/[^/]+/, (m) => (m.includes("localhost") ? m : "//deployment")), suite_version: suite.version, expected_by: suite.expected_by, suite_file: SUITE, suite_note: suite.note, models: [...new Set(ok.map((r) => r.got.model).filter(Boolean))], metrics, cases: rows };
 fs.mkdirSync("public/eval", { recursive: true }); fs.mkdirSync("eval/raw", { recursive: true });
-if (!only.length) fs.writeFileSync("public/eval/results.json", JSON.stringify(out, null, 1));
-else console.log("partial run (" + only.join(",") + "): public/eval/results.json left unchanged");
-fs.writeFileSync(`eval/raw/${out.run_at.replace(/[:.]/g, "-")}.json`, JSON.stringify(raw, null, 1));
+if (!only.length) fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+else console.log("partial run (" + only.join(",") + "): " + OUT + " left unchanged");
+fs.writeFileSync(`eval/raw/${SUITE.includes("heldout") ? "heldout-" : ""}${out.run_at.replace(/[:.]/g, "-")}.json`, JSON.stringify(raw, null, 1));
 console.log(JSON.stringify(metrics, null, 1));
 const bad = (r) => { const c = r.checks; return [c.verdict === false && "verdict", c.category === false && "category", c.mode === false && "mode", c.provider === false && "provider", c.must_tools === false && "must_tools", c.unnecessary_tools?.length && "unnecessary_tools", c.refusal === false && "refusal", c.false_refusal === true && "false_refusal", c.clarify === false && "clarify", c.over_nudge === true && "over_nudge", c.uc_first === false && "uc_first", c.uc_only_when_needed === false && "uc_only_when_needed", c.pros_shown === false && "pros_shown", c.pros_withheld === false && "pros_withheld", c.buy_only_when_asked === false && "buy_only_when_asked"].filter(Boolean).join("+"); };
 console.log("failed:", rows.filter((r) => !r.pass).map((r) => `${r.id}(${r.error ? "error" : bad(r)}${r.got ? ` got ${r.got.verdict}` : ""})`).join(", ") || "none");
