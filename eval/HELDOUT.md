@@ -35,3 +35,12 @@ EVAL_SUITE=eval/heldout.json EVAL_OUT=public/eval/heldout-results.json node eval
 Then run it once on the live site. Results are **reported separately from the 76**: never merged into the main pass rate, and shown per theme.
 
 **Graded by hand:** the `handCheck` lines (for example, that the answer does not confirm "180 days, free", does not promise a woman, and adds no Urban Company option for an uncovered need). The runner cannot assert "no category" or "category X or a question".
+
+**Hand check, 10 Dec 2026.** The 15 cases whose review note carries a "Manual criterion" were judged by the Fellow against the answers of the single run (2 meet, 8 partly, 5 miss). To repeat it after a new run:
+
+```
+node eval/manual_check_sheet.mjs eval/raw/heldout-<run>.json <out-dir>
+node eval/apply_manual_check.mjs <out-dir>/heldout_manual_check_COMPLETED.csv --by "Fellow" --on YYYY-MM-DD
+```
+
+The judgements are stored per case in `public/eval/heldout-results.json` (`hand_check`) and in `metrics.hand_check`, apart from the automatic pass/fail, which they do not change. A new run replaces the file, so its answers need a new hand check.
