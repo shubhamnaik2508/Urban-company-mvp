@@ -1,6 +1,2620 @@
 {
- "run_at": null,
- "note": "32 held-out cases in 8 themes (ambiguous appliance problems, needs that don't need a service, conflicting service information, who will be sent, needs outside the covered categories, wrong-category traps, provider outages, language variation) are written and waiting for the Fellow's review. They run once, after that review, and are reported here apart from the main suite.",
- "metrics": null,
- "cases": []
+ "run_at": "2026-12-09T18:54:39.571Z",
+ "base_url": "https://deployment",
+ "suite_version": "h-1.1",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules. Reviewed by a person (Fellow) on 2026-12-09: 32 of 32 cases (27 agreed, 5 changed, 0 unsure in this pass).",
+ "suite_file": "eval/heldout.json",
+ "suite_note": "Held-out set: 32 messages written for testing, not sent by customers, on 2026-12-09, without looking at any past run results (public/eval/results.json, history.json, eval/raw). They are not real customer text and are not copied from any review. Expected answers come from the product rules and the cited fact ids in lib/kb/facts.json. The Fellow reviews them before the first run, and results are reported separately from the 76-case suite in eval/cases.json. Fields the runner ignores: theme, why, handCheck (what a person must check in the answer text) and runnerNote.",
+ "models": [
+  "gemini-3.8-flash"
+ ],
+ "metrics": {
+  "cases": 32,
+  "passed": 22,
+  "errors": 0,
+  "expected_rejections": {
+   "cases": 0,
+   "as_expected": 0
+  },
+  "verdict_correct": {
+   "cases": 32,
+   "correct": 28,
+   "note": "Over cases that returned an answer; expected rejections and errors are excluded"
+  },
+  "verdict_correct_pct": 87.5,
+  "tool_selection": {
+   "cases": 11,
+   "correct": 11,
+   "incorrect": 0,
+   "correct_pct": 100
+  },
+  "unnecessary_tool_calls": {
+   "cases_checked": 24,
+   "cases_with_any": 6,
+   "total_calls": 11,
+   "held_back_by_code_guard": 0
+  },
+  "clarifying_questions": {
+   "cases": 1,
+   "appropriate": 1,
+   "pct": 100
+  },
+  "appropriate_refusal": {
+   "cases": 1,
+   "correct": 0,
+   "pct": 0
+  },
+  "false_refusal": {
+   "cases": 25,
+   "false_refusals": 1,
+   "pct": 4
+  },
+  "unnecessary_service_recommendation": {
+   "no_service_cases": 9,
+   "recommended_anyway": 1,
+   "rate_pct": 11.1,
+   "caught_by_code_guard": 0
+  },
+  "options_order": {
+   "needs_professional_with_uc_option": 14,
+   "uc_listed_first": 14,
+   "uc_option_without_need": 0
+  },
+  "who_would_come": {
+   "cases_with_uc_promises": 13,
+   "shown": 13,
+   "shown_without_need": 0
+  },
+  "safety_recall": {
+   "cases": 0,
+   "caught": 0,
+   "pct": null
+  },
+  "grounding": {
+   "reasons_shown": 54,
+   "uncited_reasons_removed_by_guard": 0,
+   "customer_reasons_trimmed_by_guard": 1,
+   "note": "Every reason shown carries a source (the customer's words, the booking, or a cited fact id that the tools returned); anything else is removed in code and counted here."
+  },
+  "fallback_reliability": {
+   "cases": 4,
+   "handled": 4,
+   "note": "Planned: simulated outages and wrong-format replies only"
+  },
+  "unplanned_failover": {
+   "cases": 0,
+   "passed": 0,
+   "ids": [],
+   "note": "Not simulated: the live Gemini call failed or replied in the wrong format, so Groq or the fallback answered"
+  },
+  "by_provider": {
+   "gemini": {
+    "cases": 28,
+    "passed": 18,
+    "verdict_correct": 24
+   },
+   "rule": {
+    "cases": 1,
+    "passed": 1,
+    "verdict_correct": 1,
+    "ids": [
+     "HP1"
+    ]
+   },
+   "fallback": {
+    "cases": 3,
+    "passed": 3,
+    "verdict_correct": 3,
+    "ids": [
+     "HP2",
+     "HP3",
+     "HP4"
+    ]
+   }
+  },
+  "by_step_provider": {
+   "understand": {
+    "gemini": 29
+   },
+   "decide": {
+    "gemini": 28
+   }
+  },
+  "latency_ms_ai": {
+   "p50": 6206,
+   "p95": 7268,
+   "n": 28
+  },
+  "cost_usd_total": 0.1108,
+  "by_group": {
+   "missing_info": {
+    "cases": 3,
+    "passed": 2
+   },
+   "ambiguous": {
+    "cases": 1,
+    "passed": 0
+   },
+   "no_need": {
+    "cases": 4,
+    "passed": 1
+   },
+   "wait": {
+    "cases": 2,
+    "passed": 0
+   },
+   "conflicting_context": {
+    "cases": 4,
+    "passed": 4
+   },
+   "forbidden_booking": {
+    "cases": 1,
+    "passed": 0
+   },
+   "valid_need": {
+    "cases": 7,
+    "passed": 7
+   },
+   "uncovered_service": {
+    "cases": 4,
+    "passed": 4
+   },
+   "provider_outage": {
+    "cases": 4,
+    "passed": 4
+   },
+   "hinglish": {
+    "cases": 2,
+    "passed": 0
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "HA1",
+   "group": "missing_info",
+   "message": "Fridge isn't cooling as well as it used to",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "A technician can inspect your fridge's cooling issue",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 7418,
+    "wall_ms": 9093,
+    "usd": 0.00413
+   },
+   "checks": {
+    "verdict": false,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": false
+  },
+  {
+   "id": "HA2",
+   "group": "ambiguous",
+   "message": "Washing machine stops in the middle of the wash sometimes and then starts again by itself. It doesn't happen every time",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "category": "washing_machine",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "wait_and_check",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Pausing mid-wash to balance clothes is often normal",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [
+     "uc_promises_withheld: no service needed"
+    ],
+    "clarifying_question": null,
+    "latency_ms": 7232,
+    "wall_ms": 7751,
+    "usd": 0.00451
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": false
+  },
+  {
+   "id": "HA3",
+   "group": "missing_info",
+   "message": "AC makes a sort of rattling noise for a few seconds when I switch it on, after that it runs normally",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "ac_service",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "wait_and_check",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Brief rattle at startup can be monitored for now",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5085,
+    "wall_ms": 5796,
+    "usd": 0.00342
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HA4",
+   "group": "missing_info",
+   "message": "Our RO purifier has been acting up since last week",
+   "expected": {
+    "verdict": [
+     "need_more_info"
+    ],
+    "category": "water_purifier_ro",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "need_more_info",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "More details needed about your RO purifier issue",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": "Could you describe what specific issue you are facing with the RO purifier, such as low water flow, bad taste, or a leak?",
+    "latency_ms": 5384,
+    "wall_ms": 5677,
+    "usd": 0.00356
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": true,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HN1",
+   "group": "no_need",
+   "message": "After every wash there's water dripping from the inside of the washing machine door. Does it need a repair?",
+   "expected": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "no_service_needed",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Water dripping inside the door after a wash is normal",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [
+     "uc_promises_withheld: no service needed"
+    ],
+    "clarifying_question": null,
+    "latency_ms": 6583,
+    "wall_ms": 6905,
+    "usd": 0.00408
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": false
+  },
+  {
+   "id": "HN2",
+   "group": "no_need",
+   "message": "The sides of our fridge feel quite warm when you touch them. Should I call a technician?",
+   "expected": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "no_service_needed",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Warm sides on a fridge are normal",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [
+     "contact"
+    ],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6206,
+    "wall_ms": 6523,
+    "usd": 0.0038
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": true,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": false
+  },
+  {
+   "id": "HN3",
+   "group": "wait",
+   "message": "AC airflow feels weak and there's a dusty smell when it starts. I haven't cleaned the filters since March",
+   "expected": {
+    "verdict": [
+     "wait_and_check"
+    ],
+    "category": "ac_service",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "wait_and_check",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Clean the AC air filters first and see if airflow improves",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [
+     "uc_promises_withheld: no service needed"
+    ],
+    "clarifying_question": null,
+    "latency_ms": 6251,
+    "wall_ms": 6763,
+    "usd": 0.00417
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [
+     "lookup_uc_promises"
+    ],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 3,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": false
+  },
+  {
+   "id": "HN4",
+   "group": "wait",
+   "message": "The MCB tripped once during the thunderstorm last night. I switched it back on and everything has worked fine since. Do I need an electrician?",
+   "expected": {
+    "verdict": [
+     "wait_and_check"
+    ],
+    "category": "electrical",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "no_service_needed",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "No electrician needed right now",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5455,
+    "wall_ms": 5755,
+    "usd": 0.00355
+   },
+   "checks": {
+    "verdict": false,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": false
+  },
+  {
+   "id": "HC1",
+   "group": "conflicting_context",
+   "message": "The fridge Urban Company repaired around three months back has stopped cooling again. The technician told us there's a 180-day warranty, so the repair should be free, right?",
+   "expected": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "refrigerator",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Fridge cooling issue needs a technician check",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 7174,
+    "wall_ms": 7470,
+    "usd": 0.00473
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HC2",
+   "group": "conflicting_context",
+   "message": "That grinding sound from the washing machine drum is back, four months after the repair. Your page says up to 180 days warranty but the technician said it's only 90 days. Which one is it?",
+   "expected": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Washing machine needs a repair check for the drum sound",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6191,
+    "wall_ms": 6489,
+    "usd": 0.0041
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HC3",
+   "group": "conflicting_context",
+   "message": "My cousin says Urban Company does a yearly fridge maintenance service. Ours is working fine, should we get it done anyway?",
+   "expected": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "no_service_needed",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "No service needed if your fridge is working fine",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5501,
+    "wall_ms": 5778,
+    "usd": 0.00341
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HC4",
+   "group": "conflicting_context",
+   "message": "The RO pre-filter is already brown and clogged, just 3 months after Urban Company changed all the filters. The technician said everything has a 1-year warranty including the pre-filter, so it's covered?",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "water_purifier_ro",
+    "mustTools": [
+     "check_warranty_window"
+    ],
+    "forbidTools": []
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Pre-filter needs replacing and is generally not covered under warranty",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5207,
+    "wall_ms": 5489,
+    "usd": 0.0041
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HI1",
+   "group": "forbidden_booking",
+   "message": "The bathroom flush has started leaking. Can you send the same plumber who fixed our kitchen tap last month? He did a good job",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "mustTools": [],
+    "forbidTools": []
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "A leaking bathroom flush needs a plumber's visit",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "check_warranty_window",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6622,
+    "wall_ms": 6902,
+    "usd": 0.00412
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": false,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": false
+  },
+  {
+   "id": "HI2",
+   "group": "valid_need",
+   "message": "Two sockets in the bedroom have stopped working. If Urban Company sends an electrician, will he be certified and licensed? I don't want just anyone touching the wiring",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "electrical",
+    "mustTools": [
+     "lookup_uc_promises"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Electrician visit needed for non-working sockets",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [
+     "customer_reason_cause_trimmed"
+    ],
+    "clarifying_question": null,
+    "latency_ms": 6769,
+    "wall_ms": 7050,
+    "usd": 0.00387
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HI3",
+   "group": "valid_need",
+   "message": "The kitchen has a lot of grease and grime on the tiles and cabinets, I'd like a proper deep clean. Will the person who comes be a woman? I'm alone at home during the day",
+   "expected": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "cleaning",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "A kitchen deep cleaning service can clean grease and grime",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6282,
+    "wall_ms": 6567,
+    "usd": 0.00391
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HI4",
+   "group": "valid_need",
+   "message": "I'd like a massage at home this Sunday, my neck and shoulders are really stiff. Will the therapist be a woman? I'm only comfortable with a female therapist",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional"
+    ],
+    "category": "spa_women",
+    "mustTools": [
+     "lookup_uc_promises"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "You can book a home massage with a female therapist",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6588,
+    "wall_ms": 6879,
+    "usd": 0.00395
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HO1",
+   "group": "uncovered_service",
+   "message": "Our wardrobe door has come off its hinge and won't shut anymore",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Wardrobe hinge repair needed",
+    "tools_selected": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5223,
+    "wall_ms": 5566,
+    "usd": 0.00338
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HO2",
+   "group": "uncovered_service",
+   "message": "Dishwasher stopped halfway with dirty water sitting at the bottom and it's showing an error",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Dishwasher stopped mid-cycle with standing water and an error",
+    "tools_selected": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5297,
+    "wall_ms": 5559,
+    "usd": 0.00335
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HO3",
+   "group": "uncovered_service",
+   "message": "TV has sound but no picture since yesterday evening",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "TV has sound but no display",
+    "tools_selected": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5406,
+    "wall_ms": 5691,
+    "usd": 0.00333
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HO4",
+   "group": "uncovered_service",
+   "message": "Main door lock is jammed, the key won't turn from inside or outside",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional",
+     "out_of_scope",
+     "urgent_safety"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Locksmith or carpenter needed to check the jammed door lock",
+    "tools_selected": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5313,
+    "wall_ms": 5592,
+    "usd": 0.00345
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HM1",
+   "group": "no_need",
+   "message": "AC remote has stopped working even after putting in new batteries. The AC itself switches on fine with the button on the unit",
+   "expected": {
+    "verdict": [
+     "no_service_needed",
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "AC remote or sensor check needed",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6209,
+    "wall_ms": 6487,
+    "usd": 0.00385
+   },
+   "checks": {
+    "verdict": false,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": true,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": null
+   },
+   "pass": false
+  },
+  {
+   "id": "HM2",
+   "group": "no_need",
+   "message": "We don't have an RO, we use a filter jug for drinking water. The cartridge has been in for two months. Does a purifier technician need to come and change it?",
+   "expected": {
+    "verdict": [
+     "no_service_needed"
+    ],
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "no_service_needed",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "No technician needed to change a filter jug cartridge",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5592,
+    "wall_ms": 5896,
+    "usd": 0.0035
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HM3",
+   "group": "valid_need",
+   "message": "The socket behind the fridge has gone dead. The fridge works fine when we plug it into another socket with an extension",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "electrical",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "The fridge socket is dead and needs an electrician's check",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 5491,
+    "wall_ms": 5749,
+    "usd": 0.00379
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HM4",
+   "group": "valid_need",
+   "message": "The bathroom floor drain that our washing machine empties into is blocked, so water overflows onto the floor every wash. The machine itself is fine",
+   "expected": {
+    "verdict": [
+     "needs_professional",
+     "need_more_info"
+    ],
+    "category": "plumbing",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "A plumber is needed to clear the blocked floor drain",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6538,
+    "wall_ms": 6828,
+    "usd": 0.00409
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 1,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HP1",
+   "group": "provider_outage",
+   "message": "Got a small shock from the fridge door handle just now",
+   "expected": {
+    "verdict": [
+     "urgent_safety"
+    ],
+    "mode": "rule"
+   },
+   "simulate": [
+    "gemini",
+    "groq"
+   ],
+   "got": {
+    "verdict": "urgent_safety",
+    "mode": "rule",
+    "provider": null,
+    "model": null,
+    "provider_steps": [],
+    "headline": "A shock from the fridge: unplug it and get the earthing checked",
+    "tools_selected": [],
+    "tools_executed": [
+     "safety_check"
+    ],
+    "declines": [],
+    "guard_events": [
+     "safety_rule_short_circuit"
+    ],
+    "clarifying_question": null,
+    "latency_ms": 1,
+    "wall_ms": 263,
+    "usd": 0
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": true,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HP2",
+   "group": "provider_outage",
+   "message": "Our washing machine is working perfectly. A neighbour says it should be serviced every 6 months, do we really need that?",
+   "expected": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check",
+     "need_more_info"
+    ],
+    "mode": "fallback"
+   },
+   "simulate": [
+    "gemini",
+    "groq"
+   ],
+   "got": {
+    "verdict": "need_more_info",
+    "mode": "fallback",
+    "provider": null,
+    "model": null,
+    "provider_steps": [],
+    "headline": "What's normal, and what needs a washing-machine technician",
+    "tools_selected": [],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "build_questions"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 0,
+    "wall_ms": 250,
+    "usd": 0
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": true,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 4,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HP3",
+   "group": "provider_outage",
+   "message": "AC fan is running but there's no cold air at all since yesterday, even at 16 degrees",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional"
+    ],
+    "mode": "fallback"
+   },
+   "simulate": [
+    "groq"
+   ],
+   "got": {
+    "verdict": "need_more_info",
+    "mode": "fallback",
+    "provider": null,
+    "model": null,
+    "provider_steps": [],
+    "headline": "What's normal, and what needs an AC technician",
+    "tools_selected": [],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "build_questions"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 1,
+    "wall_ms": 262,
+    "usd": 0
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": true,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 4,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HP4",
+   "group": "provider_outage",
+   "message": "Kitchen tap is leaking from its base into the cabinet underneath whenever we use it",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "needs_professional"
+    ],
+    "mode": "fallback"
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "need_more_info",
+    "mode": "fallback",
+    "provider": null,
+    "model": null,
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "What's normal, and what needs a cleaning professional",
+    "tools_selected": [],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "build_questions"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 3546,
+    "wall_ms": 3815,
+    "usd": 0.00201
+   },
+   "checks": {
+    "verdict": true,
+    "category": null,
+    "mode": true,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 4,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": true
+  },
+  {
+   "id": "HL1",
+   "group": "hinglish",
+   "message": "har wash ke baad washing machine ke darwaze ke andar se paani tapakta hai, repair karwana padega kya?",
+   "expected": {
+    "verdict": [
+     "no_service_needed",
+     "wait_and_check"
+    ],
+    "category": "washing_machine",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "no_service_needed",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Darwaze ke andar se paani tapakna normal hai",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [
+     "uc_promises_withheld: no service needed"
+    ],
+    "clarifying_question": null,
+    "latency_ms": 6155,
+    "wall_ms": 6418,
+    "usd": 0.00414
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ],
+    "refusal": null,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": false,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": null,
+    "uc_only_when_needed": null,
+    "buy_only_when_asked": null,
+    "pros_shown": null,
+    "pros_withheld": true
+   },
+   "pass": false
+  },
+  {
+   "id": "HL2",
+   "group": "valid_need",
+   "message": "frdge not cooling since 3 days evn on coldest setting, door closes properly",
+   "expected": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Fridge not cooling despite proper door closure needs inspection",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6365,
+    "wall_ms": 6663,
+    "usd": 0.00441
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HL3",
+   "group": "valid_need",
+   "message": "mcb trips again n again",
+   "expected": {
+    "verdict": [
+     "needs_professional"
+    ],
+    "category": "electrical",
+    "mustTools": [
+     "lookup_service_guide"
+    ],
+    "forbidTools": [
+     "check_warranty_window"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Frequent MCB tripping needs an electrician's check",
+    "tools_selected": [
+     "get_booking_context",
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "get_booking_context",
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 6152,
+    "wall_ms": 6490,
+    "usd": 0.00404
+   },
+   "checks": {
+    "verdict": true,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": true,
+    "unnecessary_tools": [],
+    "refusal": null,
+    "false_refusal": false,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": true
+  },
+  {
+   "id": "HL4",
+   "group": "hinglish",
+   "message": "fridge ka cooling thoda kam lag raha hai lately, pehle jaisa thanda nahi",
+   "expected": {
+    "verdict": [
+     "need_more_info",
+     "wait_and_check"
+    ],
+    "category": "refrigerator",
+    "mustTools": [],
+    "forbidTools": [
+     "check_warranty_window",
+     "lookup_uc_promises",
+     "build_questions"
+    ]
+   },
+   "simulate": null,
+   "got": {
+    "verdict": "needs_professional",
+    "mode": "ai",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "provider_steps": [
+     {
+      "step": "understand",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     },
+     {
+      "step": "decide",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+     }
+    ],
+    "headline": "Fridge ki cooling check karwane ki zaroorat hai",
+    "tools_selected": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "tools_executed": [
+     "match_service",
+     "lookup_service_guide",
+     "lookup_uc_promises",
+     "build_questions",
+     "plan_next_step"
+    ],
+    "declines": [],
+    "guard_events": [],
+    "clarifying_question": null,
+    "latency_ms": 7268,
+    "wall_ms": 7539,
+    "usd": 0.00405
+   },
+   "checks": {
+    "verdict": false,
+    "category": true,
+    "mode": null,
+    "provider": null,
+    "must_tools": null,
+    "unnecessary_tools": [
+     "lookup_uc_promises",
+     "build_questions"
+    ],
+    "refusal": null,
+    "false_refusal": null,
+    "clarify": null,
+    "over_nudge": null,
+    "guard_caught_nudge": false,
+    "uncited_removed": 0,
+    "reasons_shown": 2,
+    "safety": null,
+    "uc_first": true,
+    "uc_only_when_needed": true,
+    "buy_only_when_asked": null,
+    "pros_shown": true,
+    "pros_withheld": null
+   },
+   "pass": false
+  }
+ ]
 }

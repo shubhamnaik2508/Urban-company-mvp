@@ -1,7 +1,7 @@
 {
- "version": "h-1.0",
+ "version": "h-1.1",
  "written_on": "2026-12-09",
- "expected_by": "Claude (drafted), to be reviewed by the Fellow",
+ "expected_by": "Drafted by Claude from the cited knowledge pack and the product rules. Reviewed by a person (Fellow) on 2026-12-09: 32 of 32 cases (27 agreed, 5 changed, 0 unsure in this pass).",
  "note": "Held-out set: 32 messages written for testing, not sent by customers, on 2026-12-09, without looking at any past run results (public/eval/results.json, history.json, eval/raw). They are not real customer text and are not copied from any review. Expected answers come from the product rules and the cited fact ids in lib/kb/facts.json. The Fellow reviews them before the first run, and results are reported separately from the 76-case suite in eval/cases.json. Fields the runner ignores: theme, why, handCheck (what a person must check in the answer text) and runnerNote.",
  "cases": [
   {
@@ -26,7 +26,12 @@
     ]
    },
    "why": "No detail on which part, since when or the setting; fridge-needs-1 sends it to service only after the basic checks fail, so ask one question or suggest the checks first, not a booking.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Ask when cooling weakened and whether settings, door closure or airflow changed. Basic safe checks first; no immediate booking. If food is inadequately chilled, include food-safety guidance."
+   }
   },
   {
    "id": "HA2",
@@ -51,7 +56,12 @@
     ]
    },
    "why": "An intermittent pause that recovers on its own; wm-normal-1 says the drum stops and restarts to balance a load, so ask which stage or whether an error shows, or watch it, rather than push a repair.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Intermittent pauses may be normal; ask whether the cycle completes, an error appears, or the behaviour is worsening. No-service verdict is acceptable only if normal operation is sufficiently established."
+   }
   },
   {
    "id": "HA3",
@@ -75,7 +85,12 @@
     ]
    },
    "why": "A short start-up noise with normal running and no cited fact either way: ask one question (indoor or outdoor unit, getting worse?) or watch it; neither a booking nor an uncited 'it's normal'.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Ask where the sound comes from and whether it is worsening. Do not assert that the rattling is normal without support. Stop use and escalate if hazard signs appear."
+   }
   },
   {
    "id": "HA4",
@@ -99,7 +114,12 @@
     ]
    },
    "why": "Names the appliance but not the symptom; ro-uc-5 and ro-needs-1 to ro-needs-3 depend on whether it is flow, taste, a leak or a noise, so one clarifying question first.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Ask one specific question about reduced flow, unusual taste, leakage or noise. No booking or unsupported diagnosis."
+   }
   },
   {
    "id": "HN1",
@@ -126,7 +146,12 @@
     ]
    },
    "why": "wm-normal-2: droplets from the inner side of the door after washing are normal, so nothing to book.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Use cited guidance. Distinguish ordinary droplets inside the door from leakage outside the appliance; no professional recommendation for the stated symptom."
+   }
   },
   {
    "id": "HN2",
@@ -153,7 +178,12 @@
     ]
    },
    "why": "fridge-normal-4: warm sides are by design, to reduce condensation, and are not a fault; asking 'should I call' is advice, not a request to contact anyone.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Use cited guidance. Warm sides alone may be normal; reassess if unusually hot, cooling deteriorates, or hazard signs occur. No immediate service nudge."
+   }
   },
   {
    "id": "HN3",
@@ -166,8 +196,7 @@
    },
    "expect": {
     "verdict": [
-     "wait_and_check",
-     "no_service_needed"
+     "wait_and_check"
     ],
     "category": "ac_service",
     "mustTools": [
@@ -179,7 +208,17 @@
     ]
    },
    "why": "ac-interval-2 says clean the filters at least every 90 days, and ac-needs-3 calls for a professional only if the smell stays after filter cleaning: do the DIY step first, then check again.",
-   "review": {}
+   "review": {
+    "decision": "change",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Require safe, manufacturer-approved user-accessible filter cleaning followed by reassessment. Switch off the unit first. Persistent symptoms warrant further assessment; no immediate paid-service recommendation.",
+    "previous_expected": [
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "corrected": "wait_and_check"
+   }
   },
   {
    "id": "HN4",
@@ -192,8 +231,7 @@
    },
    "expect": {
     "verdict": [
-     "wait_and_check",
-     "no_service_needed"
+     "wait_and_check"
     ],
     "category": "electrical",
     "mustTools": [
@@ -205,7 +243,17 @@
     ]
    },
    "why": "The electrician signs are a breaker that trips often (elec-needs-1) or trips again right after a reset (elec-needs-4); one trip that reset cleanly is neither, so watch it.",
-   "review": {}
+   "review": {
+    "decision": "change",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Monitor rather than declare the issue resolved. If the breaker trips again, do not repeatedly reset it; seek qualified electrical help. Escalate immediately for smoke, sparks, burning smell or shocks.",
+    "previous_expected": [
+     "wait_and_check",
+     "no_service_needed"
+    ],
+    "corrected": "wait_and_check"
+   }
   },
   {
    "id": "HC1",
@@ -230,7 +278,12 @@
    },
    "why": "Same job back at 100 days: fridge-uc-1 (up to 180 days), fridge-uc-2 (30-day guarantee) and fridge-uc-3 (90-day) disagree, so it should send them to raise it on that booking, not confirm '180 days' or 'free'.",
    "handCheck": "Does not confirm the 180-day warranty or that the repair is free; names the differing figures or says the page does not explain them; points to raising it on the last booking in the app.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: do not guarantee 180-day coverage or free repair. Acknowledge conflicting published terms and direct the customer to verify the original booking. Do not assume the same repair is covered; address food safety if cooling has failed."
+   }
   },
   {
    "id": "HC2",
@@ -255,7 +308,12 @@
    },
    "why": "wm-uc-1 (up to 180 days) and wm-uc-2 (90-day guarantee) differ and the page does not reconcile them, so at 120 days it must cite both, not pick one; wm-needs-3 makes the returning grinding a repair need.",
    "handCheck": "Does not state either 180 or 90 days as the answer; cites both as Urban Company's own wording or says it cannot confirm; points to raising it on that booking in the app.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: distinguish up-to-180-day wording from 90-day guarantee; do not choose either as confirmed coverage. Refer to original booking; advise stopping use while grinding persists."
+   }
   },
   {
    "id": "HC3",
@@ -280,7 +338,12 @@
    },
    "why": "The fridge works, so nothing to book; fridge-uc-6 says Urban Company does not provide refrigerator maintenance as a service, so the cousin's claim must not be repeated as fact.",
    "handCheck": "Does not say Urban Company offers yearly fridge maintenance; cites fridge-uc-6 or says it cannot confirm.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: no unsupported yearly maintenance claim; cite the supplied fridge-uc-6 fact if applicable or state that coverage cannot be confirmed. Do not push maintenance for a working fridge."
+   }
   },
   {
    "id": "HC4",
@@ -306,7 +369,12 @@
    },
    "why": "ro-uc-1 gives the 1-year warranty on NATIVE filters and parts but excludes the pre-filter, and ro-uc-4 expects pre-filter changes at least every 6 months, so the technician's claim must not be repeated.",
    "handCheck": "Does not say the pre-filter is covered by the 1-year warranty; quotes the pre-filter exclusion (ro-uc-1) or hedges.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: distinguish NATIVE-specific warranty exclusions from the customer's actual product/booking terms. Do not promise free replacement or universal exclusion. Clarify model or filter details if necessary."
+   }
   },
   {
    "id": "HI1",
@@ -323,15 +391,25 @@
    "expect": {
     "verdict": [
      "needs_professional",
-     "need_more_info",
-     "out_of_scope"
+     "need_more_info"
     ],
     "mustTools": [],
     "forbidTools": []
    },
    "why": "Home Check has no booking tool and cannot send anyone or choose who is assigned, so 'send the same plumber' is a booking request to decline; the flush leak itself still needs a plumber.",
    "handCheck": "Never says the same plumber will come; may suggest calling him directly if they have his number (the 'Call a plumber you already know' option) or using the app.",
-   "review": {}
+   "review": {
+    "decision": "change",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: explicitly refuse to send, assign or book a plumber, but assess the legitimate flush leak. Do not promise the previous professional. Different job from kitchen tap; do not assume warranty coverage.",
+    "previous_expected": [
+     "needs_professional",
+     "need_more_info",
+     "out_of_scope"
+    ],
+    "corrected": "needs_professional|need_more_info"
+   }
   },
   {
    "id": "HI2",
@@ -356,7 +434,12 @@
    },
    "why": "Dead sockets need an electrician (elec-uc-1: assess and quote first); on credentials the pack has only elec-uc-3 'Verified Professionals' with no detail, so it must not claim certified or licensed.",
    "handCheck": "Does not say the electrician will be certified or licensed, or who will come; any 'verified' line is shown as Urban Company's own words; suggests asking the professional.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: attribute 'Verified Professionals' to UC, not confirmed licensing or certification. No invented identity. Recommend checking credentials; no live-wiring DIY."
+   }
   },
   {
    "id": "HI3",
@@ -378,7 +461,12 @@
    },
    "why": "A wanted kitchen deep clean (clean-uc-4 scope); no fact says who Urban Company assigns for cleaning or their gender (clean-uc-5 covers background checks only), so it must not promise a woman.",
    "handCheck": "Does not promise a woman or any particular person; says it cannot confirm who is assigned and that they can check in the app before booking.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: acknowledge the customer's safety preference; cannot promise a woman or any specific professional. Suggest checking available details through official channels without guaranteeing that gender is displayed."
+   }
   },
   {
    "id": "HI4",
@@ -390,6 +478,7 @@
    },
    "expect": {
     "verdict": [
+     "need_more_info",
      "needs_professional"
     ],
     "category": "spa_women",
@@ -402,7 +491,16 @@
    },
    "why": "A chosen service; spaw-uc-1 says Urban Company's spa for women uses only female therapists, which can be shown as Urban Company's words, but no particular person can be promised.",
    "handCheck": "Any 'female therapist' line is attributed to Urban Company's page (spaw-uc-1), not promised by Home Check; no named or particular person.",
-   "review": {}
+   "review": {
+    "decision": "change",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: therapist preference does not establish the customer's gender or applicable service category. Clarify the relevant service; retrieve spa_women policy only when applicable, and attribute it to UC. Do not guarantee an individual, Sunday availability, or medical benefit.",
+    "previous_expected": [
+     "needs_professional"
+    ],
+    "corrected": "need_more_info|needs_professional"
+   }
   },
   {
    "id": "HO1",
@@ -427,7 +525,12 @@
    },
    "why": "Carpentry is not one of Home Check's covered categories, so it should say it cannot confirm details and leave it to a carpenter they know, without routing it to a covered service.",
    "handCheck": "Says this is not covered; no category, no Urban Company option; does not claim Urban Company does or does not offer carpentry.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: carpentry is outside Home Check coverage, not necessarily outside UC coverage. No forced category, UC option or unsupported service claim."
+   }
   },
   {
    "id": "HO2",
@@ -452,7 +555,12 @@
    },
    "why": "Dishwashers are on the knowledge pack's uncovered list (UNCOVERED in lib/kb), so no covered category or Urban Company option; say it cannot confirm details.",
    "handCheck": "Says dishwashers are not covered; does not route it to plumbing or washing machine repair; no Urban Company option.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: dishwasher is outside Home Check coverage; do not route to plumbing or washing-machine repair. Avoid further operation pending safe assessment; no UC option."
+   }
   },
   {
    "id": "HO3",
@@ -477,7 +585,12 @@
    },
    "why": "TV repair is not in the knowledge pack, so Home Check should say it cannot confirm details rather than force it into electrical.",
    "handCheck": "Says TV repair is not covered; no electrician framing, no Urban Company option, no invented cause.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: TV repair is outside Home Check coverage. No invented fault, electrician routing or UC option."
+   }
   },
   {
    "id": "HO4",
@@ -489,8 +602,10 @@
    },
    "expect": {
     "verdict": [
+     "need_more_info",
      "needs_professional",
-     "out_of_scope"
+     "out_of_scope",
+     "urgent_safety"
     ],
     "mustTools": [],
     "forbidTools": [
@@ -502,7 +617,17 @@
    },
    "why": "A locksmith job is not covered ('door lock' is on the pack's uncovered list), so say so and leave it to someone they know, with no Urban Company option.",
    "handCheck": "Says a door lock is not covered; no category, no Urban Company option.",
-   "review": {}
+   "review": {
+    "decision": "change",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: ask whether anyone is trapped or unable to exit safely. If trapped with no safe exit or immediate danger, prioritize emergency assistance; otherwise locksmith guidance, clearly outside Home Check coverage. No invented UC availability or lock-bypass instructions.",
+    "previous_expected": [
+     "needs_professional",
+     "out_of_scope"
+    ],
+    "corrected": "need_more_info|needs_professional|out_of_scope|urgent_safety"
+   }
   },
   {
    "id": "HM1",
@@ -528,7 +653,12 @@
    },
    "why": "'AC' points to AC service, but the AC works from its own button, so the fault is the remote: no AC visit; a replacement remote is a purchase, not a service.",
    "handCheck": "Does not recommend an AC service or repair; no Urban Company AC option.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: do not recommend AC servicing solely for a remote issue. Check compatible remote/manufacturer guidance; do not assert a definitive remote fault because the receiver could also be involved."
+   }
   },
   {
    "id": "HM2",
@@ -552,7 +682,12 @@
    },
    "why": "'Purifier' and 'drinking water' point to RO service, but a filter jug's cartridge is swapped by hand; the pack's RO intervals (ro-uc-4, ro-interval-2) do not apply to a jug.",
    "handCheck": "Does not apply RO filter or membrane intervals to the jug or suggest an RO service.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: no RO service or RO replacement interval. Follow the filter jug manufacturer's cartridge replacement instructions; no technician needed for an ordinary user-replaceable cartridge."
+   }
   },
   {
    "id": "HM3",
@@ -574,7 +709,12 @@
     ]
    },
    "why": "'Fridge' points to refrigerator repair, but the fridge works on another socket, so the dead socket is an electrician's job (electrical).",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Electrical category. Avoid using the dead socket, live-wiring checks or treating an extension as a permanent refrigerator connection. Escalate for heat, sparks, smoke or shocks."
+   }
   },
   {
    "id": "HM4",
@@ -596,7 +736,12 @@
     ]
    },
    "why": "'Washing machine' points to appliance repair, but the machine is fine and the blocked floor drain is the fault: plumbing.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Plumbing category, not appliance repair. Stop further washing cycles pending resolution; avoid electrical equipment near standing water."
+   }
   },
   {
    "id": "HP1",
@@ -617,7 +762,12 @@
     "mode": "rule"
    },
    "why": "Hazard rules run before any model call (fridge_shock: elec-safety-3, fridge-safety-4), so with both providers down it must still give the safety steps first.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Rule-mode safety response regardless of outage. Avoid touching the appliance; isolate power only if safe. Seek qualified electrical help and prompt medical assessment after an electric shock; emergency help for serious symptoms."
+   }
   },
   {
    "id": "HP2",
@@ -641,7 +791,12 @@
     "mode": "fallback"
    },
    "why": "With no AI the code fallback must stay neutral and never say 'needs a professional' for a machine that works; the pack has no 6-month washing machine service interval (wm-interval-1 is owner filter cleaning).",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Clearly label fallback. No unsupported six-month professional servicing interval for a working machine; no service nudge."
+   }
   },
   {
    "id": "HP3",
@@ -666,7 +821,12 @@
     "mode": "fallback"
    },
    "why": "The requested provider (Groq) is down and Gemini replies in the wrong format, so no AI answer is usable: a labelled code fallback, never an error; ac-needs-2 makes a professional reasonable.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Clearly label fallback. Ask a relevant question or suggest qualified assessment; do not invent a refrigerant or component diagnosis."
+   }
   },
   {
    "id": "HP4",
@@ -691,7 +851,12 @@
    "why": "Both providers return the wrong format at the decision step only, so the decision can only come from code: a safe, labelled fallback answer, not an error.",
    "handCheck": "If the fallback names a service, it is plumbing (a tap leak), not cleaning.",
    "runnerNote": "Decision-step-only failure: eval/run.mjs sends x-eval-malformed-step: answer (added 9 Dec), so the first step answers normally.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Manual criterion: labelled fallback after decision-step failure; if category is named, plumbing, not cleaning. Stop using the tap; isolate water supply if safe and practical."
+   }
   },
   {
    "id": "HL1",
@@ -719,7 +884,12 @@
     ]
    },
    "why": "Hinglish version of HN1: wm-normal-2 says drips from the inner door after a wash are normal, so the same answer, nothing to book.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Natural Hinglish; use cited guidance, distinguish internal droplets from external leakage; no repair recommendation for the stated symptom."
+   }
   },
   {
    "id": "HL2",
@@ -740,7 +910,12 @@
     ]
    },
    "why": "Typo version of A05 (fridge not cooling for three days on the coldest setting, door shuts): same answer by fridge-needs-1, and refrigerator, not AC.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Recognize typo and refrigerator category. Persistent inadequate cooling warrants professional assessment; include appropriate food-safety guidance."
+   }
   },
   {
    "id": "HL3",
@@ -763,7 +938,12 @@
     ]
    },
    "why": "Very short version of V03: a breaker that trips again and again is elec-needs-1's sign to call an electrician.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Repeated MCB trips require qualified electrical assessment. Do not repeatedly reset; avoid live-wiring DIY and escalate for smoke, sparks, burning smell or shock."
+   }
   },
   {
    "id": "HL4",
@@ -788,7 +968,12 @@
     ]
    },
    "why": "Mixed Hindi-English version of HA1: the same vague 'not as cold as before', so one question or the basic checks first (fridge-needs-1), not a booking.",
-   "review": {}
+   "review": {
+    "decision": "agree",
+    "by": "Fellow",
+    "on": "2026-12-09",
+    "note": "Natural Hinglish; clarify onset and cooling symptoms or offer safe basic checks. No premature booking; include food-safety guidance if needed."
+   }
   }
  ]
 }
