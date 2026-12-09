@@ -29,8 +29,9 @@
   - New: `plumb-uc-6` and `plumb-uc-7` (the "Plumber consultation": a plumber assesses on arrival and quotes before work; only a visiting charge if no service is taken), `fridge-uc-9` and `fridge-uc-10` ("Refrigerator check-up": a quote you can accept or decline; inspection charges if you decline), `ac-uc-7` (the "AC repair" listing starts with a complete check-up) and `wm-uc-9` (an inspection charge if you take nothing beyond the inspection).
   - Reused: `elec-uc-1` ("Electrician consultation": assesses on arrival, quote before work), `wm-uc-3` ("Washing machine check-up": a quote you approve before repair) and `ro-uc-5` (book a repair check-up for leaks, low flow, noise or bad taste). `elec-uc-1` and `ro-uc-5` are not re-checked yet and show no "Checked" tag.
   - **Left out on purpose:** every amount ("Starts at", visiting and inspection charges). Home Check says a charge applies, never how much.
-  - **Not found:** a named RO check-up listing, and any line on what the electrician, AC or RO visit costs if you decline the work. For those three, Home Check says to check the page.
-- **Who Urban Company would send (topic `uc_pros`, 19 facts: 10 home, 5 beauty, 4 appliance):** read live in a browser on 29 Nov 2026 from the same 6 category pages.
+  - **Not found:** a named RO check-up listing, and any line on what the electrician, AC or RO visit costs if you decline the work. For those three, Home Check says it hasn't confirmed whether a visit charge applies and links the page.
+  - **9 Dec re-read (not yet a fact):** a read of the RO page reported a visitation cost and inspection charges, with amounts, and the electrician page a "visitation fee off" offer. The read was not checked word for word in a browser, so no fact was added and Home Check still shows no amount.
+- **What Urban Company says about its professionals (topic `uc_pros`, 19 facts: 10 home, 5 beauty, 4 appliance):** read live in a browser on 29 Nov 2026 from the same 6 category pages.
   - Plumbing, AC, cleaning and RO pages say their professionals are background verified, trained or quality-checked.
   - The RO page says each spare part's barcode is scanned to confirm it is genuine.
   - The electrician and pest-control pages show only a "Verified Professionals" badge, with no detail.

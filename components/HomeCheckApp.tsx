@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { CheckResult, TraceStep } from "@/lib/agent/run";
+import type { CheckupCard } from "@/lib/agent/tools";
 import type { Household } from "@/lib/demo";
-import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, ServiceGlyph } from "./Icons";
+import { Check, Clock, Tool, Warn, Help, Close, External, Copy, Camera, Mic, ServiceGlyph, Chevron } from "./Icons";
 import { Home as HomeIcon } from "./Icons";
 import { Spotlight, CommonProblems, TOPICS, type Topic } from "./ServiceHome";
 import { romanizeHindi } from "@/lib/romanize";
@@ -151,7 +152,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
     try { setPhoto(await compressPhoto(file)); } catch { setPhotoErr("Couldn't read this photo. Try a JPEG or PNG."); }
   }
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const openerRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null); // whatever opened the sheet gets focus back when it closes
   const h = households.find((x) => x.id === hid) ?? null;
   // Check-in (opt-in, once per job). Saved only on this device. The day-18 message is SIMULATED in the prototype.
   const CHECKIN_DAY = 18;
@@ -175,6 +176,14 @@ export default function HomeCheckApp({ households, categories }: { households: H
   const saveCheckin = (v: "unset" | "yes" | "no", ev?: string) => { setCheckin(v); try { if (v === "unset") localStorage.removeItem(ckKey); else localStorage.setItem(ckKey, v); } catch { /* storage blocked: the choice still applies for this visit */ } if (ev) track(ev); };
   const checkinDate = h ? new Date(Date.now() + (CHECKIN_DAY - h.anchor.daysAgo) * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : null;
 
+  // Saved shortcut (opt-in): pins Home Check under "Your home" so the next need can start here. Prototype only:
+  // kept in this browser's localStorage, no account, nothing sent (the two events are anonymous counts).
+  const SHORTCUT_KEY = "homecheck.shortcut";
+  const [shortcut, setShortcut] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => { try { setShortcut(localStorage.getItem(SHORTCUT_KEY) === "saved"); } catch { /* storage blocked */ } }, []);
+  const saveShortcut = (on: boolean) => { setShortcut(on); setJustSaved(on); try { if (on) localStorage.setItem(SHORTCUT_KEY, "saved"); else localStorage.removeItem(SHORTCUT_KEY); } catch { /* storage blocked: it still applies for this visit */ } if (on) track("shortcut_saved"); };
+
   // The microphone stops when the sheet closes or a check starts.
   useEffect(() => { if ((!open || phase !== "describe") && voice.current.keep) stopVoice(); }, [open, phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { fetch("/api/check").then((r) => r.json()).then(setStatus).catch(() => setStatus(null)); }, []);
@@ -189,8 +198,8 @@ export default function HomeCheckApp({ households, categories }: { households: H
   }, [open]);
 
   function startWith(o: { topic?: Topic | null; text?: string }) { start(false); setTopic(o.topic ?? null); setText(o.text ?? ""); }
-  function start(viaCheckin = false) { setTopic(null); setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); setConsider(null); track("check_started"); }
-  function close() { setOpen(false); setTimeout(() => openerRef.current?.focus(), 50); }
+  function start(viaCheckin = false) { openerRef.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null; setTopic(null); setFromCheckin(viaCheckin); setNotif(false); setOpen(true); setPhase("describe"); setResult(null); setSteps([]); setError(null); setChosen(null); setFeedback(null); setConsider(null); track("check_started"); }
+  function close() { setOpen(false); setTimeout(() => openerRef.current?.focus({ preventScroll: true }), 50); }
   function reset() { setPhoto(null); setPhase("describe"); setResult(null); setSteps([]); setText(""); setAnswer(""); setChosen(null); setFeedback(null); setConsider(null); setError(null); setTimeout(() => textRef.current?.focus(), 50); }
 
   async function submit(message: string) {
@@ -226,6 +235,22 @@ export default function HomeCheckApp({ households, categories }: { households: H
   return (
     <>
       <div className="topbar"><h2 style={{ fontSize: 18 }}>Your home</h2><span className="tag demo" style={{ marginLeft: "auto", marginRight: 8 }}>Demo data</span></div>
+
+      <AnimatePresence initial={false}>
+        {shortcut ? (
+          <motion.section key="pin" className="pin-wrap" aria-label="Saved shortcut" initial={justSaved && !reduce ? { opacity: 0, y: -8 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.15, ease: EASE } }} transition={{ duration: reduce ? 0 : 0.25, ease: EASE }}>
+            <div className="pin">
+              <button className="pin-open" aria-haspopup="dialog" onClick={() => { track("shortcut_opened"); start(false); }}>
+                <span className="pin-icon" aria-hidden><Help size={22} /></span>
+                <span className="pin-text"><strong>Saved: Home Check</strong><span className="meta">Something new at home? Check what it needs.</span></span>
+                <span className="pin-go" aria-hidden><Chevron /></span>
+              </button>
+              <button className="iconbtn" aria-label="Remove the saved Home Check" onClick={() => saveShortcut(false)}><Close size={18} /></button>
+            </div>
+            <p className="hint">Prototype: saved only in this browser on this device. No account, nothing sent.</p>
+          </motion.section>
+        ) : null}
+      </AnimatePresence>
 
       <section className="section stack" aria-labelledby="hh">
         <label id="hh" className="legend" htmlFor="household">Try it as</label>
@@ -279,6 +304,23 @@ export default function HomeCheckApp({ households, categories }: { households: H
                 <strong>No check-in for this job</strong>
                 <span className="meta">You can still start a Home Check any time.</span>
                 <button className="btn ghost" style={{ justifySelf: "start" }} onClick={() => saveCheckin("unset")}>Change my mind</button>
+              </>
+            )}
+          </div>
+          <div className="card shortcut" aria-live="polite">
+            {shortcut ? (
+              <>
+                <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}><strong>Home Check is saved</strong><span className="tag ok"><Check size={12} />Pinned under Your home</span></div>
+                <span className="meta">Next time something comes up, start from the tile at the top of Your home.</span>
+                <span className="hint">Prototype: saved only in this browser on this device. No account, nothing sent.</span>
+                <button className="btn ghost" style={{ justifySelf: "start" }} onClick={() => saveShortcut(false)}>Remove</button>
+              </>
+            ) : (
+              <>
+                <strong>Keep Home Check one tap away?</strong>
+                <span className="meta">Pin it under Your home, so the next time something comes up you can check it here first.</span>
+                <button className="btn secondary" style={{ justifySelf: "start" }} onClick={() => saveShortcut(true)}>Save Home Check for next time</button>
+                <span className="hint">Prototype: saved only in this browser on this device. No account, nothing sent.</span>
               </>
             )}
           </div>
@@ -431,7 +473,8 @@ export default function HomeCheckApp({ households, categories }: { households: H
                       ) : null}
 
                       {result.pros && result.pros.length ? (
-                        <motion.section {...anim(4)} className="promise pros" aria-labelledby="pros-h"><strong id="pros-h">Who Urban Company would send</strong>
+                        <motion.section {...anim(4)} className="promise pros" aria-labelledby="pros-h"><strong id="pros-h">What Urban Company says about its professionals</strong>
+                          <span className="pros-limit">Home Check can&apos;t tell you who will be assigned or vouch for their work.</span>
                           <ul className="reasons">{result.pros.map((p) => <li key={p.id}>{p.text} <a href={p.url} target="_blank" rel="noreferrer noopener">Source<External /></a>{p.checked ? <span className="tag ok" style={{ marginLeft: 6 }}>Checked {fmt(p.checked)}</span> : null}</li>)}</ul>
                           <span className="hint">These are Urban Company&apos;s own words. It doesn&apos;t publish how the training works or how skilled the person who comes will be, so ask them the questions above before work starts.</span>
                         </motion.section>
@@ -446,12 +489,27 @@ export default function HomeCheckApp({ households, categories }: { households: H
 
                       {result.cannotConfirm.length ? <div className="notice"><strong>We couldn&apos;t confirm</strong><ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{result.cannotConfirm.map((x) => <li key={x}>{x}</li>)}</ul></div> : null}
 
-                      {result.checkup && result.options.some((o) => o.id === "uc_checkup") ? (
-                        <motion.section {...anim(4)} className="promise pros" aria-labelledby="checkup-h"><strong id="checkup-h">How Urban Company&apos;s check-up works</strong>
-                          <ul className="reasons">{result.checkup.facts.map((p) => <li key={p.id}>{p.text} <a href={p.url} target="_blank" rel="noreferrer noopener">Source<External /></a>{p.checked ? <span className="tag ok" style={{ marginLeft: 6 }}>Checked {fmt(p.checked)}</span> : null}</li>)}</ul>
-                          <span className="hint">These are Urban Company&apos;s own words{result.checkup.listing ? <>, from its &ldquo;{result.checkup.listing}&rdquo; service</> : null}. Use it when you don&apos;t know yet what the job is. Any visit or inspection charge is shown on its page; Home Check shows no prices.</span>
-                        </motion.section>
-                      ) : null}
+                      {result.checkup && result.options.some((o) => o.id === "uc_checkup") ? (() => {
+                        const cu = result.checkup as CheckupCard;
+                        return (
+                          <motion.section {...anim(4)} className="promise pros" aria-labelledby="checkup-h"><strong id="checkup-h">How Urban Company&apos;s check-up works</strong>
+                            <ul className="reasons">{cu.facts.filter((p) => p.id !== cu.charge?.fact.id).map((p) => <li key={p.id}>{p.text} <a href={p.url} target="_blank" rel="noreferrer noopener">Source<External /></a>{p.checked ? <span className="tag ok" style={{ marginLeft: 6 }}>Checked {fmt(p.checked)}</span> : null}</li>)}</ul>
+                            {/* Visit or inspection charge: its own labelled row, cited, never an amount. */}
+                            <div className="charge" role="group" aria-labelledby="charge-h">
+                              <strong id="charge-h" className="charge-k">{cu.charge?.label ?? "Visit charge"}</strong>
+                              {cu.charge ? (
+                                <>
+                                  <span>{cu.charge.fact.text}</span>
+                                  <span className="src">Source: <a href={cu.charge.fact.url} target="_blank" rel="noreferrer noopener">{cu.charge.fact.source}<External /></a>{cu.charge.fact.checked ? <span className="tag ok">Checked {fmt(cu.charge.fact.checked)}</span> : null}</span>
+                                </>
+                              ) : (
+                                <span>Home Check hasn&apos;t confirmed whether a visit charge applies. <a href={cu.url} target="_blank" rel="noreferrer noopener">Check Urban Company&apos;s page<External /></a> before you book.</span>
+                              )}
+                            </div>
+                            <span className="hint">These are Urban Company&apos;s own words{cu.listing ? <>, from its &ldquo;{cu.listing}&rdquo; service</> : null}. Use it when you don&apos;t know yet what the job is. Home Check shows no prices.</span>
+                          </motion.section>
+                        );
+                      })() : null}
 
                       {result.options.length ? (
                         <motion.section {...anim(5)} className="stack" aria-labelledby="opts"><h3 id="opts">Your choice</h3>

@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { Check } from "./Icons";
+import { openHomeCheck } from "./Hero";
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const interp = (v: number, i: number[], o: number[]) => {
@@ -21,7 +22,7 @@ const SCENES = [
   { k: "Day 16", h: "Then the kitchen tap started dripping.", s: "A different kind of job. You've never booked a plumber on Urban Company." },
   { k: "Day 16", h: "So who do you call?", s: "The local plumber is a number you know. With Urban Company, you don't know who would come, or if he'd be any good." },
   { k: "Day 18", h: "Urban Company checks in first.", s: "One message you agreed to after the first job. It asks; it doesn't sell." },
-  { k: "Home Check", h: "A clear answer in a minute.", s: "What the job needs, what to ask, and who Urban Company would send, in its own published words." },
+  { k: "Home Check", h: "A clear answer in a minute.", s: "What the job needs, what to ask, and what Urban Company says about its professionals, in its own published words." },
 ];
 const N = SCENES.length, SEG = 1 / N;
 const GRAD_FROM = 3; // the turn: Urban Company steps in
@@ -35,7 +36,6 @@ function SceneText({ p, i }: { p: MotionValue<number>; i: number }) {
       <span className="ps-kicker">{SCENES[i].k}</span>
       <h2 className={`ps-h${i >= GRAD_FROM ? " grad" : ""}`}>{SCENES[i].h}</h2>
       <p className="ps-s">{SCENES[i].s}</p>
-      {last ? <a className="btn primary" href="#try" style={{ width: "fit-content", marginTop: 8 }}>Try it yourself</a> : null}
     </motion.div>
   );
 }
@@ -45,7 +45,16 @@ function Brand() {
     <div className="ps-brand">
       <span className="uc-lockup" aria-label="Urban Company"><span className="uc-mark">UC</span><span className="uc-word">Urban<br />Company</span></span>
       <span className="tag demo">Concept · not an official app</span>
-      <a className="ps-skip" href="#try">Skip the story</a>
+    </div>
+  );
+}
+
+// Above the fold in both versions: the working feature in one tap. The story stays optional.
+function Start() {
+  return (
+    <div className="ps-cta">
+      <button className="btn primary" aria-haspopup="dialog" onClick={() => openHomeCheck()}>Try Home Check</button>
+      <a className="btn ghost ps-skip" href="#try">Skip the story</a>
     </div>
   );
 }
@@ -75,8 +84,8 @@ export default function ScrollStory() {
     return (
       <section className="ps-static" aria-label="The story behind Home Check">
         <Brand />
+        <Start />
         {SCENES.map((s, i) => <div key={s.h} className="stack" style={{ gap: 4 }}><span className="ps-kicker">{s.k}</span><h2 className={`ps-h${i >= GRAD_FROM ? " grad" : ""}`} style={{ fontSize: 24 }}>{s.h}</h2><p className="ps-s">{s.s}</p></div>)}
-        <a className="btn primary" href="#try" style={{ width: "fit-content" }}>Try it yourself</a>
       </section>
     );
   }
@@ -87,6 +96,7 @@ export default function ScrollStory() {
         <div className="ps-copy">
           <Brand />
           <div className="ps-texts">{SCENES.map((_, i) => <SceneText key={i} p={p} i={i} />)}</div>
+          <Start />
           <motion.span className="ps-hint" style={{ opacity: hintO }} aria-hidden>Scroll to follow the story ↓</motion.span>
         </div>
         <div className="ps-frame" aria-hidden>
@@ -114,7 +124,7 @@ export default function ScrollStory() {
             <span className="eyebrow">Home Check · example answer</span>
             <span className="tag" style={{ width: "fit-content" }}>Needs a plumber</span>
             <strong>Kitchen tap needs repair or part replacement</strong>
-            <span className="hint">Who Urban Company would send</span><span className="ps-line">Urban Company says all its plumbers are background verified.</span>
+            <span className="hint">What Urban Company says about its professionals</span><span className="ps-line">Urban Company says all its plumbers are background verified.</span>
             <span className="hint">Your choice</span><span className="ps-line"><b>1.</b> Have Urban Company check it first <b>2.</b> Book it yourself <b>3.</b> Call a plumber you know</span>
           </motion.div>
           <div className="ps-progress"><motion.span style={{ width: bar }} /></div>

@@ -355,7 +355,11 @@ table.data th { font-size: 12px; color: var(--muted); font-weight: 600; text-tra
 /* ---------- landing = story (brand, skip, hint, check-in ping) ---------- */
 .ps { margin-top: 0; border-top: 0; height: 480vh; }
 .ps-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-.ps-skip { margin-left: auto; font-size: 14px; }
+/* "Try Home Check" sits above the fold in both story versions; "Skip the story" is the quiet second action */
+.ps-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.ps-static .ps-cta { margin-top: 0; }
+.ps-skip { font-size: 15px; }
+@media (hover: hover) and (pointer: fine) { .ps-skip:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .ps-hint { font-size: 13px; color: var(--muted); }
 .ps-ai { position: absolute; left: 12px; top: 12px; z-index: 2; font-size: 11px; font-weight: 600; color: #fff; background: rgba(15, 15, 15, 0.45); padding: 2px 8px; border-radius: 9999px; }
 .ps-ping { position: absolute; left: 14px; right: 14px; top: 40px; background: rgba(255, 255, 255, 0.97); border-radius: 18px; padding: 12px 14px; display: grid; gap: 4px; box-shadow: 0 16px 40px rgba(15, 15, 15, 0.2); font-size: 14px; }
@@ -379,3 +383,32 @@ table.data th { font-size: 12px; color: var(--muted); font-weight: 600; text-tra
   .hero-grid { grid-template-areas: "head ci" "pick ci"; align-items: start; row-gap: 20px; }
   .hero-head { grid-area: head; } .hero-pick { grid-area: pick; } .ci-wrap { grid-area: ci; align-self: center; }
 }
+
+/* ---------- saved shortcut (opt-in, this device only) ---------- */
+.shortcut { margin-top: 12px; display: grid; gap: 10px; }
+.pin-wrap { padding-top: 16px; display: grid; gap: 6px; }
+.pin { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: var(--r-card); padding: 4px; background: #fff; }
+.pin-open { appearance: none; flex: 1; min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 8px 4px 8px 8px; border: 0; border-radius: var(--r-tile); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform 120ms var(--ease), background-color 160ms var(--ease); }
+.pin-open:active { transform: scale(0.99); }
+.pin-icon { width: 44px; height: 44px; border-radius: var(--r-tile); background: var(--action-wash); color: var(--action-deep); display: grid; place-items: center; }
+.pin-text { display: grid; gap: 2px; min-width: 0; }
+.pin-text strong { font-size: 16px; }
+.pin-go { display: grid; place-items: center; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .pin-open:hover { background: var(--tile); } }
+
+/* ---------- result cards: professionals' limit line, check-up charge row ---------- */
+.pros-limit { font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
+.charge { display: grid; gap: 4px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; }
+.charge-k { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.charge a { display: inline-flex; align-items: center; gap: 2px; }
+
+/* Story scenes share one grid cell, so the box is exactly as tall as the longest scene at every width and the
+   start button sits right under the words (replaces the fixed min-heights above; opacity/transform still drive the fades). */
+.ps-texts { display: grid; min-height: 0; }
+.ps-text { position: relative; inset: auto; grid-area: 1 / 1; }
+
+/* Cited lists inside result cards: the sentence, its Source link and Checked tag read as one run of text
+   (the grid on .reasons li stacked them and stretched the tag across the card). */
+.promise .reasons li { display: block; }
+.promise .reasons li > a { font-size: 13px; display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; }
+.charge + .hint { margin-top: 6px; }

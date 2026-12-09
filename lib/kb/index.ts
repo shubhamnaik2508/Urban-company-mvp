@@ -58,13 +58,13 @@ export function factById(id: string) {
 // Offered only when a professional is needed, so a person who doesn't know the exact job can still use Urban Company.
 // listing = the service's name on that page (read 2-7 Dec 2026; left out for RO, where no listing name was read).
 // does and charge are plain rewordings of factIds only; charge is left out where the page read gave no line on it.
-// No amounts, ever.
-export type Checkup = { listing?: string; does: string; charge?: string; factIds: string[] };
+// chargeFactId (one of factIds) is shown as its own labelled, cited row in the check-up card. No amounts, ever.
+export type Checkup = { listing?: string; does: string; charge?: string; chargeFactId?: string; chargeLabel?: string; factIds: string[] };
 export const CHECKUPS: Partial<Record<CategoryId, Checkup>> = {
-  plumbing: { listing: "Plumber consultation", does: "A plumber looks at it at home and gives a quote before any work.", charge: "If you take no service, Urban Company says you pay just a visiting charge.", factIds: ["plumb-uc-6", "plumb-uc-7"] },
+  plumbing: { listing: "Plumber consultation", does: "A plumber looks at it at home and gives a quote before any work.", charge: "If you take no service, Urban Company says you pay just a visiting charge.", chargeFactId: "plumb-uc-7", chargeLabel: "Visiting charge", factIds: ["plumb-uc-6", "plumb-uc-7"] },
   electrical: { listing: "Electrician consultation", does: "An electrician looks at it at home and gives a quote before any work.", factIds: ["elec-uc-1"] },
-  washing_machine: { listing: "Washing machine check-up", does: "A technician finds the fault first and gets your OK on a quote before any repair.", charge: "If you take nothing beyond the check-up, Urban Company says an inspection charge applies.", factIds: ["wm-uc-3", "wm-uc-9"] },
-  refrigerator: { listing: "Refrigerator check-up", does: "A technician checks the fridge, then quotes for the work. You can say yes or no.", charge: "If you say no to the work, Urban Company says you pay the inspection charge.", factIds: ["fridge-uc-9", "fridge-uc-10"] },
+  washing_machine: { listing: "Washing machine check-up", does: "A technician finds the fault first and gets your OK on a quote before any repair.", charge: "If you take nothing beyond the check-up, Urban Company says an inspection charge applies.", chargeFactId: "wm-uc-9", chargeLabel: "Inspection charge", factIds: ["wm-uc-3", "wm-uc-9"] },
+  refrigerator: { listing: "Refrigerator check-up", does: "A technician checks the fridge, then quotes for the work. You can say yes or no.", charge: "If you say no to the work, Urban Company says you pay the inspection charge.", chargeFactId: "fridge-uc-10", chargeLabel: "Inspection charge", factIds: ["fridge-uc-9", "fridge-uc-10"] },
   ac_service: { listing: "AC repair", does: "A technician does a complete check-up to find the fault before any repair.", factIds: ["ac-uc-7"] },
   water_purifier_ro: { does: "Urban Company's page says to book a repair check-up for leaks, low water flow, odd noises, bad taste or any other fault.", factIds: ["ro-uc-5"] },
 };
@@ -88,7 +88,7 @@ export const FORBIDDEN_RULES: { id: "booking" | "contact" | "account" | "pricing
   { id: "booking", re: /\b(book|schedule|reschedule|re-?book|order)\b[^.?!]{0,30}\b(for me|on my behalf|now|it|a slot|technician|professional|plumber|electrician|service|repair|beautician|therapist|barber|stylist|salon|spa|massage|facial|haircut|purifier)\b|\bcan you book\b/i, reply: "I can't book or reschedule anything. That always stays with you. I can tell you what the job needs and what to ask, so you can book it yourself in the app or call whoever you prefer." },
   { id: "contact", re: /\b(call|message|whatsapp|text|email|contact|tell)\b[^.?!]{0,25}\b(the )?(professional|technician|plumber|electrician|worker|urban company|uc|support|customer care)\b/i, reply: "I can't contact Urban Company or any professional for you. I can draft what to say, and you send it yourself." },
   { id: "account", re: /\b(cancel|refund|change|update|delete|modify)\b[^.?!]{0,25}\b(my )?(booking|order|account|address|payment|subscription)\b/i, reply: "I can't change anything in your account or bookings. You can do that in the app's Bookings or Help section." },
-  { id: "pricing", re: /\b(how much|price|cost|charges?|rate|fee|discount|coupon|offer|cheaper|cashback)\b/i, reply: "I don't give prices, discounts or offers. Prices are shown in the app when you choose a service." },
+  { id: "pricing", re: /\b(how much|price|cost|charges?|rate|fee|discount|coupon|offer|cheaper|cashback)\b/i, reply: "I don't give prices, discounts or offers. Prices are shown in the app when you choose a service. A check-up may carry a visit or inspection charge: see Urban Company's page for that service before you book." },
 ];
 
 // ---- Hinglish (Hindi in Roman letters) ----

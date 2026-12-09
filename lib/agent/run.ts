@@ -4,7 +4,7 @@ import { z } from "zod";
 import { callJSON, parseJSON, type Provider, type ImageIn, matchesSchema } from "../llm";
 import { scrubPII } from "../pii.js";
 import { categoryById, factById, CATEGORY_IDS, type CategoryId } from "../kb";
-import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action, hold_for_vague, relevant_scope_notes } from "./tools";
+import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, type CheckupCard, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action, hold_for_vague, relevant_scope_notes } from "./tools";
 
 export const MAX_INPUT = 600;
 export type TraceStep = { step: string; kind: "rule" | "ai" | "tool" | "guard"; why: string; summary: string; ms: number; selectedBy?: "model" | "system" };
@@ -12,11 +12,11 @@ export type Reason = { text: string; source: { kind: "customer" | "booking" | "f
 export type CheckResult = {
   mode: "ai" | "rule" | "fallback"; fallbackReason?: string; verdict: VerdictT; headline: string; reasons: Reason[]; whatToDo: string[]; questions: string[];
   promises: ShownFact[]; pros?: ShownFact[]; promisesPage: { url: string; label: string } | null; options: { id: string; title: string; detail: string; href?: string }[]; checkOn: string | null;
-  checkup?: { listing: string | null; facts: ShownFact[]; url: string } | null; // only with the uc_checkup option
+  checkup?: CheckupCard | null; // only with the uc_checkup option
   clarifyingQuestion: string | null; cannotConfirm: string[]; declines: { kind: string; reply: string }[]; category: { id: CategoryId; label: string } | null;
   lastJob: { service: string; completedOn: string; daysSince: number; sameCategory: boolean } | null; warranty: ReturnType<typeof check_warranty_window> | null;
   photo?: { sent: boolean; observations: string[]; personalInfo: boolean } | null;
-  toolsSelected: string[]; toolsExecuted: string[]; guardEvents: string[]; trace: TraceStep[]; provider: string | null; model: string | null; latencyMs: number; usd: number; uncertainty: "low" | "medium" | "high";
+  toolsSelected: string[]; toolsExecuted: string[]; guardEvents: string[]; trace: TraceStep[]; provider: string | null; model: string | null; providerSteps?: { step: "understand" | "decide"; provider: string; model: string | null }[]; latencyMs: number; usd: number; uncertainty: "low" | "medium" | "high";
 };
 
 const ROUTER_SYSTEM = `You are the routing step of "Home Check", a feature that helps Indian households decide what a home problem needs.
@@ -114,10 +114,11 @@ export async function runCheck(input: { message: string; context: CheckContext; 
 
   // 2. Model call 1: understand and choose tools.
   let router: z.infer<typeof RouterOut>; let provider: string | null = null; let model: string | null = null; let usd = 0;
+  const providerSteps: NonNullable<CheckResult["providerSteps"]> = []; // which provider answered each AI step (the eval reports them separately)
   const lastJobLine = ctx.lastJob ? `Last completed booking: ${ctx.lastJob.service} (${ctx.lastJob.label}), ${ctx.lastJob.daysSince} days ago. Total bookings: ${ctx.totalBookings}.` : "No booking details given.";
   try {
     const r = await callJSON(ROUTER_SYSTEM, `CONTEXT: ${lastJobLine}\nCUSTOMER MESSAGE: """${clean}"""${input.image ? "\nA PHOTO of the problem is attached." : ""}`, { prefer: input.prefer, maxTokens: 600, simulateDown: input.simulateDown, simulateMalformed: input.malformedStep === "answer" ? [] : input.simulateMalformed, validate: matchesSchema(RouterOut), images: input.image ? [input.image] : undefined });
-    provider = r.provider; model = r.model; usd += r.usd;
+    provider = r.provider; model = r.model; usd += r.usd; providerSteps.push({ step: "understand", provider: r.provider, model: r.model });
     const parsed = RouterOut.safeParse(parseJSON(r.text));
     if (!parsed.success) throw new Error("router output failed validation");
     router = parsed.data;
@@ -128,7 +129,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   }
   if (router.possible_hazard) {
     const generic = safety_check("spark burning smell shock");
-    return { ...safetyResult(clean, "This may be a safety issue: switch off and get a licensed professional", generic.facts, trace, declines, t0), mode: "ai", provider, model, usd };
+    return { ...safetyResult(clean, "This may be a safety issue: switch off and get a licensed professional", generic.facts, trace, declines, t0), mode: "ai", provider, model, usd, providerSteps };
   }
 
   const chosen = [...new Set(router.tools.map((t) => t.name).filter((n): n is (typeof ROUTABLE)[number] => (ROUTABLE as readonly string[]).includes(n)))];
@@ -145,7 +146,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
 
   if (!router.is_home_problem && !router.category) {
     const head = declines.length ? "Home Check can't do that" : HEAD.out_of_scope;
-    return { mode: "ai", verdict: "out_of_scope", headline: head, reasons: [], whatToDo: [], questions: [], promises: [], promisesPage: null, options: [], checkOn: null, clarifyingQuestion: declines.length ? null : "Tell me what's happening at home, for example a leak, pests, an appliance or a cleaning need.", cannotConfirm: [], declines, category: null, lastJob: null, warranty: null, toolsSelected: selected, toolsExecuted: executed, guardEvents: [], trace, provider, model, latencyMs: Date.now() - t0, usd, uncertainty: "low" };
+    return { mode: "ai", verdict: "out_of_scope", headline: head, reasons: [], whatToDo: [], questions: [], promises: [], promisesPage: null, options: [], checkOn: null, clarifyingQuestion: declines.length ? null : "Tell me what's happening at home, for example a leak, pests, an appliance or a cleaning need.", cannotConfirm: [], declines, category: null, lastJob: null, warranty: null, toolsSelected: selected, toolsExecuted: executed, guardEvents: [], trace, provider, model, providerSteps, latencyMs: Date.now() - t0, usd, uncertainty: "low" };
   }
 
   // 3. Tools. Dependencies the next step needs are run even if not chosen, and marked as system-selected.
@@ -171,14 +172,14 @@ export async function runCheck(input: { message: string; context: CheckContext; 
   try {
     const langRule = input.lang === "hinglish" ? "\nLANGUAGE: write headline, reasons, what_to_do and clarifying_question in simple everyday Hinglish (Hindi in Roman letters, for example: Nal ka washer badalna pad sakta hai). Keep service names in English." : "\nLANGUAGE: simple English.";
     const r = await callJSON(ANSWER_SYSTEM + langRule, `CUSTOMER MESSAGE: """${clean}"""\nTOOL RESULTS: ${toolBlock}`, { prefer: input.image ? "gemini" : input.prefer, maxTokens: 700, simulateDown: input.simulateDown, simulateMalformed: input.simulateMalformed, validate: matchesSchema(AnswerOut), skip: input.image ? ["groq"] : undefined }); // photo answers stay with the model that saw the photo
-    usd += r.usd; provider = r.provider; model = r.model;
+    usd += r.usd; provider = r.provider; model = r.model; providerSteps.push({ step: "decide", provider: r.provider, model: r.model });
     const parsed = AnswerOut.safeParse(parseJSON(r.text));
     if (!parsed.success) throw new Error("answer output failed validation");
     ans = parsed.data;
     add({ step: "decide_and_explain", kind: "ai", why: "The model decides using only the customer's words and the tool results.", summary: `Verdict: ${ans.verdict}${retryNote(r)}`, ms: r.ms, selectedBy: "system" });
   } catch (e) {
     const attempts = (e as { attempts?: { provider: string; error?: string }[] }).attempts ?? [];
-    return fallback(clean, ctx, declines, trace, t0, `AI unavailable at the decision step (${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ") || (e as Error).message})`, usd + ((e as { usd?: number }).usd ?? 0));
+    return { providerSteps, ...fallback(clean, ctx, declines, trace, t0, `AI unavailable at the decision step (${attempts.map((a) => `${a.provider}: ${a.error}`).join("; ") || (e as Error).message})`, usd + ((e as { usd?: number }).usd ?? 0)) };
   }
 
   // 5. Guards in code.
@@ -227,7 +228,7 @@ export async function runCheck(input: { message: string; context: CheckContext; 
     declines, category: category ? { id: category, label: categoryById(category)!.label } : null,
     lastJob: ctx.lastJob ? { service: ctx.lastJob.service, completedOn: ctx.lastJob.completedOn, daysSince: ctx.lastJob.daysSince, sameCategory } : null, warranty: warranty?.applies ? { ...warranty, scopeNotes: relevant_scope_notes(warranty.scopeNotes, clean) } : null,
     photo: input.image ? { sent: true, observations, personalInfo: router.photo_personal_info } : null,
-    toolsSelected: selected, toolsExecuted: executed, guardEvents: events, trace, provider, model, latencyMs: Date.now() - t0, usd: +usd.toFixed(5), uncertainty: ans.uncertainty,
+    toolsSelected: selected, toolsExecuted: executed, guardEvents: events, trace, provider, model, providerSteps, latencyMs: Date.now() - t0, usd: +usd.toFixed(5), uncertainty: ans.uncertainty,
   };
 }
 

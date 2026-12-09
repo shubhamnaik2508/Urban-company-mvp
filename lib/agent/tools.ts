@@ -113,6 +113,10 @@ export function hold_for_vague({ text, missingInfo, hasImage, selected }: { text
   return { vague, held, keep: selected.filter((t) => !held.includes(t)) };
 }
 
+// The check-up card. charge = the cited visit or inspection charge line (no amounts); null where the pack has none.
+// The charge fact stays in facts too, so the promises list never repeats it.
+export type CheckupCard = { listing: string | null; facts: ShownFact[]; url: string; charge?: { label: string; fact: ShownFact } | null };
+
 // ---------------- 7. plan_next_step ----------------
 export const Verdict = z.enum(["no_service_needed", "wait_and_check", "needs_professional", "urgent_safety", "need_more_info", "out_of_scope"]);
 export type VerdictT = z.infer<typeof Verdict>;
@@ -123,7 +127,7 @@ export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurch
   const noun = categoryById(category)?.noun ?? "a professional";
   const checkOn = checkAgainInDays ? addDays(checkAgainInDays) : null;
   const opts: { id: string; title: string; detail: string; href?: string }[] = [];
-  let checkup: { listing: string | null; facts: ShownFact[]; url: string } | null = null;
+  let checkup: CheckupCard | null = null;
   if (verdict === "needs_professional") {
     // A repeat fault inside the last booking's published cover is raised on that booking, not booked again.
     if (sameJobCovered) opts.push({ id: "uc_last_booking", title: "Raise it on your last booking", detail: "In the Urban Company app's Help section for that booking. It may be covered; nothing is raised from here." });
@@ -132,7 +136,8 @@ export function plan_next_step({ verdict, category, checkAgainInDays, wantsPurch
     const cu = category && !sameJobCovered && !buyPage ? CHECKUPS[category] : undefined;
     const cuFacts = cu ? cu.factIds.map((id) => factById(id)).filter((f): f is Fact => !!f) : [];
     if (cu && cuFacts.length === cu.factIds.length) {
-      checkup = { listing: cu.listing ?? null, facts: cuFacts.map(show), url: cuFacts[0].source_url };
+      const chargeFact = cu.chargeFactId ? cuFacts.find((f) => f.id === cu.chargeFactId) : undefined;
+      checkup = { listing: cu.listing ?? null, facts: cuFacts.map(show), url: cuFacts[0].source_url, charge: chargeFact ? { label: cu.chargeLabel ?? "Visit charge", fact: show(chargeFact) } : null };
       const choose = cu.listing ? ` On that page, choose "${cu.listing}".` : "";
       opts.push({ id: "uc_checkup", title: "Have Urban Company check it first", detail: `${cu.does} ${cu.charge ?? "See the page for any visit charge before you book."}${choose} Nothing is booked from here.`, href: checkup.url });
     }

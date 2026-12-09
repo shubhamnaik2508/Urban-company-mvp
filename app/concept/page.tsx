@@ -44,7 +44,8 @@ export default function Concept() {
 
         <section className="section stack"><h2>How we&apos;d know it works, or doesn&apos;t</h2>
           <div className="tablewrap"><table className="data"><thead><tr><th>Measure</th><th>Definition</th><th>Role</th></tr></thead><tbody>
-            <tr><td>90-day repeat rate</td><td>The brief&apos;s cohort definition, compared with customers who weren&apos;t offered the check-in</td><td>Primary</td></tr>
+            <tr><td>90-day completed repeat booking rate</td><td>The brief&apos;s cohort definition. Primary comparison, fixed in advance: Home Check against no entry point; the static card is a secondary comparison</td><td>Primary</td></tr>
+            <tr><td>Next-need first consideration</td><td>Next needs where Urban Company was the first place the customer turned / needs reported in a day-60 poll</td><td>Leading (the Default Gap)</td></tr>
             <tr><td>Opt-in rate</td><td>Customers who say &ldquo;Yes, once&rdquo; / customers asked</td><td>Leading</td></tr>
             <tr><td>Check-ins opened</td><td>Opened / sent</td><td>Leading</td></tr>
             <tr><td>Opt-out after the message</td><td>Turned off within 7 days / sent</td><td>Guardrail (over-nudging)</td></tr>
