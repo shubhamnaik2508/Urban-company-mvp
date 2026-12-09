@@ -66,7 +66,7 @@ Eval case ids such as U01, U02 and P01–P04 in `/eval` are test cases, not part
 | Speed | not timed | median ≤ 60 s | Not measured |
 | Understood the page | not recorded for U1–U5; U6 and U7 yes | 80% | Not enough data (the script counts it as 2 of 7) |
 
-3 of 6 measured pass marks met (the deck's slide 8). Two of them (considered UC, shift toward UC) passed only once U6 and U7 were added, and both used the later version: a direction to retest, not proof. "Would you consider Urban Company?" was asked in the app, so it may lead.
+3 of 6 measured pass marks met (the deck's slide 8). Two of them (considered UC, shift toward UC) passed only once U6 and U7 were added, and both used the later version: a direction to test further, not proof. No retest was run before submission (the Fellow's decision, 10 Dec), so these 7 sessions are the only usability evidence. "Would you consider Urban Company?" was asked in the app, so it may lead.
 
 ## Changes after testing
 | Date | Change | Evidence | Who saw it |
