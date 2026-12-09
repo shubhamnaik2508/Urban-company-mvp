@@ -18,7 +18,9 @@ Browser (Next.js page, client component)
                "what you told us" reasons cut back to the customer's words (no added cause or diagnosis),
                no urgency / money / "I booked" language, UC promises withheld unless a professional is needed
             8. plan_next_step → the customer's options (saved on their device only)
+            9. locked-in check ── fixed rule, on every answer ──► a jammed lock or door gets "Is anyone locked in?" above the answer (added 10 Dec)
        Fallback: Gemini → Groq when Gemini is down, errors, or replies in the wrong format (checked against the schema); if both fail → labelled rule-based guidance (never shown as AI). Discarded replies still count toward the budget.
+       Without AI, the first keyword match picks the category; a room word ("kitchen", "bathroom") never outranks a fault ("tap leaking").
 ```
 
 - **Providers:** Gemini (`gemini-3.8-flash`, default, labelled "recommended") and Groq (`openai/gpt-oss-120b`).

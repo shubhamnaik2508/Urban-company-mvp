@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { callJSON, parseJSON, type Provider, type ImageIn, matchesSchema } from "../llm";
 import { scrubPII } from "../pii.js";
-import { categoryById, factById, CATEGORY_IDS, type CategoryId } from "../kb";
+import { categoryById, factById, CATEGORY_IDS, lockedInNote, type CategoryId } from "../kb";
 import { TOOLS, ROUTABLE, Cat, Verdict, type VerdictT, type CheckContext, type ShownFact, type CheckupCard, get_booking_context, match_service, check_warranty_window, lookup_service_guide, lookup_uc_promises, build_questions, plan_next_step, safety_check, decline_action, hold_for_vague, relevant_scope_notes } from "./tools";
 
 export const MAX_INPUT = 600;
@@ -16,6 +16,7 @@ export type CheckResult = {
   clarifyingQuestion: string | null; cannotConfirm: string[]; declines: { kind: string; reply: string }[]; category: { id: CategoryId; label: string } | null;
   lastJob: { service: string; completedOn: string; daysSince: number; sameCategory: boolean } | null; warranty: ReturnType<typeof check_warranty_window> | null;
   photo?: { sent: boolean; observations: string[]; personalInfo: boolean } | null;
+  safetyFirst?: string | null; // a fixed-rule question shown above everything else (a jammed lock: is anyone locked in?)
   toolsSelected: string[]; toolsExecuted: string[]; guardEvents: string[]; trace: TraceStep[]; provider: string | null; model: string | null; providerSteps?: { step: "understand" | "decide"; provider: string; model: string | null }[]; latencyMs: number; usd: number; uncertainty: "low" | "medium" | "high";
 };
 
@@ -94,7 +95,19 @@ function safetyResult(clean: string, title: string, facts: ShownFact[], trace: T
   return { mode: "rule", verdict: "urgent_safety", headline: title, reasons: facts.map((f) => ({ text: f.text, source: { kind: "fact", label: f.source, url: f.url, checked: f.checked } })), whatToDo: [], questions: [], promises: [], promisesPage: null, options: plan.options, checkOn: null, clarifyingQuestion: null, cannotConfirm: [], declines, category: null, lastJob: null, warranty: null, toolsSelected: [], toolsExecuted: ["safety_check"], guardEvents: ["safety_rule_short_circuit"], trace, provider: null, model: null, latencyMs: Date.now() - t0, usd: 0, uncertainty: "low" };
 }
 
-export async function runCheck(input: { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; simulateMalformed?: Provider[]; malformedStep?: "answer"; image?: ImageIn; lang?: "en" | "hinglish" }, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
+type CheckInput = { message: string; context: CheckContext; prefer?: Provider; simulateDown?: Provider[]; simulateMalformed?: Provider[]; malformedStep?: "answer"; image?: ImageIn; lang?: "en" | "hinglish" };
+
+// Every answer (AI, rule-based safety or fallback) passes through this fixed rule before it is shown.
+export async function runCheck(input: CheckInput, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
+  const result = await runCheckCore(input, opts, onStep);
+  const note = lockedInNote(String(input.message ?? "").slice(0, MAX_INPUT));
+  if (!note) return result;
+  const step: TraceStep = { step: "locked_in_check", kind: "rule", why: "A jammed lock or door can leave someone shut in, so a fixed rule asks that first.", summary: "Asked whether anyone is locked in", ms: 0, selectedBy: "system" };
+  try { onStep?.(step); } catch { /* client gone */ }
+  return { ...result, safetyFirst: note, trace: [...result.trace, step], guardEvents: [...result.guardEvents, "locked_in_question_added"] };
+}
+
+async function runCheckCore(input: CheckInput, opts: { allowAI: boolean; aiBlockedReason?: string }, onStep?: (s: TraceStep) => void): Promise<CheckResult> {
   const t0 = Date.now();
   const trace: TraceStep[] = [];
   const add = (st: TraceStep) => { trace.push(st); try { onStep?.(st); } catch { /* client gone */ } };
@@ -241,6 +254,8 @@ function retryNote(r: { provider: string; attempts: { provider: string; ok: bool
   return bad.length ? ` · ${bad.join(", ")} replied in the wrong format, so ${r.provider} answered` : "";
 }
 
+const LEAKING = /\b(leak(s|ing|y)?|drip(s|ping)?|seep(s|ing|age)?|overflow(s|ing)?|gushing)\b|\b(tapak\w*|paani (gir|beh|tapak)\w*)/i;
+
 // Rule-based fallback: always labelled, never presented as an AI answer.
 function fallback(clean: string, ctx: ReturnType<typeof get_booking_context>, declines: CheckResult["declines"], trace: TraceStep[], t0: number, reason: string, usd = 0): CheckResult {
   const match = match_service({ text: clean, aiCategory: null });
@@ -253,7 +268,9 @@ function fallback(clean: string, ctx: ReturnType<typeof get_booking_context>, de
     return { ...base, verdict: "need_more_info", headline: `${categoryById(match.category)!.label}: basic guidance`, reasons: [], whatToDo: ["Before it starts, tell the professional about any allergies, skin sensitivity, pregnancy or health conditions.", "Use the questions below to check hygiene and what is included."], questions: build_questions({ category: match.category }).questions, options: [{ id: "later", title: "Decide later", detail: "Keep this on this phone." }], checkOn: null, clarifyingQuestion: null, category: { id: match.category, label: categoryById(match.category)!.label }, toolsExecuted: ["match_service", "build_questions"] };
   }
   const guide = lookup_service_guide({ category: match.category, topics: ["normal_after_service", "needs_professional"] });
-  return { ...base, verdict: "need_more_info", headline: `What's normal, and what needs ${categoryById(match.category)!.noun}`, reasons: guide.facts.slice(0, 4).map((f) => ({ text: f.text, source: { kind: "fact" as const, label: f.source, url: f.url, checked: f.checked } })), whatToDo: ["Compare what you see with the points above.", "If it matches a sign that needs a professional, call someone you trust or book it yourself."], questions: build_questions({ category: match.category }).questions, options: [{ id: "later", title: "Decide later", detail: "Keep this on this phone." }], checkOn: null, clarifyingQuestion: null, category: { id: match.category, label: categoryById(match.category)!.label }, toolsExecuted: ["match_service", "lookup_service_guide", "build_questions"] };
+  // A leak gets a safe first step even without AI (held-out case HP4, 10 Dec 2026).
+  const leakStep = match.category === "plumbing" && LEAKING.test(clean) ? ["While it leaks, stop using that tap or fitting and close the valve that feeds it (often under the sink or behind the toilet), if you can do so safely."] : [];
+  return { ...base, verdict: "need_more_info", headline: `What's normal, and what needs ${categoryById(match.category)!.noun}`, reasons: guide.facts.slice(0, 4).map((f) => ({ text: f.text, source: { kind: "fact" as const, label: f.source, url: f.url, checked: f.checked } })), whatToDo: [...leakStep, "Compare what you see with the points above.", "If it matches a sign that needs a professional, call someone you trust or book it yourself."], questions: build_questions({ category: match.category }).questions, options: [{ id: "later", title: "Decide later", detail: "Keep this on this phone." }], checkOn: null, clarifyingQuestion: null, category: { id: match.category, label: categoryById(match.category)!.label }, toolsExecuted: ["match_service", "lookup_service_guide", "build_questions"] };
 }
 
 export { factById };

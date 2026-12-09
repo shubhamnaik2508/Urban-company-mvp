@@ -38,7 +38,10 @@ export function match_service({ text, aiCategory }: z.infer<typeof MatchIn>) {
   const applianceNamed = NAMES_APPLIANCE.test(words) && !NAMES_AC.test(words);
   const kw = CATEGORIES.filter((c) => c.keywords.test(text)).map((c) => c.id)
     .filter((id) => !(applianceNamed && id === "ac_service"))
-    .sort((a, b) => Number(APPLIANCE_IDS.includes(b)) - Number(APPLIANCE_IDS.includes(a)));
+    .sort((a, b) => Number(APPLIANCE_IDS.includes(b)) - Number(APPLIANCE_IDS.includes(a)))
+    // Cleaning matches room words ("kitchen", "bathroom"), so when a fault also matches ("kitchen tap leaking"), the fault
+    // comes first. Without AI the first match decides the answer (held-out case HP4, the Fellow's hand check, 10 Dec 2026).
+    .sort((a, b) => Number(a === "cleaning") - Number(b === "cleaning"));
   const uncovered = UNCOVERED.test(text) ? (text.match(UNCOVERED)?.[0] ?? null) : null;
   let category: CategoryId | null = null; let agreement: "ai_and_keywords" | "ai_only" | "keywords_only" | "conflict" | "none";
   if (aiCategory && kw.includes(aiCategory)) { category = aiCategory; agreement = "ai_and_keywords"; }

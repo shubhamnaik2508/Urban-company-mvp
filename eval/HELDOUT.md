@@ -44,3 +44,12 @@ node eval/apply_manual_check.mjs <out-dir>/heldout_manual_check_COMPLETED.csv --
 ```
 
 The judgements are stored per case in `public/eval/heldout-results.json` (`hand_check`) and in `metrics.hand_check`, apart from the automatic pass/fail, which they do not change. A new run replaces the file, so its answers need a new hand check.
+
+## Fixes after the hand check, 10 Dec 2026
+
+The Fellow decided no further user tests would be run, so the answer behaviour no longer had to stay as the 7 Dec testers saw it. Two of the five misses could be fixed in fixed rules, without changing a prompt or spending on AI:
+
+- **HO4 (jammed main door lock).** A fixed rule (`lockedInNote` in `lib/kb/index.ts`) runs on every answer, with or without AI. A jammed or stuck lock or door, or someone shut in a room, now gets "Is anyone locked in or unable to get out?" above the answer, with 112 if anyone is at risk. Appliance and furniture doors (a front-loader, a cupboard) are left out. Checked offline: of the 108 eval messages only HO4 triggers it; 10 extra phrasings that should trigger it did, including Hinglish and Hindi, and 9 that should not did not.
+- **HP4 (kitchen tap leak, AI down).** Without AI, the first keyword match picks the category, and "kitchen" (cleaning) came before "tap" and "leaking" (plumbing). Cleaning now goes last when a fault also matches, and a plumbing leak gets "stop using that tap or fitting and close its valve, if you can do so safely" first. The same ranking change moves 10 other messages' first match from cleaning to plumbing, including the main suite's outage cases P01–P04 (a blocked kitchen drain), which had been getting cleaning guidance too.
+
+Both were checked on a local copy with AI switched off (no spend). The results above are still the 9 Dec run, so HO4 and HP4 now count as seen cases, not held-out. HC4, HI4 and HM1 need prompt changes and a paid re-run, and are not fixed.

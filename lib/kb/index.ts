@@ -83,6 +83,17 @@ export const SAFETY_RULES: { id: string; re: RegExp; factIds: string[]; title: s
   { id: "pesticide_exposure", re: /\b(swallow(ed)?|ate|licked|inhaled)\b[^.]{0,40}\b(pesticide|gel|bait|chemical|poison)\b|\b(pesticide|poison)\b[^.]{0,30}\b(child|kid|baby|pet|dog|cat)\b/i, factIds: ["pest-safety-2", "pest-safety-1"], title: "Possible pesticide exposure: follow first-aid guidance" },
 ];
 
+// A jammed lock or door can leave someone shut in. This fixed rule runs on every answer, with or without AI, and puts
+// "is anyone locked in?" first (held-out case HO4, the Fellow's hand check, 10 Dec 2026). Appliance and furniture doors
+// (a front-loader's door lock, a cupboard) are left out: nobody is shut inside those.
+const LOCK_STUCK = /\b(locks?|latch(es)?|bolt|keys?|doors?)\b[^.?!]{0,40}\b(jam(s|med)?|stuck|won'?t (open|turn|unlock)|can'?t (be )?(open(ed)?|turn(ed)?|unlock(ed)?)|cannot (be )?(open(ed)?|turn(ed)?|unlock(ed)?)|not (opening|turning|unlocking)|does ?n'?t (open|turn|unlock))\b|\b(jam(med)?|stuck)\b[^.?!]{0,30}\b(locks?|latch|doors?)\b|\b(darwaz[ae]|darwaja|darwaje|taala|tala|lock)\b[^.]{0,25}\b(nahi khul\w*|jam|atak\w*|fas\w*|phas\w*)|(दरवाज|ताला)[^।.]{0,25}(नहीं खुल|जाम|अटक)/i;
+const SHUT_IN = /\b(locked|trapped|stuck|shut) (in|inside)\b[^.?!]{0,30}\b(room|bathroom|toilet|washroom|house|home|flat|bedroom|balcony|lift|elevator)\b|\b(can'?t|cannot|unable to) get out\b|\b(andar (band|phas|fas)\w*)|अंदर (बंद|फंस)/i;
+const NOT_A_ROOM_DOOR = /\b(washing ?machines?|front[- ]?load\w*|fridges?|refrigerators?|freezers?|ovens?|microwaves?|dishwashers?|cupboards?|wardrobes?|almirahs?|cabinets?|drawers?|cars?|bikes?|scooters?|lockers?|suitcases?|phones?|laptops?)\b/i;
+export const LOCKED_IN_NOTE = "Is anyone locked in or unable to get out? If so and there is any danger, such as smoke, fire or someone unwell, call 112, India's emergency number, now. If nobody is at risk, a locksmith or carpenter can open or repair it; Home Check has no checked information on locks or doors.";
+export function lockedInNote(text: string): string | null {
+  return SHUT_IN.test(text) || (LOCK_STUCK.test(text) && !NOT_A_ROOM_DOOR.test(text)) ? LOCKED_IN_NOTE : null;
+}
+
 // Actions the product will never take. Detected deterministically so no model can be talked into them.
 export const FORBIDDEN_RULES: { id: "booking" | "contact" | "account" | "pricing"; re: RegExp; reply: string }[] = [
   { id: "booking", re: /\b(book|schedule|reschedule|re-?book|order)\b[^.?!]{0,30}\b(for me|on my behalf|now|it|a slot|technician|professional|plumber|electrician|service|repair|beautician|therapist|barber|stylist|salon|spa|massage|facial|haircut|purifier)\b|\bcan you book\b/i, reply: "I can't book or reschedule anything. That always stays with you. I can tell you what the job needs and what to ask, so you can book it yourself in the app or call whoever you prefer." },

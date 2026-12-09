@@ -426,6 +426,7 @@ export default function HomeCheckApp({ households, categories }: { households: H
                         <h3>{result.headline}</h3>
                         {result.category ? <span className="meta">{result.category.label}{result.lastJob && !result.lastJob.sameCategory ? " · a different kind of job from your last booking" : ""}</span> : null}
                       </motion.div>
+                      {result.safetyFirst ? <p className="notice warn" role="alert"><strong>First, check this.</strong> {result.safetyFirst}</p> : null}
 
                       {result.photo?.observations.length ? (
                         <section className="promise" aria-label="What the AI saw in your photo"><strong>From your photo</strong><ul className="reasons">{result.photo.observations.map((o) => <li key={o}>{o}</li>)}</ul><span className="hint">What the AI could see. Not stored.</span></section>
